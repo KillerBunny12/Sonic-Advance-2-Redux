@@ -155,6 +155,13 @@ section{position:relative;padding:110px 20px 120px;overflow:hidden}
 .rel .chao{position:absolute;right:34px;top:-136px;width:88px;height:140px;background:url(assets/sprites/chao_cs.png) no-repeat;background-size:440px 140px;image-rendering:pixelated;animation:chaof 1s steps(5) infinite alternate,chaob 2s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(5,10,31,.35));pointer-events:none}
 @keyframes chaof{to{background-position-x:-440px}}
 @keyframes chaob{50%{translate:0 -6px}}
+.rel .gh-alert{margin:12px 0;padding:10px 14px 10px 16px;background:#f3f6ff;border:3px solid var(--ink);border-left:10px solid var(--ac);box-shadow:4px 4px 0 var(--ink)}
+.rel .gh-alert p{margin:4px 0 0}.rel .gh-alert ul,.rel .gh-alert ol{margin:4px 0 0}
+.rel .gh-at{display:inline-block;font:italic 700 13px Chakra;text-transform:uppercase;letter-spacing:1px;color:#fff;background:var(--ac);padding:2px 10px;transform:skewX(-12deg)}
+.rel .gh-note{--ac:#2a5ee8}.rel .gh-tip{--ac:#1f9d4c}.rel .gh-important{--ac:#7b3fe4}.rel .gh-warning{--ac:#e8901a}.rel .gh-caution{--ac:#e0303c}
+.rel blockquote{margin:12px 0;padding:6px 14px;border-left:5px solid #c9d0ee;color:#3a4478}
+.rel ol{padding-left:22px}
+.rel a:not(.btn){color:#2a5ee8;font-weight:600;text-decoration:underline}
 .rel .more{margin-top:20px}
 .rel .restnotes{display:none;max-height:600px;overflow:auto;margin-top:6px;padding-right:8px;border-top:2px dashed #c9d0ee}
 .rel .restnotes.on{display:block;animation:pop .25s}
@@ -623,12 +630,23 @@ document.querySelectorAll('.char').forEach(c=>c.addEventListener('click',()=>{do
 
 
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function inline(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}
-function md(body){let h='',list=false;for(const raw of (body||'').split(/\r?\n/)){const l=raw.trim();
-  if(/^[-*+] /.test(l)){if(!list){h+='<ul>';list=true}h+='<li>'+inline(l.slice(2))+'</li>';continue}
-  if(list){h+='</ul>';list=false}
-  if(/^#{1,6} /.test(l))h+='<h4>'+inline(l.replace(/^#+ /,''))+'</h4>';else if(l&&!/^-{3,}$/.test(l))h+='<p>'+inline(l)+'</p>'}
-  if(list)h+='</ul>';return h}
+function inline(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}
+const ALERT={NOTE:'Note',TIP:'Tip',IMPORTANT:'Important',WARNING:'Warning',CAUTION:'Caution'};
+function md(body){let h='',list='',quote=null;const L=(body||'').split(/\r?\n/);
+  const closeList=()=>{if(list){h+='</'+list+'>';list=''}};
+  const closeQuote=()=>{if(!quote)return;const m=/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i.exec((quote[0]||'').trim());
+    if(m){const k=m[1].toUpperCase();h+=`<div class="gh-alert gh-${k.toLowerCase()}"><b class="gh-at">${ALERT[k]}</b>${md(quote.slice(1).join('\n'))}</div>`}
+    else h+='<blockquote>'+md(quote.join('\n'))+'</blockquote>';quote=null};
+  for(const raw of L){const l=raw.trim();
+    if(/^>/.test(l)){closeList();(quote=quote||[]).push(l.replace(/^>\s?/,''));continue}
+    closeQuote();
+    let m;
+    if((m=/^[-*+] (.*)/.exec(l))){if(list!=='ul'){closeList();h+='<ul>';list='ul'}h+='<li>'+inline(m[1])+'</li>';continue}
+    if((m=/^\d+[.)] (.*)/.exec(l))){if(list!=='ol'){closeList();h+='<ol>';list='ol'}h+='<li>'+inline(m[1])+'</li>';continue}
+    if(list&&l&&/^\s{2,}\S/.test(raw)){h=h.replace(/<\/li>$/,'<br>'+inline(l)+'</li>');continue}
+    closeList();
+    if(/^#{1,6} /.test(l))h+='<h4>'+inline(l.replace(/^#+ /,''))+'</h4>';else if(l&&!/^-{3,}$/.test(l))h+='<p>'+inline(l)+'</p>'}
+  closeQuote();closeList();return h}
 function sections(body){const out=[{title:'',lines:[]}];for(const l of (body||'').split(/\r?\n/)){
   if(/^#{1,6} /.test(l.trim()))out.push({title:l.trim().replace(/^#+ /,''),lines:[]});else out[out.length-1].lines.push(l)}
   return out.filter(x=>x.title||x.lines.join('').trim())}
@@ -650,11 +668,9 @@ function renderNews(rels,sample){const nb=document.getElementById('newsBody');
     const open=!rn.classList.contains('on');b.firstElementChild.textContent=open?'Hide changelog':'Show complete changelog';
     if(open){rn.classList.add('on');const h=rn.offsetHeight;rn.style.overflow='hidden';rn._a=rn.animate([{height:'0px',opacity:0,marginTop:'0px'},{height:h+'px',opacity:1,marginTop:'6px'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});rn._a.onfinish=()=>{rn.style.overflow='';rn._a=null}}
     else{const h=rn.offsetHeight;rn.style.overflow='hidden';rn._a=rn.animate([{height:h+'px',opacity:1,marginTop:'6px'},{height:'0px',opacity:0,marginTop:'0px'}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)'});rn._a.onfinish=()=>{rn.classList.remove('on');rn.style.overflow='';rn._a=null}}}}
-const SAMPLE=[{tag_name:'v1.0.0',name:'Sonic Advance 2 Redux 1.0',published_at:'2026-12-12T12:00:00Z',html_url:`https://github.com/${REPO}/releases`,
-  body:'## Highlights\n- **Shadow** is playable, with his own sprites everywhere\n- Widescreen stages and menus\n- Online multiplayer for 2 players\n\n## New\n- Boost, Drop Dash and Peel Out, off by default\n- Native display options: scaling, scanlines, LCD filter\n- Gamepad support with rebindable buttons\n\n## Fixes\n- First release'}];
 fetch(`https://api.github.com/repos/${REPO}/releases?per_page=6`).then(r=>{if(!r.ok)throw 0;return r.json()})
   .then(j=>renderNews(j.filter(x=>!x.draft&&!x.prerelease),false))
-  .catch(()=>{if(/github\.io$/.test(location.hostname))document.getElementById('newsBody').innerHTML=`<div class="rel"><p>Couldn't load the release notes right now.</p><div class="more"><a class="btn sm" href="https://github.com/${REPO}/releases" target="_blank" rel="noopener"><span>See them on GitHub</span></a></div></div>`;else renderNews(SAMPLE,true)});
+  .catch(()=>{document.getElementById('newsBody').innerHTML=`<div class="rel"><p>Couldn't load the release notes right now.</p><div class="more"><a class="btn sm" href="https://github.com/${REPO}/releases" target="_blank" rel="noopener"><span>See them on GitHub</span></a></div></div>`;});
 
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
   const n=(j.assets||[]).reduce((a,x)=>a+(x.download_count||0),0);
