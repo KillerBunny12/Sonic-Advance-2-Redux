@@ -1,0 +1,14 @@
+# Files that are part of the Redux port (not in the ROM): they stay in the repository
+data/sa2/tilemaps/sa2_logo_en/
+data/sa2/tilemaps/sa2_logo_jp/
+data/sa2/tilemaps/sa2_title_logo_jp/
+data/sa2/tilemaps/credits_sa2_logo_en/
+data/sa2/tilemaps/credits_sa2_logo_jp/
+graphics/sa2/obj_tiles/4bpp/anim_logos/
+graphics/sa2/obj_palettes/pal_logos_jace.pal
+graphics/sa2/obj_palettes/pal_logos_ollie.pal
+graphics/sa2/tilesets/debug_ascii.png
+data/port/
+data/sa2/tilemaps/sa1_title_bg/palette.pal
+data/sa2/tilemaps/sa1_title_logo/palette.pal
+data/sa2/tilemaps/sa1_title_logo_jp/palette.pal

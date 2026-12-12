@@ -1,0 +1,53 @@
+#include "global.h"
+#include "core.h"
+#include "flags.h"
+#include "task.h"
+#include "background.h"
+
+#if (GAME == GAME_SA1)
+#include "game/sa1/menus/title_screen.h"
+#include "data/sa1/tileset_debug_ascii.h"
+#else
+#include "game/sa2/title_screen.h"
+#include "data/sa2/tileset_debug_ascii.h"
+#endif
+
+static const char ALIGNED(16) sTxtFlash[]
+    = { 'F', 'L', 'A', 'S', 'H', 0xC5, 0xB2, 0xC4, 0x2C, 0xBE, 0xB0, 0xCC, 0xDE, 0xC3, 0xDE, 0xB7, 0xC5, 0xB2, 0xC3, 0xDE, 0xBD };
+
+void Task_UnusedFlashTask(void);
+void DestroyUnusedFlashTask(void);
+
+void CreateUnusedFlashTask(void)
+{
+    gDispCnt = (DISPCNT_BG2_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_0);
+    gBgCntRegs[2] = (BGCNT_SCREENBASE(30) | BGCNT_16COLOR | BGCNT_CHARBASE(0) | BGCNT_PRIORITY(1));
+    DmaFill32(3, 0, VRAM, 2 * TILE_SIZE_4BPP);
+
+    INIT_BG_SPRITES_LAYER_64(2);
+
+    TaskCreate(Task_UnusedFlashTask, 0, 0x1000, 0, NULL);
+    SET_PALETTE_COLOR_BG(0, 1, RGB_WHITE);
+    gFlags |= FLAGS_UPDATE_BACKGROUND_PALETTES;
+}
+
+void Task_UnusedFlashTask(void)
+{
+    RenderText((void *)(VRAM + 1 * TILE_SIZE_4BPP), &Tileset_DebugAscii, 1, 10, 2, sTxtFlash, 0);
+
+    if (gPressedKeys & A_BUTTON) {
+        DestroyUnusedFlashTask();
+    }
+}
+
+void DestroyUnusedFlashTask(void)
+{
+    INIT_BG_SPRITES_LAYER_32(2);
+    TaskDestroy(gCurTask);
+
+#if (GAME == GAME_SA1)
+    CreateSegaLogo();
+#elif (GAME == GAME_SA2)
+    CreateTitleScreen();
+#endif
+}
