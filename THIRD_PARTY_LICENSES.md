@@ -43,7 +43,7 @@ Source: https://github.com/libsdl-org/SDL (release-2.30.x). Static linking is al
 (https://wiki.libsdl.org/SDL2/FAQLicensing). SDL's own source tree also contains a few small files under other
 permissive licenses; they are listed in SDL's repository and travel with its source.
 
-## 2. gameplaySP renderer (GPL v2 or later)  -  IMPORTANT
+## 2. gameplaySP renderer (GPL v2 or later)
 
 `src/platform/shared/video/gpsp_renderer.cc` is derived from gameplaySP:
 
@@ -51,13 +51,7 @@ permissive licenses; they are listed in SDL's repository and travel with its sou
     Copyright (C) 2023 David Guillen Fandos <david@davidgf.net>
     Modified to fit the SA2 codebase (freshollie - 2026)
 
-It is licensed under the GNU General Public License, version 2 or (at your option) any later version
-(https://www.gnu.org/licenses/old-licenses/gpl-2.0.html). Because this file is compiled into the game executable,
-anyone who distributes the executable must do it under GPL-compatible terms, which means: give the recipients the
-corresponding source code of the program (this source tree), keep the copyright notices, and do not add restrictions
-on top of the GPL. The Windows `.exe` is therefore best published together with a link to (or copy of) this source.
-
-## 3. Compiler runtime (statically linked)
+## 2. Compiler runtime (statically linked)
 
 Built with llvm-mingw 20240619 (https://github.com/mstorsjo/llvm-mingw).
 - LLVM / clang / compiler-rt / libc++ / libunwind: Apache License 2.0 with LLVM Exceptions (the exception removes the
@@ -65,7 +59,7 @@ Built with llvm-mingw 20240619 (https://github.com/mstorsjo/llvm-mingw).
 - mingw-w64 C runtime and headers: mostly Zope Public License 2.1 and public domain, with some BSD/ISC-style parts.
   Text: https://github.com/mingw-w64/mingw-w64/blob/master/COPYING
 
-## 4. Build tools (MIT)
+## 3. Build tools (MIT)
 
 The pret/decomp tools in `tools/` are used only to build the game data and are not part of the executable:
 
@@ -86,7 +80,7 @@ The full texts are in `tools/*/LICENSE`. `tools/gbafix/COPYING` is GPL v3.
 Prebuilt Windows copies of these six tools (`tools/*/*.exe`) are included so the launcher can build the game without
 compiling them; they are built from the sources next to them, under the same licenses.
 
-## 5. The game itself
+## 6. Sonic Advance 2
 
 Sonic Advance 2 is © SEGA / Sonic Team / Dimps. The decompilation (SAT-R/sa2 and the community that built it, see the
 Credits in README.md) contains no license grant for the original game's code, graphics, music or sound, and this port does
@@ -95,7 +89,7 @@ instructions, and let each person build it from a legally obtained ROM.
 The Chao-screen and VS-screen backgrounds and the widescreen menu pictures are redrawn/derived from the game's art and carry the
 same restriction.
 
-## 6. Network services used by the online mode (no code is copied from them)
+## 7. Network services used by the online mode (no code is copied from them)
 
 - Google public STUN server (`stun.l.google.com:19302`) - only to learn the player's public address (RFC 5389, implemented in
   `src/platform/pret_sdl/port_net.c`). Used under Google's public-service terms; can be replaced with `SA2_STUN=host:port`.
@@ -103,12 +97,6 @@ same restriction.
   Subject to the Firebase terms of service (https://firebase.google.com/terms); the database URL can be changed with
   `SA2_FIREBASE_URL`. Gameplay data does not go through it: it goes directly between the two players over UDP.
 - Windows WinHTTP and Winsock - operating-system APIs, loaded at run time.
-
-## 7. Code written for this port
-
-The port layer (`src/platform/pret_sdl/*`, `include/platform/*`) and the online mode (`port_net.c`, `online_menu.c`)
-were written for this project. Their license is chosen by the project owner; if the executable is distributed, they
-must be compatible with section 2 (GPL v2 or later).
 
 ## 8. Redux Launcher (`tools/launcher`)
 
@@ -135,21 +123,17 @@ The launcher's background video and music (`tools/launcher/res/background.mp4`, 
 of the game, so they carry the same restriction as section 5.
 
 ## stb_vorbis (Ogg Vorbis decoder)
-`src/platform/pret_sdl/stb_vorbis_impl.c` is stb_vorbis v1.22 by Sean Barrett, public domain (or MIT, at your option). Used to play the optional SONIC.EXE fight music (`addon music/*.ogg`).
-
-## SONIC.EXE sprites
-
-The SONIC.EXE boss sprites (`include/platform/port_exesheet.h`) come from the fan spritesheet "2011 X Advanced Sprites" by TheSonicPrime, free to use: https://www.deviantart.com/thesonicprime/art/2011-X-Advanced-Sprites-966437133
+`src/platform/pret_sdl/stb_vorbis_impl.c` is stb_vorbis v1.22 by Sean Barrett, public domain (or MIT, at your option). Used to play the optional REDACTED fight music (`addon music/*.ogg`).
 
 ## SHADOW sprites
 
 The character art of SHADOW (the picture on the character select, `src/platform/pret_sdl/port_shadow_img.h`, and the in-game frames in `src/platform/pret_sdl/port_shadow_anim.h`) comes from the sprite sheet "Ultimate Shadow (Sonic Battle Advance) Sprite Sheet" by Blitz215: https://www.deviantart.com/blitz215thespriter/art/Ultimate-Shadow%28Sonic-Battle-Advance%29Sprite-Sheet-865112927
 
-The sheet itself credits these sprite editors (transcribed from the credits box of the sheet, the spelling may differ slightly): TuffTony, HeiseiGoji91, DoubleSAnimations, ColdFan, Yagoshi, PicsandPixels, Destro-the-Dragon, XFireMHDev, LucarioShirona, Jmkrebs30, Shadefalcon, RnR, KuraiDarknessZX, Sonikku997, BlakeYagami, MyPicts, Ormentis/Blade-Swipe, Delvallejoel, ParrishBroadnax, TaymenTheHedgehog, TrueBladEdge, Nova The Hunter, MarnicX, Flare T.H, Fireant, SuperDarkShadic, SagaHanson25, Blitz215, CosmicSG, SorairoDJ, KonicFighter14/Joineth, Rock-Blade/Chaos-User, Facundogomez, Bar-Kun, Retro-Red, LeaoZX, SilverX219, Uberhawg, King-Atreyu, Q-T-D, PixelPower23, BaysenAhiru427, shadowpry, BlackZero24, Next-Gen-Jay, PhoenixFireWolf12 and TVGE2. The palette on the sheet is credited to Blitz215 (original Sonic Battle palette, hue-shifted).
+The sheet itself credits these sprite editors: TuffTony, HeiseiGoji91, DoubleSAnimations, ColdFan, Yagoshi, PicsandPixels, Destro-the-Dragon, XFireMHDev, LucarioShirona, Jmkrebs30, Shadefalcon, RnR, KuraiDarknessZX, Sonikku997, BlakeYagami, MyPicts, Ormentis/Blade-Swipe, Delvallejoel, ParrishBroadnax, TaymenTheHedgehog, TrueBladEdge, Nova The Hunter, MarnicX, Flare T.H, Fireant, SuperDarkShadic, SagaHanson25, Blitz215, CosmicSG, SorairoDJ, KonicFighter14/Joineth, Rock-Blade/Chaos-User, Facundogomez, Bar-Kun, Retro-Red, LeaoZX, SilverX219, Uberhawg, King-Atreyu, Q-T-D, PixelPower23, BaysenAhiru427, shadowpry, BlackZero24, Next-Gen-Jay, PhoenixFireWolf12 and TVGE2. The palette on the sheet is credited to Blitz215 (original Sonic Battle palette, hue-shifted).
 
 Besides the Blitz215 sheet above, the SHADOW frames and HUD pieces also use these fan sprite sheets. Each is used as its authors ask (credit given here); none of them is licensed by SEGA:
 
-- **Run cycle (the run frames in `port_shadow_anim.h`)**: "v2" sprite sheet by rushedadventurefan (the link was not recorded when the sheet was added; the author's name is as it appeared on the sheet).
+- **Run cycle (the run frames in `port_shadow_anim.h`)**: "v2" sprite sheet by rushedadventurefan.
 - **"Shadow The Hedgehog Advance I Sprite Sheet BETA v0.2"** by Taymen The Hedgehog, with sprites originally by Domenico: https://www.deviantart.com/taymenthehedgehog/art/Shadow-Advance-1-Sprite-Sheet-BETA-915328682
   Used for the tumbling frames in the tubes and for SHADOW's head in the lives counter. Its terms of use ask to credit Domenico, Taymen The Hedgehog and the others listed on the sheet: Kevin Huff, Daniel Sidney, Ren Foxx Ramo, n-finity, Syn The Fox, Flare, Knuckio, Moe, Shadow_91 and CyberShadow. Shadow the Hedgehog and Sonic Advance are owned by SEGA / Sonic Team.
 - **"Shadow Advance SB Color Palette Sprites"** by Phantom644 (Shadow333's "Shadow the Hedgehog" sheet): https://www.deviantart.com/phantom644/art/Shadow-advance-SB-Color-pallette-sprites-724135895
