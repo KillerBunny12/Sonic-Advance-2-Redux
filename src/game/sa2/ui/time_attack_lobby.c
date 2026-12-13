@@ -19,6 +19,8 @@
 #include "constants/sa2/animations.h"
 #include "constants/sa2/songs.h"
 #include "constants/sa2/tilemaps.h"
+#include "platform/port_options.h"
+#include "game/sa2/stage/tilemap_table.h"
 
 struct TimeAttackLobbyScreen {
     Background unk0;
@@ -56,6 +58,31 @@ const TileInfo gUnknown_080E04D4[] = {
 
 #define IsBossTimeAttack() ((gGameMode / 2) % 2)
 
+#if PORT_HAS_OPTIONS
+// The box's map repeats every 256 pixels, so in the widescreen view a second box showed at the edges: the port shows the
+// box layer only over the box itself (a window set just before the frame is drawn)
+static void PortLobbyWide(void)
+{
+    extern s16 gPortBg0ClipX0, gPortBg0ClipX1;
+    gPortBg0ClipX0 = (DISPLAY_WIDTH - 240) / 2 + 8;
+    gPortBg0ClipX1 = gPortBg0ClipX0 + 28 * 8;
+    {
+        // The green pattern's map is 30 tiles wide but is copied as 32 wide (rows drift, and the bottom rows read past its end:
+        // vertical lines instead of boxes), and the widescreen view shows the whole 32x32 map. The pattern repeats every
+        // 4 tiles both ways, so the full map is rebuilt from its top-left corner (after the game's own copy).
+        const Tilemap *tm = gTilemaps[TM_GREEN_CARET];
+        u16 *map = (u16 *)BG_SCREEN_ADDR(7);
+        u32 r, c;
+        for (r = 0; r < 32; r++)
+            for (c = 0; c < 32; c++)
+                map[r * 32 + c] = tm->map[(r % 4) * tm->xTiles + (c % 4)];
+    }
+}
+#define PORT_LOBBY_WIDE() PortLobbyWide()
+#else
+#define PORT_LOBBY_WIDE() ((void)0)
+#endif
+
 void sub_8088944(struct TimeAttackLobbyScreen *lobbyScreen)
 {
     ScreenFade *fade;
@@ -77,7 +104,11 @@ void sub_8088944(struct TimeAttackLobbyScreen *lobbyScreen)
     INIT_BG_SPRITES_LAYER_32(1);
     INIT_BG_SPRITES_LAYER_32(2);
 
+#if PORT_HAS_OPTIONS
+    gBgScrollRegs[0][0] = -8 - (DISPLAY_WIDTH - 240) / 2; // the message box centred like the menu text
+#else
     gBgScrollRegs[0][0] = -8;
+#endif
     gBgScrollRegs[0][1] = 0;
     gBgScrollRegs[1][0] = 0;
     gBgScrollRegs[1][1] = 0;
@@ -179,6 +210,16 @@ void sub_8088944(struct TimeAttackLobbyScreen *lobbyScreen)
     background->unk18 = 0;
     background->unk1A = 0;
     background->tilemapId = TM_MESSAGE_BOX_BLACK;
+#if PORT_HAS_OPTIONS
+    {
+        // only the 28x12 box is drawn into this map: the rest still held the previous screen's map (black shapes over the
+        // green background). Tile 0 of the box is empty.
+        u16 *map = (u16 *)BG_SCREEN_ADDR(29);
+        u32 k;
+        for (k = 0; k < 32 * 32; k++)
+            map[k] = 0;
+    }
+#endif
     background->unk1E = 0;
     background->unk20 = 0;
     background->unk22 = 0;
@@ -205,6 +246,17 @@ void sub_8088944(struct TimeAttackLobbyScreen *lobbyScreen)
     background->paletteOffset = 0;
     background->flags = BACKGROUND_FLAGS_BG_ID(1);
     DrawBackground(background);
+#if PORT_HAS_OPTIONS
+    {
+        // SHADOW (a copy of Sonic): the port draws him in place of the character sprite
+        extern Sprite *gPortShadowBody;
+        extern u8 gPortCloneSonic, gPortShadowFaceLeft;
+        if (gSelectedCharacter == CHARACTER_SONIC && gPortCloneSonic) {
+            gPortShadowBody = &lobbyScreen->unk80;
+            gPortShadowFaceLeft = (lobbyScreen->unk80.frameFlags & SPRITE_FLAG_MASK_X_FLIP) != 0;
+        }
+    }
+#endif
 
     fade = &lobbyScreen->unk1A0;
     fade->window = 1;
@@ -222,6 +274,7 @@ void sub_8088EB4(void);
 
 void sub_8088CC4(void)
 {
+    PORT_LOBBY_WIDE();
     struct TimeAttackLobbyScreen *lobbyScreen = TASK_DATA(gCurTask);
     Sprite *s;
     u32 i;
@@ -252,6 +305,7 @@ void sub_8088CC4(void)
 
 void sub_8088D60(void)
 {
+    PORT_LOBBY_WIDE();
     struct TimeAttackLobbyScreen *lobbyScreen = TASK_DATA(gCurTask);
     Sprite *s;
     u32 i;
@@ -323,6 +377,7 @@ void sub_8088D60(void)
 
 void sub_8088EB4(void)
 {
+    PORT_LOBBY_WIDE();
     struct TimeAttackLobbyScreen *lobbyScreen = TASK_DATA(gCurTask);
     Sprite *s;
     ScreenFade *fade;
@@ -414,6 +469,13 @@ void sub_8089104(Task *t)
     VramFree(lobbyScreen->unkB0[3].graphics.dest);
     VramFree(lobbyScreen->unkB0[4].graphics.dest);
     VramFree(lobbyScreen->unk80.graphics.dest);
+#if PORT_HAS_OPTIONS
+    {
+        extern Sprite *gPortShadowBody;
+        if (gPortShadowBody == &lobbyScreen->unk80)
+            gPortShadowBody = NULL;
+    }
+#endif
     if (lobbyScreen->unk1AC != 0) {
         VramFree(lobbyScreen->unkB0[0].graphics.dest);
     }

@@ -12,6 +12,7 @@
 #include "task.h"
 #include "game/sa2/ui/stage_results.h"
 #include "game/sa2/ui/time_attack_lobby.h"
+#include "platform/port_options.h"
 
 #include "constants/sa2/animations.h"
 #include "constants/sa2/char_states.h"
@@ -380,23 +381,31 @@ static u8 StoreRecord(u32 finishTime)
     s32 currentLevel = gCurrentLevel;
     u8 act = currentLevel - (currentLevel / (ACTS_PER_ZONE + 1)) * (ACTS_PER_ZONE + 1);
     u8 rank = 0;
+#if PORT_HAS_OPTIONS
+    TimeRecord *records = Port_TimeRecordSlot(character, zone, act);
+#else
+    TimeRecord *records = LOADED_SAVE->timeRecords.table[character][zone][act];
+#endif
 
     for (i = 0; i < 3; i++) {
-        existingRecords[i] = LOADED_SAVE->timeRecords.table[character][zone][act][i];
+        existingRecords[i] = records[i];
     }
 
     for (i = 0; i < 3; i++) {
         if (finishTime < existingRecords[i]) {
-            LOADED_SAVE->timeRecords.table[character][zone][act][i] = finishTime;
+            records[i] = finishTime;
             rank = ++i;
             break;
         }
     }
 
     for (; i < 3; i++) {
-        LOADED_SAVE->timeRecords.table[character][zone][act][i] = existingRecords[i - 1];
+        records[i] = existingRecords[i - 1];
     }
 
+#if PORT_HAS_OPTIONS
+    Port_SaveShadowTimes();
+#endif
     return rank;
 }
 

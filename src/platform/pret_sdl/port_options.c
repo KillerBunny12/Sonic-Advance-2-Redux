@@ -52,6 +52,71 @@ extern double lastGameTime;
 
 #define CONFIG_FILE "port_settings.cfg"
 
+// Saves and settings stay next to the exe when that folder can be written (portable install).
+// Otherwise they go to %APPDATA%\Sonic Advance 2 Redux\UserData\ (copied from the game
+// folder the first time). Returns NULL when neither place can be written.
+const char *Port_DataFilePath(const char *name, char *out, size_t outSize)
+{
+    char prefFile[1024];
+    FILE *f = fopen(name, "r+b");
+
+    if (f != NULL) {
+        fclose(f);
+        snprintf(out, outSize, "%s", name);
+        return out;
+    }
+
+    FILE *old = fopen(name, "rb");
+    if (old == NULL) {
+        f = fopen(name, "ab");
+        if (f != NULL) {
+            fclose(f);
+            snprintf(out, outSize, "%s", name);
+            return out;
+        }
+    }
+
+    char *pref = SDL_GetPrefPath("Sonic Advance 2 Redux", "UserData");
+    if (pref == NULL) {
+        if (old != NULL)
+            fclose(old);
+        return NULL;
+    }
+    snprintf(prefFile, sizeof(prefFile), "%s%s", pref, name);
+    SDL_free(pref);
+
+    f = fopen(prefFile, "r+b");
+    if (f == NULL) {
+        f = fopen(prefFile, "wb");
+        if (f != NULL && old != NULL) {
+            char buf[4096];
+            size_t n;
+            while ((n = fread(buf, 1, sizeof(buf), old)) > 0)
+                fwrite(buf, 1, n, f);
+        }
+    }
+    if (old != NULL)
+        fclose(old);
+    if (f == NULL)
+        return NULL;
+    fclose(f);
+    snprintf(out, outSize, "%s", prefFile);
+    return out;
+}
+
+static const char *ConfigPath(void)
+{
+    static char path[1024];
+    static bool resolved = FALSE;
+
+    if (!resolved) {
+        if (Port_DataFilePath(CONFIG_FILE, path, sizeof(path)) == NULL)
+            snprintf(path, sizeof(path), "%s", CONFIG_FILE);
+        resolved = TRUE;
+    }
+    return path;
+}
+
 // Only in port_settings.cfg (not in the menus): DebugEnabled=1 gives access to the debug menus
 // and hotkeys, ShowConsole=1 opens a console window before the game. The built-in defaults are
 // 1 and 0 on the dev branch; the main branch ships DebugEnabled=0.
@@ -321,7 +386,7 @@ static void ResetPad(void)
 
 static void SaveConfig(void)
 {
-    FILE *f = fopen(CONFIG_FILE, "w");
+    FILE *f = fopen(ConfigPath(), "w");
     if (f == NULL)
         return;
     for (size_t i = 0; i < sizeof(sConfigEntries) / sizeof(sConfigEntries[0]); i++)
@@ -337,7 +402,7 @@ static void SaveConfig(void)
 
 void Port_Load(void)
 {
-    FILE *f = fopen(CONFIG_FILE, "r");
+    FILE *f = fopen(ConfigPath(), "r");
     char line[96];
 
     if (f == NULL)
@@ -394,7 +459,7 @@ void Port_Load(void)
 // Reads one 0/1 flag of port_settings.cfg before the port is initialised (used for the console).
 int Port_ConfigFlag(const char *key, int def)
 {
-    FILE *f = fopen(CONFIG_FILE, "r");
+    FILE *f = fopen(ConfigPath(), "r");
     char line[96];
     int r = def;
 
@@ -433,6 +498,11 @@ int gPortBlank = 0;
 u8 gPortWideScreen = 0; // set by title screen tasks every frame they run
 u8 gPortWideReady = 0;
 u8 gPortForceNative = 0;
+s16 gPortBg0ClipX0 = 0, gPortBg0ClipX1 = 0; // set each frame by a screen: BG0 shows only between these x (see Port_PreDraw)
+u8 gPortTrShadow = 0; // time records screen: draw SHADOW's picture at gPortTrShadowXY (240x160 screen coordinates)
+s16 gPortTrShadowXY[2];
+static u8 sTrShadowNow = 0;
+static s16 sTrShadowXY[2];
 static u8 sForceNow = 0;
 s16 gPortSprShiftX = 0, gPortSprShiftY = 0;
 s16 gPortSprNowX = 0, gPortSprNowY = 0;
@@ -1068,6 +1138,21 @@ static u8 sNameSeen;
 static s16 sNameBox[4];
 static u16 sShBodyRot, sShBodyAnim;
 static s8 sShBodyVar;
+// Just before the frame is drawn (after the game copied its registers): a screen whose BG0 map repeats across the
+// widescreen view can limit BG0 to one column range with window 0
+void Port_PreDraw(void)
+{
+    if (gPortBg0ClipX1 > gPortBg0ClipX0) {
+        REG_WIN0H = WIN_RANGE(gPortBg0ClipX0, gPortBg0ClipX1);
+        REG_WIN0V = WIN_RANGE(0, DISPLAY_HEIGHT);
+        REG_WININ = (REG_WININ & ~0x3Fu) | 0x3F; // inside: every layer, and the screen fade's effects
+        REG_WININ &= ~0x100u; // window 1 (the screen fade's, if on): no BG0
+        REG_WINOUT = (REG_WINOUT & ~0x3Fu) | 0x3E; // outside both: everything but BG0
+        REG_DISPCNT |= DISPCNT_WIN0_ON;
+    }
+    gPortBg0ClipX0 = gPortBg0ClipX1 = 0;
+}
+
 void Port_FrameTick(void)
 {
     if (gPortCourseFix) {
@@ -1140,6 +1225,10 @@ void Port_FrameTick(void)
     gPortWideReady = 0;
     sForceNow = gPortForceNative;
     gPortForceNative = 0;
+    sTrShadowNow = gPortTrShadow;
+    gPortTrShadow = 0;
+    sTrShadowXY[0] = gPortTrShadowXY[0];
+    sTrShadowXY[1] = gPortTrShadowXY[1];
     gPortMirrorNow = gPortMirrorBgs;
     gPortMirrorBgs = 0;
     gPortImgBgNow = gPortImgBgs;
@@ -3373,6 +3462,21 @@ static void DrawBoostHud(SDL_Renderer *r)
         if (sBarTex) {
             const int S = 1, n = 22, by = 38;
             const int bx = gPortOptions.hudGaugeSide ? (DISPLAY_WIDTH - 8 - PORT_BAR_W) : 8;
+            // fade the gauge while the player is behind it (boss cameras keep him at the screen edge)
+            static int sGaugeAlpha = 255;
+            {
+                const int gx0 = bx - 4, gx1 = bx + PORT_BAR_W * S + 4;
+                const int gy0 = by - 4, gy1 = by + 20 * S + n * 6 * S + 4;
+                bool behind = gPortBoostX + 16 > gx0 && gPortBoostX - 16 < gx1 && gPortBoostY + 16 > gy0 && gPortBoostY - 24 < gy1;
+                int target = behind ? 80 : 255;
+                if (sGaugeAlpha < target)
+                    sGaugeAlpha = (sGaugeAlpha + 20 > target) ? target : sGaugeAlpha + 20;
+                else if (sGaugeAlpha > target)
+                    sGaugeAlpha = (sGaugeAlpha - 20 < target) ? target : sGaugeAlpha - 20;
+                SDL_SetTextureAlphaMod(sBarTex, (Uint8)sGaugeAlpha);
+                if (sBarBlueTex)
+                    SDL_SetTextureAlphaMod(sBarBlueTex, (Uint8)sGaugeAlpha);
+            }
             int lit = (gauge * n + 99) / 100;
             bool full = gauge >= 100;
             bool flash = full && ((ms / 120) & 1);
@@ -4047,6 +4151,51 @@ static void DrawShadowCourse(SDL_Renderer *r)
     }
 }
 
+// time records / Time Attack level select: SHADOW's character-select picture on the portrait panel
+static void DrawShadowRecords(SDL_Renderer *r)
+{
+    static SDL_Texture *sSpr;
+    int ow = 0, oh = 0, lw = 0, lh = 0, x0, y0, w, h, scaleNum = 1, scaleDen = 1;
+    Uint8 m;
+
+    if (!sTrShadowNow || (sShDispCnt & DISPCNT_FORCED_BLANK))
+        return;
+    if (sSpr == NULL)
+        sSpr = ShadowTex(r, SHADOW_SPR_PX, SHADOW_SPR_W, SHADOW_SPR_H);
+    if (sSpr == NULL)
+        return;
+    SDL_GetRendererOutputSize(r, &ow, &oh);
+    SDL_RenderGetLogicalSize(r, &lw, &lh);
+    SDL_RenderSetLogicalSize(r, 0, 0);
+    if (ow * 160 >= oh * 240) {
+        int gw = oh * 3 / 2, gx = (ow - gw) / 2;
+        scaleNum = oh;
+        scaleDen = 160;
+        if (sForceNow == 2 && gPortOptions.aspect == PORT_ASPECT_WIDE && gx > 0 && sTrShadowXY[0] >= 160)
+            x0 = (ow - oh * 96 / 160) + (sTrShadowXY[0] + 10 - 160) * oh / 160; // the panel sits at the window's right edge
+        else
+            x0 = gx + (sTrShadowXY[0] + 10) * oh / 160;
+        y0 = sTrShadowXY[1] * oh / 160;
+    } else {
+        int gh = ow * 2 / 3;
+        scaleNum = ow;
+        scaleDen = 240;
+        x0 = (sTrShadowXY[0] + 10) * ow / 240;
+        y0 = (oh - gh) / 2 + sTrShadowXY[1] * ow / 240;
+    }
+    w = SHADOW_SPR_W * scaleNum / scaleDen;
+    h = SHADOW_SPR_H * scaleNum / scaleDen;
+    m = ShadowFadeMul();
+    {
+        SDL_Rect dst = { x0 - w / 2, y0 - h, w, h };
+        SDL_SetTextureAlphaMod(sSpr, 255);
+        SDL_SetTextureColorMod(sSpr, m, m, m);
+        SDL_RenderCopy(r, sSpr, NULL, &dst);
+        SDL_SetTextureColorMod(sSpr, 255, 255, 255);
+    }
+    SDL_RenderSetLogicalSize(r, lw, lh);
+}
+
 static void DrawShadowBody(SDL_Renderer *r)
 {
     static u16 sLastAnim = 0xFFFF;
@@ -4314,6 +4463,83 @@ static void WriteLb(const int *cs, const int *chr, const int *mode, int n)
     Platform_StoreSaveFile();
 }
 
+// SHADOW's Time Attack records (top 3 per zone, act and boss). Stored in sa2.sav right after the Boss Rush records, with the same
+// scrambling and checksum; Sonic's records in the game's own save data are left alone.
+#define SH_BLOCK_OFF (BR_BLOCK_OFF + 0x100u)
+#define SH_MAGIC 0x53485441u
+#define SH_RECORDS (NUM_TIME_ATTACK_ZONES * ACTS_PER_ZONE * TIME_RECORDS_PER_COURSE)
+#define SH_WORDS ((SH_RECORDS + 1) / 2)
+
+static u16 sShadowTimes[NUM_TIME_ATTACK_ZONES][ACTS_PER_ZONE][TIME_RECORDS_PER_COURSE];
+static bool8 sShadowTimesLoaded = FALSE;
+
+static void LoadShadowTimes(void)
+{
+    unsigned int w[SH_WORDS + 2];
+    unsigned char *base = FLASH_BASE + SH_BLOCK_OFF;
+    u16 *flat = &sShadowTimes[0][0][0];
+    int i;
+
+    for (i = 0; i < SH_WORDS + 2; i++) {
+        unsigned int v = (unsigned int)base[i * 4] | ((unsigned int)base[i * 4 + 1] << 8) | ((unsigned int)base[i * 4 + 2] << 16)
+            | ((unsigned int)base[i * 4 + 3] << 24);
+        w[i] = v ^ BrKey((unsigned int)(i + 64));
+    }
+    for (i = 0; i < SH_RECORDS; i++)
+        flat[i] = (w[0] == SH_MAGIC && w[SH_WORDS + 1] == BrSum(w, SH_WORDS + 1)) ? (u16)(w[1 + i / 2] >> ((i & 1) * 16)) : MAX_COURSE_TIME;
+    sShadowTimesLoaded = TRUE;
+}
+
+void Port_SaveShadowTimes(void)
+{
+    unsigned int w[SH_WORDS + 2];
+    unsigned char *base = FLASH_BASE + SH_BLOCK_OFF;
+    const u16 *flat = &sShadowTimes[0][0][0];
+    int i;
+
+    if (!sShadowTimesLoaded)
+        return;
+    w[0] = SH_MAGIC;
+    for (i = 0; i < SH_WORDS; i++) {
+        unsigned int lo = flat[i * 2];
+        unsigned int hi = (i * 2 + 1 < SH_RECORDS) ? flat[i * 2 + 1] : 0xFFFFu;
+        w[1 + i] = lo | (hi << 16);
+    }
+    w[SH_WORDS + 1] = BrSum(w, SH_WORDS + 1);
+    for (i = 0; i < SH_WORDS + 2; i++) {
+        unsigned int v = w[i] ^ BrKey((unsigned int)(i + 64));
+        base[i * 4] = (unsigned char)v;
+        base[i * 4 + 1] = (unsigned char)(v >> 8);
+        base[i * 4 + 2] = (unsigned char)(v >> 16);
+        base[i * 4 + 3] = (unsigned char)(v >> 24);
+    }
+    Platform_StoreSaveFile();
+}
+
+// deleting the game data in the options clears SHADOW's records too
+void Port_ResetShadowTimes(void)
+{
+    u16 *flat = &sShadowTimes[0][0][0];
+    int i;
+
+    for (i = 0; i < SH_RECORDS; i++)
+        flat[i] = MAX_COURSE_TIME;
+    sShadowTimesLoaded = TRUE;
+    Port_SaveShadowTimes();
+}
+
+u16 *Port_TimeRecordSlot(u8 character, u8 zone, u8 act)
+{
+    extern u8 gPortCloneSonic;
+
+    if (character == CHARACTER_SONIC && gPortCloneSonic) {
+        if (!sShadowTimesLoaded)
+            LoadShadowTimes();
+        return sShadowTimes[zone][act];
+    }
+    return LOADED_SAVE->timeRecords.table[character][zone][act];
+}
+
 void Port_BossRushClear(void)
 {
     memset(FLASH_BASE + BR_BLOCK_OFF, 0xFF, 33 * 4);
@@ -4341,7 +4567,7 @@ void Port_BoostTint(u16 *pal, int count)
     extern u8 gPortCloneSonic;
     float hue, satMul = 1.0f, valAdd = 0.0f;
     int i;
-    if (gPortCloneSonic || gSelectedCharacter == CHARACTER_KNUCKLES) {
+    if ((gPortCloneSonic && gSelectedCharacter == CHARACTER_SONIC && IS_SINGLE_PLAYER) || gSelectedCharacter == CHARACTER_KNUCKLES) {
         hue = 0.0f;
     } else if (gSelectedCharacter == CHARACTER_AMY) {
         hue = 330.0f;
@@ -6788,6 +7014,7 @@ void Port_DrawUI(SDL_Renderer *r)
 #if (GAME == GAME_SA2)
         DrawAnimView(r);
         DrawShadowCourse(r);
+        DrawShadowRecords(r);
         DrawShadowBody(r);
 #endif
         DrawZoneInfo(r, dti);

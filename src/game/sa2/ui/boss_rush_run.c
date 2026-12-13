@@ -220,7 +220,8 @@ void BossRushStart(void)
     for (z = ZONE_1; z <= ZONE_7; z++)
         sLevels[n++] = LEVEL_INDEX(z, ACT_BOSS);
     sLevels[n++] = LEVEL_INDEX(ZONE_FINAL, ACT_XX_FINAL_ZONE);
-    if (sChar == CHARACTER_SONIC)
+    // True Area 53 is Super Sonic's fight: only Sonic gets it, not SHADOW
+    if (sChar == CHARACTER_SONIC && gBossRushCharacter != 4)
         sLevels[n++] = LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53);
     sNumStages = n;
     sStage = 0;

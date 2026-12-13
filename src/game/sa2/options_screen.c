@@ -1274,6 +1274,19 @@ void CreateTimeAttackLevelSelectScreen(bool16 isBossView, s16 selectedCharacter,
     }
 
     memcpy(timeRecordsScreen->timeRecords, &LOADED_SAVE->timeRecords, sizeof(struct TimeRecords));
+#if PORT_HAS_OPTIONS
+    {
+        // SHADOW: show his own records (kept apart from Sonic's)
+        extern u8 gPortCloneSonic;
+        if (selectedCharacter == CHARACTER_SONIC && gPortCloneSonic) {
+            s16 z, a;
+            for (z = 0; z < NUM_TIME_ATTACK_ZONES; z++)
+                for (a = 0; a < ACTS_PER_ZONE; a++)
+                    memcpy(timeRecordsScreen->timeRecords->table[CHARACTER_SONIC][z][a], Port_TimeRecordSlot(CHARACTER_SONIC, z, a),
+                           sizeof(timeRecordsScreen->timeRecords->table[CHARACTER_SONIC][z][a]));
+        }
+    }
+#endif
 
     ResetProfileScreensVram();
 
@@ -4187,6 +4200,22 @@ static void TimeRecordsScreenInitRegisters(void)
     DmaFill32(3, 0, (void *)BG_CHAR_ADDR(2), sizeof(Background));
 }
 
+#if PORT_HAS_OPTIONS
+// SHADOW: red stripes on the portrait panel
+static void TimeRecordsScreenPortColors(struct TimeRecordsScreen *timeRecordsScreen)
+{
+    extern u8 gPortCloneSonic;
+
+    if (timeRecordsScreen->view == TIME_RECORDS_SCREEN_VIEW_TIME_ATTACK && timeRecordsScreen->character == CHARACTER_SONIC
+        && gPortCloneSonic) {
+        // the stripes use colours 17 and 18 (shared with Sonic's BG picture, which stays off screen)
+        GET_PALETTE_COLOR_BG(1, 1) = RGB16(27, 0, 0);
+        GET_PALETTE_COLOR_BG(1, 2) = RGB16(31, 12, 12);
+        gFlags |= FLAGS_UPDATE_BACKGROUND_PALETTES;
+    }
+}
+#endif
+
 static void TimeRecordsScreenCreateCoursesViewBackgroundsUI(struct TimeRecordsScreen *timeRecordsScreen)
 {
     ScreenFade *fade = &timeRecordsScreen->fade;
@@ -4209,6 +4238,9 @@ static void TimeRecordsScreenCreateCoursesViewBackgroundsUI(struct TimeRecordsSc
                           sTimeRecordsCharacterAssets[character][ASSET_CHARACTER_BACKGROUND], 10, 0x14, 0, 1, 0, 0);
     OptionsInitBackground(&timeRecordsScreen->coursesViewCharacter, 2, 0x1E, sTimeRecordsCharacterAssets[character][ASSET_CHARACTER], 10,
                           0x14, 0, 2, 0, 0);
+#if PORT_HAS_OPTIONS
+    TimeRecordsScreenPortColors(timeRecordsScreen);
+#endif
 }
 
 static void TimeRecordsScreenCreateCoursesViewUI(struct TimeRecordsScreen *timeRecordsScreen)
@@ -4473,6 +4505,9 @@ static void Task_TimeRecordsScreenHandleCharacterChange(void)
                           0, 1, 0, 0);
     OptionsInitBackground(&timeRecordsScreen->coursesViewCharacter, 2, 0x1E, sTimeRecordsCharacterAssets[character][1], 10, 0x14, 0, 2, 0,
                           0);
+#if PORT_HAS_OPTIONS
+    TimeRecordsScreenPortColors(timeRecordsScreen);
+#endif
 
     gCurTask->main = Task_TimeRecordsScreenCharacterChangeAnimIn;
 }
@@ -4893,7 +4928,22 @@ static void TimeRecordsScreenRenderCoursesViewUI(u16 a)
             pt->prevVariant = -1;
         }
         UpdateSpriteAnimation(pt);
+#if PORT_HAS_OPTIONS
+        {
+            // SHADOW: the port draws his character-select picture in place of Sonic's
+            extern u8 gPortCloneSonic, gPortTrShadow;
+            extern s16 gPortTrShadowXY[2];
+            if (timeRecordsScreen->view == TIME_RECORDS_SCREEN_VIEW_TIME_ATTACK && ch == CHARACTER_SONIC && gPortCloneSonic) {
+                gPortTrShadow = 1;
+                gPortTrShadowXY[0] = pt->x;
+                gPortTrShadowXY[1] = pt->y;
+            } else {
+                DisplaySprite(pt);
+            }
+        }
+#else
         DisplaySprite(pt);
+#endif
 #if PORT_HAS_OPTIONS
         gPortForceNative = 2; // portrait panel flush with the window's right edge
 #endif
@@ -4902,10 +4952,26 @@ static void TimeRecordsScreenRenderCoursesViewUI(u16 a)
         {
             // extend the stripe panel to the right (tiles 9..13 repeat tile column 8)
             u16 *m1 = (u16 *)BG_SCREEN_ADDR(0x16);
+            // the stripe layer is 64 tiles wide and its second half (shown left of the panel) still held the previous
+            // screen's map, which covered the white background and the record times in black: clear it to tile 0 (empty)
+            u16 *m2 = (u16 *)BG_SCREEN_ADDR(0x17);
             int rr, cc;
             for (rr = 0; rr < 20; rr++)
                 for (cc = 9; cc < 14; cc++)
                     m1[rr * 32 + cc] = m1[rr * 32 + 8];
+            for (rr = 0; rr < 32 * 32; rr++)
+                m2[rr] = 0;
+            {
+                // same for the old BG picture's layer (also 64 wide): only its 10x20 picture is real, the rest showed
+                // as dark blue marks at the bottom of the screen
+                u16 *p1 = (u16 *)BG_SCREEN_ADDR(0x1E), *p2 = (u16 *)BG_SCREEN_ADDR(0x1F);
+                for (rr = 0; rr < 32; rr++)
+                    for (cc = 0; cc < 32; cc++)
+                        if (rr >= 20 || cc >= 10)
+                            p1[rr * 32 + cc] = 0;
+                for (rr = 0; rr < 32 * 32; rr++)
+                    p2[rr] = 0;
+            }
         }
     }
 #endif

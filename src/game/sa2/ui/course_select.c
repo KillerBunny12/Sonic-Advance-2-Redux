@@ -1158,7 +1158,7 @@ static void RenderUI(struct CourseSelectionScreen *coursesScreen)
         u8 act = COURSE_INDEX_TO_ACT_INDEX(coursesScreen->currentCourse);
         gPortZoneInfo = (coursesScreen->currentCourse == 15) ? 9 : zone + 1; // 9: True Area 53 (space, no ground)
         for (k = 0; k < 3; k++)
-            gPortZoneTimes[k] = (zone < NUM_COURSE_ZONES) ? LOADED_SAVE->timeRecords.table[gSelectedCharacter][zone][act][k] : 0xFFFF;
+            gPortZoneTimes[k] = (zone < NUM_COURSE_ZONES) ? Port_TimeRecordSlot(gSelectedCharacter, zone, act)[k] : 0xFFFF;
     }
 #endif
     if (IS_SINGLE_PLAYER) {

@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "constants/sa2/text.h"
 #include "constants/zones.h"
+#include "platform/port_options.h"
 
 struct SaveSectorHeader {
     u32 security, version;
@@ -915,7 +916,13 @@ bool32 WriteSaveGame(void)
     }
 }
 
-s16 NewSaveGame(void) { return CreateAndTryWriteNewSaveGame(); }
+s16 NewSaveGame(void)
+{
+#if PORT_HAS_OPTIONS
+    Port_ResetShadowTimes();
+#endif
+    return CreateAndTryWriteNewSaveGame();
+}
 
 // Initialise a completed game state
 void LoadCompletedSaveGame(void) { GenerateCompletedSaveGame(gLoadedSaveGame); }

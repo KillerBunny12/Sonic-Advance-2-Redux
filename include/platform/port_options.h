@@ -198,6 +198,10 @@ void Port_ExeBoom(int slot, int x, int y, int prog, int size); // explosion (slo
 void Port_ExeFrame(int frame, int x, int y, int flip, int alpha); // SONIC.EXE sprite (frame: PORT_EXE_* in port_exesheet.h); (x, y) = feet centre
 void Port_MenuImageAt(int image, int x, int y, int scale100); // (x, y) is the top-left corner
 
+// SHADOW keeps his own Time Attack records (inside sa2.sav) instead of sharing Sonic's
+u16 *Port_TimeRecordSlot(u8 character, u8 zone, u8 act);
+void Port_SaveShadowTimes(void);
+void Port_ResetShadowTimes(void);
 #endif // PORT_HAS_OPTIONS
 
 #if PORT_HAS_OPTIONS

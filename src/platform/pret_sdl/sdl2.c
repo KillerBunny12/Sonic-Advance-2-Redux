@@ -578,6 +578,29 @@ void VBlankIntrWait(void)
 #if ENABLE_VRAM_VIEW
         SDL_RenderPresent(vramRenderer);
 #endif
+#if PORT_HAS_OPTIONS
+        // VSync off: sleep until the next game frame is due instead of redrawing the same frame nonstop
+        if (!gPortOptions.vsync) {
+            Uint64 freq = SDL_GetPerformanceFrequency();
+            double wait;
+
+            if (!paused) {
+                double dtNext = fixedTimestep / (timeScale * Port_GameSpeed());
+                wait = dtNext - accumulator - (double)(SDL_GetPerformanceCounter() - lastGameTime) / (double)freq;
+            } else {
+                static Uint64 sLastPausedPresent = 0;
+                Uint64 now = SDL_GetPerformanceCounter();
+                wait = fixedTimestep - (double)(now - sLastPausedPresent) / (double)freq;
+                sLastPausedPresent = now;
+                if (wait < 0)
+                    wait = 0;
+                sLastPausedPresent += (Uint64)(wait * (double)freq);
+            }
+            // SDL_Delay can oversleep by about 1 ms, so leave that part to the next loop
+            if (wait > 0.002)
+                SDL_Delay((Uint32)((wait - 0.001) * 1000.0));
+        }
+#endif
 #endif
     }
 
@@ -597,10 +620,20 @@ void VBlankIntrWait(void)
 
 static void ReadSaveFile(char *path)
 {
-    // Check whether the saveFile exists, and create it if not
-    sSaveFile = fopen(path, "r+b");
+    extern const char *Port_DataFilePath(const char *name, char *out, size_t outSize);
+    char full[1024];
+    const char *where = Port_DataFilePath(path, full, sizeof(full));
+
+    sSaveFile = (where != NULL) ? fopen(where, "r+b") : NULL;
     if (sSaveFile == NULL) {
-        sSaveFile = fopen(path, "w+b");
+        // play without saving instead of crashing
+        memset(FLASH_BASE, 0xFF, sizeof(FLASH_BASE));
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Sonic Advance 2 Redux",
+                                 "The save file can't be opened or created, so progress won't be saved this session.\n\n"
+                                 "Move the game to a folder you can write to, or check that sa2.sav isn't read-only "
+                                 "or open in another program.",
+                                 NULL);
+        return;
     }
 
     fseek(sSaveFile, 0, SEEK_END);
@@ -624,6 +657,7 @@ static void StoreSaveFile()
     if (sSaveFile != NULL) {
         fseek(sSaveFile, 0, SEEK_SET);
         fwrite(FLASH_BASE, 1, sizeof(FLASH_BASE), sSaveFile);
+        fflush(sSaveFile);
     }
 }
 
@@ -1102,7 +1136,9 @@ void VramDraw(SDL_Texture *texture)
 void VDraw(SDL_Texture *texture)
 {
 #if PORT_HAS_OPTIONS
+    extern void Port_PreDraw(void);
     Port_ShadowPrepare();
+    Port_PreDraw();
 #endif
     gpsp_draw_frame(gameImage);
 #if PORT_HAS_OPTIONS

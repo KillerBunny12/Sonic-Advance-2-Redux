@@ -319,9 +319,10 @@ void Task_StageUIMain(void)
             if (!gBossRushActive || Port_BossRushHudChances() >= 0) {
 #if PORT_HAS_OPTIONS
             extern u8 gPortCloneSonic, gPortShadowLife;
-            if (gPortCloneSonic)
+            const bool8 isShadow = gPortCloneSonic && gSelectedCharacter == CHARACTER_SONIC && IS_SINGLE_PLAYER;
+            if (isShadow)
                 gPortShadowLife = 1; // SHADOW: the port draws his head here instead of Sonic's icon
-            if (!gPortCloneSonic)
+            if (!isShadow)
 #endif
             {
             oam = OamMalloc(3);
