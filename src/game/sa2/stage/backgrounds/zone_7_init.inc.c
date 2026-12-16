@@ -98,6 +98,13 @@ NONMATCH("asm/non_matching/game/sa2/stage/background/Zone7BgUpdate_Inside.inc", 
         *dst++ = ip;
         *dst++ = 17;
     }
+#if PORTABLE
+    // the lines under the GBA's screen: the wall's last row, so they are not left over from earlier frames
+    for (lineY = 40 + 119; lineY < DISPLAY_HEIGHT; lineY++) {
+        *dst++ = ip;
+        *dst++ = (u16)((40 + 119 + 16) - lineY);
+    }
+#endif
 
     // _0801DAA6
     // Draw the small, green-shining, moving pillars

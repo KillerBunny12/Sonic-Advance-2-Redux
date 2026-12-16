@@ -29,6 +29,11 @@ IntrFunc gVBlankCallbacks[4] = {};
 u16 gPhysicalInput = 0;
 
 void *gBgOffsetsHBlankPrimary = NULL;
+#if PORTABLE
+PortBg3Lines gPortBg3Lines = {};
+bool8 gPortBg3LinesLive = FALSE;
+u16 gPortBg3LinesLiveOfs[DISPLAY_HEIGHT][2] = {};
+#endif
 
 u16 gVramHeapMaxTileSlots = 0;
 u8 gNumHBlankCallbacks ALIGNED(16) = 0;
@@ -968,6 +973,20 @@ void VBlankIntr(void)
         REG_IE &= ~INTR_FLAG_HBLANK;
         gHBlankCopyTarget = NULL;
     }
+#if PORTABLE
+    {
+        // a second set of per-line BG3 offsets for a stage that shows two backgrounds side by side,
+        // taken now with the rest of the frame's registers, so it goes with the picture drawn next
+        extern s16 gPortBg0ClipX0, gPortBg0ClipX1;
+        gPortBg3LinesLive = gPortBg3Lines.on;
+        if (gPortBg3Lines.on) {
+            memcpy(gPortBg3LinesLiveOfs, gPortBg3Lines.ofs, sizeof(gPortBg3LinesLiveOfs));
+            gPortBg0ClipX0 = gPortBg3Lines.bg0X0;
+            gPortBg0ClipX1 = gPortBg3Lines.bg0X1;
+        }
+        gPortBg3Lines.on = FALSE;
+    }
+#endif
 
     if (gFlagsPreVBlank & FLAGS_40) {
         REG_DISPSTAT |= DISPSTAT_VCOUNT_INTR;

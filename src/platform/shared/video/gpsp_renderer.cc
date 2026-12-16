@@ -2706,6 +2706,10 @@ void gpsp_draw_frame(u16 *framebuf)
                 shadowTinted = under;
             }
         }
+        if (gPortBg3LinesLive) {
+            REG_BG3HOFS = gPortBg3LinesLiveOfs[i][0];
+            REG_BG3VOFS = gPortBg3LinesLiveOfs[i][1];
+        }
         update_scanline();
 
         REG_DISPSTAT |= INTR_FLAG_HBLANK;

@@ -630,6 +630,19 @@ extern Background *gBackgroundsCopyQueue[16];
 // This is used to buffer the xy-shift for each background scanline
 extern void *gBgOffsetsHBlankPrimary;
 
+#if PORTABLE
+// A stage that shows two backgrounds side by side: per-line offsets for BG3 (the first table
+// keeps BG0's), and the columns BG0 is kept to. Set each frame; off unless set again.
+typedef struct {
+    bool8 on;
+    s16 bg0X0, bg0X1;
+    u16 ofs[DISPLAY_HEIGHT][2];
+} PortBg3Lines;
+extern PortBg3Lines gPortBg3Lines;
+extern bool8 gPortBg3LinesLive;
+extern u16 gPortBg3LinesLiveOfs[DISPLAY_HEIGHT][2];
+#endif
+
 extern u16 gSpriteTransformScaleX;
 extern Vec2_16 gSpriteOffset;
 extern u8 gOamMallocOrders_StartIndex[32];
