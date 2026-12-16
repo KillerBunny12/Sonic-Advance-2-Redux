@@ -457,6 +457,24 @@ static void Render(EggFrog *boss)
     DisplaySprite_BG(s);
     gBgScrollRegs[0][0] = COCKPIT_OFFSET_X - (I(boss->x) - gCamera.x);
     gBgScrollRegs[0][1] = COCKPIT_OFFSET_Y - (I(boss->y) - gCamera.y);
+#if PORTABLE && (DISPLAY_WIDTH > 256)
+    {
+        // the cabin is drawn on BG0, whose map repeats every 256 pixels across the wide screen:
+        // BG0 shows only the 256 pixels around the boss, so there is one Eggman
+        extern s16 gPortBg0ClipX0, gPortBg0ClipX1;
+        s32 x0 = (I(boss->x) - gCamera.x) - 128, x1 = x0 + 256;
+        if (x0 < 0)
+            x0 = 0;
+        if (x1 > DISPLAY_WIDTH)
+            x1 = DISPLAY_WIDTH;
+        if (x1 <= x0) {
+            x0 = DISPLAY_WIDTH;
+            x1 = DISPLAY_WIDTH + 1;
+        }
+        gPortBg0ClipX0 = (s16)x0;
+        gPortBg0ClipX1 = (s16)x1;
+    }
+#endif
 
     pos.x = I(boss->x) - gCamera.x;
     if (pos.x < -50 || pos.x > (DISPLAY_WIDTH + 60)) {
@@ -538,7 +556,10 @@ static void sub_8048408(EggFrog *boss)
 
         if (boss->unk16 == 0 && Coll_Cheese_Enemy_Attack(s, pos.x, pos.y, 0, &gPlayer) == TRUE) {
             sub_8048D78(boss);
-            gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+            if (gCheeseTarget.task != NULL)
+#endif
+                gCheeseTarget.task->unk15 = 0;
         }
     }
 }

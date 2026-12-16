@@ -11,6 +11,10 @@
 #define PORT_HAS_OPTIONS 0
 #endif
 
+// The SONIC.EXE fight (the Boss Rush easter egg). 0: locked out completely, with no Boss Rush
+// button, no debug option and no way to start it
+#define PORT_SONIC_EXE 0
+
 #if PORT_HAS_OPTIONS
 
 #define PORT_ASPECT_WIDE    0 // 16:9, the native widescreen image

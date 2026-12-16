@@ -860,7 +860,10 @@ void HandleCollision(EggSaucer *boss)
 
     if (boss->unk13 == 0 && Coll_Cheese_Enemy_Attack(s, x, y, 0, &gPlayer) == TRUE) {
         sub_8045368(boss);
-        gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+        if (gCheeseTarget.task != NULL)
+#endif
+            gCheeseTarget.task->unk15 = 0;
     }
 
     if (boss->gunHealth != 0 && boss->unk1F == 0) {
@@ -907,7 +910,10 @@ void HandleCollision(EggSaucer *boss)
                     m4aSongNumStart(SE_235);
                 }
 
-                gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+                if (gCheeseTarget.task != NULL)
+#endif
+                    gCheeseTarget.task->unk15 = 0;
                 if (boss->gunHealth == 0) {
                     INCREMENT_SCORE(500);
                 }

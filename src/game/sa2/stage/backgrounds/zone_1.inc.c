@@ -102,10 +102,21 @@ void StageBgUpdate_Zone1Acts12(s32 UNUSED a, s32 UNUSED b)
                 *cursor++ = initial2;
             }
 
+#if PORTABLE
+            // the rest of the screen, every line down to the last of the wide screen's. The picture is
+            // 240 lines tall in a 256-line map and is moved down by camY: the last lines of the taller
+            // screen would show the map's empty rows under it, so they keep to the picture's last row
+            for (i = DISPLAY_HEIGHT - 73; i >= 0; i--) {
+                s32 line = (DISPLAY_HEIGHT - 1) - i;
+                *cursor++ = bgScroll;
+                *cursor++ = (line + camY > 239) ? (u16)(239 - line) : camY;
+            }
+#else
             for (i = 86; i >= 0; i--) {
                 *cursor++ = bgScroll;
                 *cursor++ = camY;
             }
+#endif
         }
     }
 }

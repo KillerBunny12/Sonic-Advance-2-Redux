@@ -354,7 +354,20 @@ int main(int argc, char **argv)
     if (sdlRenderer == NULL)
         sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, 0);
 #else
-    sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_PRESENTVSYNC);
+#ifdef _WIN32
+    // Direct3D 11 hands frames to the screen at a steadier beat than Direct3D 9 in a window,
+    // which now and then held one back a refresh and sent the next one early
+    {
+        int i, n = SDL_GetNumRenderDrivers();
+        for (i = 0; i < n && sdlRenderer == NULL; i++) {
+            SDL_RendererInfo info;
+            if (SDL_GetRenderDriverInfo(i, &info) == 0 && SDL_strcmp(info.name, "direct3d11") == 0)
+                sdlRenderer = SDL_CreateRenderer(sdlWindow, i, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+        }
+    }
+    if (sdlRenderer == NULL)
+#endif
+        sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_PRESENTVSYNC);
 #endif
     if (sdlRenderer == NULL) {
         fprintf(stderr, "Renderer could not be created! SDL_Error: %s\n", SDL_GetError());
@@ -491,6 +504,25 @@ void VBlankIntrWait(void)
                     deltaTime = dt;
                 } else {
                     deltaTime = (double)((curGameTime - lastGameTime) / (double)SDL_GetPerformanceFrequency());
+#if PORT_HAS_OPTIONS
+                    if (gPortOptions.vsync && lastGameTime != 0) {
+                        // With VSync the game's frames are counted in screen refreshes, not read off the
+                        // clock: the time between two refreshes wobbles around 1/60 s, so the clock
+                        // gave a refresh no frame now and then and two to the next (a stutter). On a
+                        // 60 Hz screen it is now exactly one frame per refresh; on others a steady
+                        // pattern (120 Hz: every second refresh, 144 Hz: five over twelve)
+                        static double sRefresh = 1.0 / 60.0;
+                        double per;
+                        if (deltaTime < 0.25)
+                            sRefresh = sRefresh * 0.95 + deltaTime * 0.05;
+                        per = sRefresh / dt;
+                        if (per > 0.92 && per < 1.08)
+                            per = 1;
+                        if (per > 4)
+                            per = 4;
+                        deltaTime = per * dt;
+                    }
+#endif
                     if (deltaTime > (dt * 5))
                         deltaTime = dt * 5;
                 }

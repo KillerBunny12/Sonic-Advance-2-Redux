@@ -204,7 +204,7 @@ void CreateEggHammerTankII(void)
     u32 i;
 
     // PC port easter egg: the Boss Rush "SONIC.EXE" entry replaces Eggman in the first boss arena
-    if (gBossRushExe) {
+    if (PORT_SONIC_EXE && gBossRushExe) {
         CreateSonicExe();
         return;
     }

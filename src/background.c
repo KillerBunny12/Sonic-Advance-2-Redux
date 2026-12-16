@@ -629,6 +629,16 @@ NONMATCH("asm/non_matching/engine/sa2__sub_8002B20.inc", bool32 SA2_LABEL(sub_80
                             s32 yPos = Div(divident, bg->yTiles);
                             s32 new_r4 = divident - (yPos * bg->yTiles);
                             s32 r5 = bg->yTiles - new_r4;
+#if NON_MATCHING
+                            // the wide screen shows more of a map than the GBA's: past its last row
+                            // (a boss arena is only 3 metatiles tall) keep to the last row, and past its
+                            // ends (a boss camera starts left of 0 and runs on far past the right end)
+                            // go round, as boss arenas repeat
+                            if (yPos >= bg->mapHeight && bg->mapHeight > 0)
+                                yPos = bg->mapHeight - 1;
+                            if (bg->mapWidth > 0)
+                                sp24 = ((sp24 % bg->mapWidth) + bg->mapWidth) % bg->mapWidth;
+#endif
                             yPos *= bg->mapWidth;
 
                             { // _0800355C

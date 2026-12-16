@@ -1193,7 +1193,7 @@ void Port_FrameTick(void)
     sShBldY = REG_BLDY;
     sShDispCnt = REG_DISPCNT;
     if (sShBodySeen)
-        sShBodyPhase += (sShBodySpeed > 24 ? 24 : sShBodySpeed < 12 ? 12 : sShBodySpeed); // never still: some stage animations (the corkscrew) report speed 0
+        sShBodyPhase += (sShBodySpeed > 32 ? 32 : sShBodySpeed < 12 ? 12 : sShBodySpeed); // never still: some stage animations (the corkscrew) report speed 0
     sZsSeen = gPortZsSeen;
     memcpy(sZsXY, gPortZsXY, sizeof(sZsXY));
     gPortZsSeen = 0;
@@ -1486,6 +1486,7 @@ static void PlayScene(int k)
 #define AV_SONIC_X 150
 #define AV_SHADOW_X 274
 #define AV_SONIC_FEET 14 // his sprite is centred on the body: the feet are this far below the sprite position
+#define SH_DROP 1 // SHADOW is drawn this much lower than the placement above
 #define AV_GROUND_Y 112 // game coordinates of the feet line (added to the view shift when drawn)
 
 struct AvEntry {
@@ -1499,68 +1500,68 @@ static const struct AvEntry sAvList[] = {
     { "IDLE", AVA(SA2_CHAR_ANIM_IDLE), 0, SHC_IDLE },
     { "TAUNT", AVA(SA2_CHAR_ANIM_TAUNT), 0, SHC_TAUNT },
     { "CROUCH", AVA(SA2_CHAR_ANIM_CROUCH), 0, SHC_CROUCH },
-    { "WALK 0", AVA(SA2_CHAR_ANIM_WALK), 0, SHC_WALK0 },
-    { "WALK 1", AVA(SA2_CHAR_ANIM_WALK), 1, SHC_WALK0 },
+    { "WALK 0", AVA(SA2_CHAR_ANIM_WALK), 0, SHC_POSE_WALK_0 },
+    { "WALK 1", AVA(SA2_CHAR_ANIM_WALK), 1, SHC_POSE_WALK_1 },
     { "WALK 2 (BOUNCE)", AVA(SA2_CHAR_ANIM_WALK), 2, SHC_WALK2 },
-    { "WALK 3", AVA(SA2_CHAR_ANIM_WALK), 3, SHC_WALK3 },
-    { "WALK 4", AVA(SA2_CHAR_ANIM_WALK), 4, SHC_WALK4 },
-    { "WALK 5", AVA(SA2_CHAR_ANIM_WALK), 5, SHC_WALK4 },
-    { "TURN SLOW", AVA(SA2_CHAR_ANIM_5), 0, SHC_TURN },
-    { "TURN AFTER BRAKE", AVA(SA2_CHAR_ANIM_6), 0, SHC_TURN },
-    { "BRAKE", AVA(SA2_CHAR_ANIM_BRAKE), 0, SHC_BRAKE },
-    { "BRAKE GOAL", AVA(SA2_CHAR_ANIM_BRAKE_GOAL), 0, SHC_BRAKE },
+    { "WALK 3", AVA(SA2_CHAR_ANIM_WALK), 3, SHC_POSE_WALK_3 },
+    { "WALK 4", AVA(SA2_CHAR_ANIM_WALK), 4, SHC_POSE_WALK_4 },
+    { "WALK 5", AVA(SA2_CHAR_ANIM_WALK), 5, SHC_POSE_WALK_4 },
+    { "TURN SLOW", AVA(SA2_CHAR_ANIM_5), 0, SHC_POSE_TURN_SLOW },
+    { "TURN AFTER BRAKE", AVA(SA2_CHAR_ANIM_6), 0, SHC_POSE_TURN_AFTER_BRAKE },
+    { "BRAKE", AVA(SA2_CHAR_ANIM_BRAKE), 0, SHC_POSE_BRAKE },
+    { "BRAKE GOAL", AVA(SA2_CHAR_ANIM_BRAKE_GOAL), 0, SHC_POSE_BRAKE },
     { "SPIN DASH", AVA(SA2_CHAR_ANIM_SPIN_DASH), 0, SHC_SPINCHARGE },
-    { "SPIN ATTACK", AVA(SA2_CHAR_ANIM_SPIN_ATTACK), 0, SHC_ROLL },
+    { "SPIN ATTACK", AVA(SA2_CHAR_ANIM_SPIN_ATTACK), 0, SHC_POSE_SPIN_ATTACK },
     { "JUMP 1", AVA(SA2_CHAR_ANIM_JUMP_1), 0, SHC_JUMPBALL },
     { "JUMP 2", AVA(SA2_CHAR_ANIM_JUMP_2), 0, SHC_JUMPBALL },
-    { "HIT GROUND", AVA(SA2_CHAR_ANIM_HIT_GROUND), 0, SHC_LAND },
-    { "FALLING", AVA(SA2_CHAR_ANIM_FALLING_VULNERABLE), 0, SHC_FALL },
-    { "BOOSTLESS ATTACK", AVA(SA2_CHAR_ANIM_BOOSTLESS_ATTACK), 0, SHC_BRAKE },
-    { "AIR ATTACK", AVA(SA2_CHAR_ANIM_AIR_ATTACK), 0, SHC_ROLL },
+    { "HIT GROUND", AVA(SA2_CHAR_ANIM_HIT_GROUND), 0, SHC_POSE_HIT_GROUND },
+    { "FALLING", AVA(SA2_CHAR_ANIM_FALLING_VULNERABLE), 0, SHC_POSE_FALLING },
+    { "BOOSTLESS ATTACK", AVA(SA2_CHAR_ANIM_BOOSTLESS_ATTACK), 0, SHC_POSE_BOOSTLESS_ATTACK },
+    { "AIR ATTACK", AVA(SA2_CHAR_ANIM_AIR_ATTACK), 0, SHC_POSE_AIR_ATTACK },
     { "BOOST ATTACK", AVA(SA2_CHAR_ANIM_BOOST_ATTACK), 0, SHC_ROLL },
-    { "INSTA SHIELD 1", AVA(SA2_CHAR_ANIM_INSTA_SHIELD_1), 0, SHC_ROLL },
-    { "INSTA SHIELD 2", AVA(SA2_CHAR_ANIM_INSTA_SHIELD_2), 0, SHC_SPINCHARGE },
-    { "FORWARD THRUST", AVA(SA2_CHAR_ANIM_19), 0, SHC_THRUST },
-    { "HIT", AVA(SA2_CHAR_ANIM_HIT), 0, SHC_HIT },
-    { "HIT STUNNED", AVA(SA2_CHAR_ANIM_HIT), 1, SHC_STUNNED },
+    { "INSTA SHIELD 1", AVA(SA2_CHAR_ANIM_INSTA_SHIELD_1), 0, SHC_POSE_INSTA_SHIELD_1 },
+    { "INSTA SHIELD 2", AVA(SA2_CHAR_ANIM_INSTA_SHIELD_2), 0, SHC_POSE_INSTA_SHIELD_1 },
+    { "FORWARD THRUST", AVA(SA2_CHAR_ANIM_19), 0, SHC_POSE_FORWARD_THRUST },
+    { "HIT", AVA(SA2_CHAR_ANIM_HIT), 0, SHC_POSE_HIT },
+    { "HIT STUNNED", AVA(SA2_CHAR_ANIM_HIT), 1, SHC_POSE_HIT_STUNNED },
     { "DEAD", AVA(SA2_CHAR_ANIM_DEAD), 0, SHC_DEAD },
-    { "TRICK UP", AVA(SA2_CHAR_ANIM_TRICK_UP), 0, SHC_TRICK },
-    { "TRICK FORWARD", AVA(SA2_CHAR_ANIM_TRICK_SIDE), 0, SHC_TRICK },
-    { "GOAL BRAKE", AVA(SA2_CHAR_ANIM_GOAL_BRAKE), 0, SHC_BRAKE },
-    { "ACT CLEAR", AVA(SA2_CHAR_ANIM_ACT_CLEAR), 0, SHC_CLEAR },
-    { "BEFORE COUNTDOWN", AVA(SA2_CHAR_ANIM_BEFORE_COUNTDOWN), 0, SHC_IDLE },
+    { "TRICK UP", AVA(SA2_CHAR_ANIM_TRICK_UP), 0, SHC_POSE_TRICK_UP },
+    { "TRICK FORWARD", AVA(SA2_CHAR_ANIM_TRICK_SIDE), 0, SHC_POSE_TRICK_FORWARD },
+    { "GOAL BRAKE", AVA(SA2_CHAR_ANIM_GOAL_BRAKE), 0, SHC_POSE_GOAL_BRAKE },
+    { "ACT CLEAR", AVA(SA2_CHAR_ANIM_ACT_CLEAR), 0, SHC_POSE_ACT_CLEAR },
+    { "BEFORE COUNTDOWN", AVA(SA2_CHAR_ANIM_BEFORE_COUNTDOWN), 0, SHC_POSE_BEFORE_COUNTDOWN },
     { "COUNTDOWN READY", AVA(SA2_CHAR_ANIM_BEFORE_COUNTDOWN), 1, SHC_CROUCH },
-    { "GOAL BRAKE B", AVA(SA2_CHAR_ANIM_GOAL_BRAKE), 1, SHC_BRAKE },
-    { "ACT CLEAR B", AVA(SA2_CHAR_ANIM_33), 0, SHC_CLEAR },
-    { "ACT CLEAR C", AVA(SA2_CHAR_ANIM_34), 0, SHC_CLEAR },
-    { "CLEAR (BOSS)", AVA(SA2_CHAR_ANIM_35), 0, SHC_CLEAR },
-    { "LOOK UP", AVA(SA2_CHAR_ANIM_CUTSCENE_LOOK_UP), 0, SHC_IDLE },
+    { "GOAL BRAKE B", AVA(SA2_CHAR_ANIM_GOAL_BRAKE), 1, SHC_POSE_GOAL_BRAKE_B },
+    { "ACT CLEAR B", AVA(SA2_CHAR_ANIM_33), 0, SHC_POSE_ACT_CLEAR_B },
+    { "ACT CLEAR C", AVA(SA2_CHAR_ANIM_34), 0, SHC_POSE_ACT_CLEAR_C },
+    { "CLEAR (BOSS)", AVA(SA2_CHAR_ANIM_35), 0, SHC_POSE_CLEAR_BOSS },
+    { "LOOK UP", AVA(SA2_CHAR_ANIM_CUTSCENE_LOOK_UP), 0, SHC_POSE_LOOK_UP },
     { "CATCHING CREAM", AVA(SA2_CHAR_ANIM_37), 0, SHC_THRUST },
-    { "TRICK BACK", AVA(SA2_CHAR_ANIM_50), 0, SHC_TRICK },
-    { "TRICK DOWN", AVA(SA2_CHAR_ANIM_51), 0, SHC_SPINCHARGE },
-    { "SPRING", AVA(SA2_CHAR_ANIM_52), 0, SHC_FALL },
-    { "SPRING 2", AVA(SA2_CHAR_ANIM_53), 0, SHC_FALL },
-    { "RAMP / DASH RING", AVA(SA2_CHAR_ANIM_54), 0, SHC_FALL }, // the same pose as the springs
-    { "MUSIC PLANT SPRING", AVA(SA2_CHAR_ANIM_SPRING_MUSIC_PLANT), 0, SHC_FALL },
-    { "GRINDING", AVA(SA2_CHAR_ANIM_GRINDING), 0, SHC_CROUCH },
-    { "GRIND JUMP OFF", AVA(SA2_CHAR_ANIM_56), 0, SHC_FALL },
-    { "UNUSED 57", AVA(SA2_CHAR_ANIM_57), 0, SHC_FALL },
-    { "IN WHIRLWIND", AVA(SA2_CHAR_ANIM_IN_WHIRLWIND), 0, SHC_FALL },
-    { "GRABBING HANDLE A", AVA(SA2_CHAR_ANIM_GRABBING_HANDLE_A), 0, SHC_GRAB },
-    { "GRABBING HANDLE B", AVA(SA2_CHAR_ANIM_GRABBING_HANDLE_B), 0, SHC_GRAB },
-    { "HANGING", AVA(SA2_CHAR_ANIM_HANGING), 0, SHC_GRAB },
-    { "WINDUP STICK", AVA(SA2_CHAR_ANIM_WINDUP_STICK_UPDOWN), 0, SHC_GRAB },
-    { "WINDUP STICK TURN", AVA(SA2_CHAR_ANIM_WINDUP_STICK_SINGLE_TURN_UPDOWN), 0, SHC_GRAB },
-    { "TURNAROUND BAR", AVA(SA2_CHAR_ANIM_TURNAROUND_BAR), 0, SHC_GRAB },
-    { "NOTE BLOCK", AVA(SA2_CHAR_ANIM_NOTE_BLOCK), 0, SHC_FALL },
-    { "FLUTE EXHAUST", AVA(SA2_CHAR_ANIM_FLUTE_EXHAUST), 0, SHC_FALL },
+    { "TRICK BACK", AVA(SA2_CHAR_ANIM_50), 0, SHC_POSE_TRICK_BACK },
+    { "TRICK DOWN", AVA(SA2_CHAR_ANIM_51), 0, SHC_POSE_TRICK_DOWN },
+    { "SPRING", AVA(SA2_CHAR_ANIM_52), 0, SHC_POSE_SPRING },
+    { "SPRING 2", AVA(SA2_CHAR_ANIM_53), 0, SHC_POSE_SPRING_2 },
+    { "RAMP / DASH RING", AVA(SA2_CHAR_ANIM_54), 0, SHC_POSE_RAMP_DASH_RING }, // the same pose as the springs
+    { "MUSIC PLANT SPRING", AVA(SA2_CHAR_ANIM_SPRING_MUSIC_PLANT), 0, SHC_POSE_SPRING },
+    { "GRINDING", AVA(SA2_CHAR_ANIM_GRINDING), 0, SHC_POSE_GRINDING },
+    { "GRIND JUMP OFF", AVA(SA2_CHAR_ANIM_56), 0, SHC_POSE_GRIND_JUMP_OFF },
+    { "UNUSED 57", AVA(SA2_CHAR_ANIM_57), 0, SHC_POSE_UNUSED_57 },
+    { "IN WHIRLWIND", AVA(SA2_CHAR_ANIM_IN_WHIRLWIND), 0, SHC_POSE_IN_WHIRLWIND },
+    { "GRABBING HANDLE A", AVA(SA2_CHAR_ANIM_GRABBING_HANDLE_A), 0, SHC_POSE_GRABBING_HANDLE_A },
+    { "GRABBING HANDLE B", AVA(SA2_CHAR_ANIM_GRABBING_HANDLE_B), 0, SHC_POSE_GRABBING_HANDLE_A },
+    { "HANGING", AVA(SA2_CHAR_ANIM_HANGING), 0, SHC_POSE_HANGING },
+    { "WINDUP STICK", AVA(SA2_CHAR_ANIM_WINDUP_STICK_UPDOWN), 0, SHC_POSE_WINDUP_STICK },
+    { "WINDUP STICK TURN", AVA(SA2_CHAR_ANIM_WINDUP_STICK_SINGLE_TURN_UPDOWN), 0, SHC_POSE_WINDUP_STICK_TURN },
+    { "TURNAROUND BAR", AVA(SA2_CHAR_ANIM_TURNAROUND_BAR), 0, SHC_POSE_TURNAROUND_BAR },
+    { "NOTE BLOCK", AVA(SA2_CHAR_ANIM_NOTE_BLOCK), 0, SHC_POSE_SPRING },
+    { "FLUTE EXHAUST", AVA(SA2_CHAR_ANIM_FLUTE_EXHAUST), 0, SHC_POSE_FLUTE_EXHAUST },
     { "CORKSCREW", AVA(SA2_CHAR_ANIM_68), 0, SHC_TUBE },
     { "CORKSCREW 3D", AVA(SA2_CHAR_ANIM_69), 0, SHC_TUBE },
     { "CURLED IN AIR", AVA(SA2_CHAR_ANIM_70), 0, SHC_CURL },
     { "LAUNCHER", AVA(SA2_CHAR_ANIM_71), 0, SHC_ROLL },
-    { "POLE", AVA(SA2_CHAR_ANIM_72), 0, SHC_GRAB },
+    { "POLE", AVA(SA2_CHAR_ANIM_72), 0, SHC_POSE_POLE },
     { "WALL RUN", AVA(SA2_CHAR_ANIM_73), 0, SHC_TUBE }, // the half pipe wall: the same tumbling frames as the forest tube
-    { "ICE SLIDE", AVA(SA2_CHAR_ANIM_75), 0, SHC_BRAKE },
+    { "ICE SLIDE", AVA(SA2_CHAR_ANIM_75), 0, SHC_POSE_ICE_SLIDE },
 };
 #define AV_COUNT ((int)(sizeof(sAvList) / sizeof(sAvList[0])))
 
@@ -1571,6 +1572,8 @@ typedef struct {
 // the clips that are drawn around the body centre (balls and tumbles) instead of standing on the feet line
 static bool AvCentred(int clip)
 {
+    if (SHA_CLIP_TIMING[clip][0])
+        return SHA_CLIP_TIMING[clip][1] != 0;
     return clip == SHC_TUBE || clip == SHC_SPINCHARGE || clip == SHC_ROLL || clip == SHC_JUMPBALL || clip == SHC_CURL || clip == SHC_HIT
         || clip == SHC_DEAD || clip == SHC_TRICK || clip == SHC_FALL || clip == SHC_THRUST;
 }
@@ -1583,8 +1586,41 @@ static void AvPlaceFrame(int clip, int frame, int x, int y, int sc16, bool flip,
     src->x = f[0]; src->y = f[1]; src->w = f[2]; src->h = f[3];
     dst->w = w;
     dst->h = h;
+    if (SHA_CLIP_MIRROR[SHA_CLIPS[clip].first + frame])
+        flip = !flip;
     dst->x = flip ? x - (w - ax) : x - ax;
-    dst->y = AvCentred(clip) ? y - f[6] * sc16 / 16 : y + AV_SONIC_FEET - f[5] * sc16 / 16;
+    dst->y = (AvCentred(clip) ? y - f[6] * sc16 / 16 : y + AV_SONIC_FEET - f[5] * sc16 / 16) + SH_DROP;
+}
+// whether a frame is drawn flipped: the character's facing, turned over again for frames drawn mirrored
+static bool AvFrameFlip(int clip, int frame, bool flip)
+{
+    return SHA_CLIP_MIRROR[SHA_CLIPS[clip].first + frame] ? !flip : flip;
+}
+// the frame of a timed clip this many milliseconds in: it plays through once, then loops from its loop frame on
+// (a loop frame past the last one: it stays on its last frame)
+static int AvFrameAtMs(int clip, u32 ms)
+{
+    const short *d = &SHA_CLIP_MS[SHA_CLIPS[clip].first];
+    int n = SHA_CLIPS[clip].count, loopFrom = SHA_CLIP_TIMING[clip][2], i;
+    u32 total = 0, head = 0;
+    for (i = 0; i < n; i++) {
+        total += (u32)d[i];
+        if (i < loopFrom)
+            head += (u32)d[i];
+    }
+    if (total == 0)
+        return 0;
+    if (ms >= total) {
+        if (loopFrom >= n)
+            return n - 1;
+        ms = loopFrom > 0 ? head + (ms - total) % (total - head) : ms % total;
+    }
+    for (i = 0; i < n; i++) {
+        if (ms < (u32)d[i])
+            return i;
+        ms -= (u32)d[i];
+    }
+    return n - 1;
 }
 
 static bool sAvLive = false;
@@ -1592,6 +1628,7 @@ static int sAvIdx, sAvSet, sAvFrame, sAvTick, sAvScaleIdx, sAvSpeedIdx;
 static bool sAvPaused;
 static bool sAvSync = true;           // SHADOW's frames follow Sonic's animation loop
 static int sAvSonicTicks, sAvLoopTicks, sAvPrevCursor; // game frames into Sonic's loop, length of one loop (0 = not measured yet)
+static u32 sAvMs3; // time into a timed clip, in thirds of a millisecond (a game frame is 50)
 static const int sAvScale16[] = { 16, 18, 20, 22, 14, 12 }; // shadow size in 16ths
 static const int sAvSpeedTicks[] = { 4, 2, 3, 6, 8 };       // game frames per sheet frame
 
@@ -1605,6 +1642,7 @@ static void AvApplySonic(Sprite *s)
     sAvSet = sAvList[sAvIdx].set;
     sAvFrame = 0;
     sAvTick = 0;
+    sAvMs3 = 0;
     sAvSonicTicks = 0;
     sAvLoopTicks = 0;
     sAvPrevCursor = 0;
@@ -1658,11 +1696,13 @@ static void Task_AnimViewer(void)
         sAvSet = (sAvSet + 1) % SHA_NUM_CLIPS;
         sAvFrame = 0;
         sAvTick = 0;
+        sAvMs3 = 0;
     }
     if (gPressedKeys & DPAD_UP) {
         sAvSet = (sAvSet + SHA_NUM_CLIPS - 1) % SHA_NUM_CLIPS;
         sAvFrame = 0;
         sAvTick = 0;
+        sAvMs3 = 0;
     }
     if (gPressedKeys & R_BUTTON)
         step = 1;
@@ -1686,7 +1726,10 @@ static void Task_AnimViewer(void)
             sAvTick = 0;
         }
         sAvPrevCursor = (int)s->animCursor;
-        if (sAvSync && sAvLoopTicks > 0) {
+        if (SHA_CLIP_TIMING[sAvSet][0]) {
+            sAvMs3 += 50;
+            sAvFrame = AvFrameAtMs(sAvSet, sAvMs3 / 3);
+        } else if (sAvSync && sAvLoopTicks > 0) {
             sAvFrame = sAvSonicTicks * n / sAvLoopTicks;
         } else if (++sAvTick >= sAvSpeedTicks[sAvSpeedIdx]) {
             sAvTick = 0;
@@ -1698,6 +1741,13 @@ static void Task_AnimViewer(void)
     {
         int n = SHA_CLIPS[sAvSet].count;
         sAvFrame = ((sAvFrame % n) + n) % n;
+        if (step != 0 && SHA_CLIP_TIMING[sAvSet][0]) {
+            // stepped by hand: the clock goes to the start of that frame, so playing on continues from it
+            int i;
+            sAvMs3 = 0;
+            for (i = 0; i < sAvFrame; i++)
+                sAvMs3 += (u32)SHA_CLIP_MS[SHA_CLIPS[sAvSet].first + i] * 3;
+        }
     }
 }
 
@@ -1931,7 +1981,9 @@ static const struct MenuItem sDebugItems[] = {
     { "POSITION INFO", &gPortOptions.dbgInfo, 0, 1, sOffOn, "SHOWS POSITION, SPEED AND RINGS DURING A STAGE.", NULL },
     { "INVINCIBILITY", &gPortOptions.dbgGod, 0, 1, sOffOn, "NO DAMAGE FROM ENEMIES AND HAZARDS.", NULL },
     { "INSTA KILL BOSS", &gPortOptions.dbgBossKill, 0, 1, sOffOn, "PRESS F5 DURING A BOSS FIGHT TO DEFEAT IT AT ONCE.", NULL },
+#if PORT_SONIC_EXE
     { "SONIC.EXE EGG", &gPortOptions.dbgSonicExe, 0, 1, sOffOn, "SHOWS THE SONIC.EXE BUTTON IN THE BOSS RUSH MENU (OFF BY DEFAULT). ON SHOWS IT.", NULL },
+#endif
     { "UNLOCK EVERYTHING", NULL, 0, 0, NULL, "ALL CHARACTERS, ZONES AND CHAOS EMERALDS. SAVES RIGHT AWAY.", UnlockEverything },
     { "SELECT STAGE", NULL, 0, 0, NULL, "PICK A CHARACTER AND START ANY STAGE, BOSS OR SPECIAL STAGE.", OpenStageSelect },
     { "SCENE VIEWER", NULL, 0, 0, NULL, "PLAY ANY CUTSCENE TO TEST IT. THE CURRENT SCREEN IS LEFT.", OpenSceneViewer },
@@ -3829,7 +3881,7 @@ static SDL_Texture *AvAtlas(SDL_Renderer *r)
     if (sAtlas != NULL)
         return sAtlas;
     for (i = 0; i < SHA_ATLAS_W * SHA_ATLAS_H; i++) {
-        const unsigned char *c = &SHA_PAL[SHA_ATLAS[i] * 4];
+        const unsigned char *c = (i >= SHA_ATLAS_W * SHA_ATLAS_SPLIT_Y ? SHA_PAL2 : SHA_PAL) + SHA_ATLAS[i] * 4;
         rgba[i * 4 + 0] = c[0];
         rgba[i * 4 + 1] = c[1];
         rgba[i * 4 + 2] = c[2];
@@ -3871,13 +3923,28 @@ static int ShadowTicks(int clip)
          : (clip == SHC_ROLL || clip == SHC_JUMPBALL || clip == SHC_CURL || clip == SHC_SPINCHARGE) ? 3 : 6;
 }
 
+// the poses held by a handle, a hook, a bar or a pole
+static bool ShadowHangClip(int clip)
+{
+    return clip == SHC_GRAB || clip == SHC_POSE_GRABBING_HANDLE_A || clip == SHC_POSE_HANGING || clip == SHC_POSE_WINDUP_STICK
+        || clip == SHC_POSE_WINDUP_STICK_TURN || clip == SHC_POSE_TURNAROUND_BAR || clip == SHC_POSE_POLE;
+}
+
+// the frame of a clip for a body phase (16 a game frame at the normal speed; faster as the game speeds the animation up)
+static int ShadowFrameAt(int clip, u32 phase)
+{
+    if (SHA_CLIP_TIMING[clip][0])
+        return AvFrameAtMs(clip, (u32)((unsigned long long)phase * 1000u / (60u * 16u)));
+    return (int)((phase / (u32)(ShadowTicks(clip) * 16)) % (u32)SHA_CLIPS[clip].count);
+}
+
 // The grabbing pose turned into 16 angles, made once: every output pixel looks at a 4x4 grid inside itself and takes the most common colour,
 // so thin limbs keep together (plain nearest-neighbour turning tears them apart)
 #define GR_N 128
 #define GR_ANG 32
 static unsigned char sGrabRot[GR_ANG * GR_N * GR_N];
 static int sGrabRotDone;
-static void BuildGrabRot(const short *gf, int hx, int hy)
+static void BuildGrabRot(const short *gf, int hx, int hy, int mirrored)
 {
     // RotSprite: enlarge the frame 8x with Scale2x (so edges stay clean), turn it with nearest-neighbour, sample back at 1x
     enum { UP = 8, MAXW = 48, MAXH = 56 };
@@ -3885,7 +3952,7 @@ static void BuildGrabRot(const short *gf, int hx, int hy)
     int w = gf[2] > MAXW ? MAXW : gf[2], h = gf[3] > MAXH ? MAXH : gf[3], cw = w, ch = h, a, x, y, p, cur = 0, step;
     for (y = 0; y < h; y++)
         for (x = 0; x < w; x++) {
-            int pv = SHA_ATLAS[(gf[1] + y) * SHA_ATLAS_W + gf[0] + (w - 1 - x)]; // mirrored horizontally
+            int pv = SHA_ATLAS[(gf[1] + y) * SHA_ATLAS_W + gf[0] + (mirrored ? w - 1 - x : x)];
             U[0][y * MAXW * UP + x] = (unsigned char)(pv < 64 ? pv : 0);
         }
     for (step = 0; step < 3; step++) {
@@ -3949,21 +4016,20 @@ void Port_ShadowPrepare(void)
         sShBodyPhase = 0; // restart only when the pose changes, not when the game flips between two variants of the same one
     }
     n = SHA_CLIPS[clip].count;
-    frame = (int)((sShBodyPhase / (u32)(ShadowTicks(clip) * 16)) % (u32)n);
+    frame = ShadowFrameAt(clip, sShBodyPhase);
     px = gPortShadowX;
     py = gPortShadowY;
     AvPlaceFrame(clip, frame, px, py, 16, gPortShadowFaceLeft != 0, &src, &dst);
     if (gPortShadowSpecial) {
         // the special stage's sprite origin is the character's top middle: stand SHADOW on the same feet line
         const short *ff = &SHA_FRAMES[SHA_CLIP_IDX[SHA_CLIPS[clip].first + frame] * SHA_FRAME_FIELDS];
-        dst.y = py + SP_FEET - ff[5];
+        dst.y = py + SP_FEET - ff[5] + SH_DROP;
     }
     {
         int rot = gPortShadowSpecial ? 0 : gPortShadowRot;
         int noFlip = 0, useGrabRot = 0;
         double ang;
-        if (gPortShadowAnim == SA2_CHAR_ANIM_WINDUP_STICK_UPDOWN || gPortShadowAnim == SA2_CHAR_ANIM_WINDUP_STICK_SINGLE_TURN_UPDOWN
-            || gPortShadowAnim == SA2_CHAR_ANIM_TURNAROUND_BAR || gPortShadowAnim == SA2_CHAR_ANIM_72) {
+        if (gPortShadowAnim == SA2_CHAR_ANIM_WINDUP_STICK_UPDOWN || gPortShadowAnim == SA2_CHAR_ANIM_WINDUP_STICK_SINGLE_TURN_UPDOWN) {
             // swinging on a bar: the game plays pre-turned frames of Sonic, SHADOW hangs by the hand at the bar and turns around it
             int turn = (int)((sShBodyPhase * 1024u) / (16u * 24u)) & 1023;
             src.x = src.x; // (frame 0 of the pose)
@@ -3978,8 +4044,8 @@ void Port_ShadowPrepare(void)
         }
         if (gPortShadowAnim == SA2_CHAR_ANIM_GRABBING_HANDLE_A || gPortShadowAnim == SA2_CHAR_ANIM_GRABBING_HANDLE_B) {
             // the rotating handle: SHADOW is a clock hand. One hand holds the hub (px,py), the body points where Sonic's frame is
-            const short *gf = &SHA_FRAMES[SHA_CLIP_IDX[SHA_CLIPS[SHC_GRAB].first] * SHA_FRAME_FIELDS];
-            int hx = gf[2] - 1 - 13, hy = 3;       // the gripping hand inside the frame (the frame is mirrored horizontally)
+            const short *gf = &SHA_FRAMES[SHA_CLIP_IDX[SHA_CLIPS[SHC_POSE_GRABBING_HANDLE_A].first] * SHA_FRAME_FIELDS];
+            int hx = SHA_GRIP_X, hy = SHA_GRIP_Y; // the gripping hand inside the frame
             int bxv = gf[2] / 2 - hx, byv = gf[3] / 2 - hy; // hand -> middle of the body in the frame
             int cx = gPortShadowCX, cy = gPortShadowCY;
             double want = (cx * cx + cy * cy >= 9) ? atan2((double)cy, (double)cx) : (1.5707963267948966 + (double)gPortShadowVariant * 6.283185307179586 / 12.0);
@@ -3988,7 +4054,7 @@ void Port_ShadowPrepare(void)
             {
                 int ai = (int)floor(th * GR_ANG / 6.283185307179586 + 0.5) & (GR_ANG - 1);
                 if (!sGrabRotDone)
-                    BuildGrabRot(gf, hx, hy);
+                    BuildGrabRot(gf, hx, hy, 0);
                 rot = 0;
                 src.x = 0;
                 src.y = ai * GR_N;
@@ -4012,17 +4078,22 @@ void Port_ShadowPrepare(void)
         sh->posY = py;
         sh->cosA = (float)cos(ang);
         sh->sinA = (float)sin(ang);
-        sh->flip = !noFlip && gPortShadowFaceLeft != 0;
+        sh->flip = !noFlip && AvFrameFlip(clip, frame, gPortShadowFaceLeft != 0);
         sh->srcX = src.x;
         sh->srcY = src.y;
         sh->atlasW = useGrabRot ? GR_N : SHA_ATLAS_W;
         sh->atlas = useGrabRot ? sGrabRot : SHA_ATLAS;
     }
-    ncol = (int)(sizeof(SHA_PAL) / 4);
-    sh->numColors = ncol > 64 ? 64 : ncol;
-    for (k = 1; k < sh->numColors; k++) {
-        const unsigned char *c = &SHA_PAL[k * 4];
-        sh->rgb555[k] = (u16)((c[0] >> 3) | ((c[1] >> 3) << 5) | ((c[2] >> 3) << 10));
+    {
+        // the clip's frames and its palette: the rows under SHA_ATLAS_SPLIT_Y have their own
+        const short *ff = &SHA_FRAMES[SHA_CLIP_IDX[SHA_CLIPS[clip].first + frame] * SHA_FRAME_FIELDS];
+        const unsigned char *pal = ff[1] >= SHA_ATLAS_SPLIT_Y ? SHA_PAL2 : SHA_PAL;
+        ncol = ff[1] >= SHA_ATLAS_SPLIT_Y ? (int)(sizeof(SHA_PAL2) / 4) : (int)(sizeof(SHA_PAL) / 4);
+        sh->numColors = ncol > 64 ? 64 : ncol;
+        for (k = 1; k < sh->numColors; k++) {
+            const unsigned char *c = &pal[k * 4];
+            sh->rgb555[k] = (u16)((c[0] >> 3) | ((c[1] >> 3) << 5) | ((c[2] >> 3) << 10));
+        }
     }
     sh->want = 1;
 }
@@ -4030,20 +4101,19 @@ void Port_ShadowPrepare(void)
 static void DrawShadowAt(SDL_Renderer *r, int clip, u32 phase, int px, int py, int rot, int left, int ghost)
 {
     SDL_Texture *at = AvAtlas(r);
-    int n, ticks;
+    int frame;
     SDL_Rect src, dst;
     SDL_Point pivot;
     if (at == NULL)
         return;
-    n = SHA_CLIPS[clip].count;
-    ticks = ShadowTicks(clip);
-    AvPlaceFrame(clip, (int)((phase / (u32)(ticks * 16)) % (u32)n), px, py, 16, left, &src, &dst);
+    frame = ShadowFrameAt(clip, phase);
+    AvPlaceFrame(clip, frame, px, py, 16, left, &src, &dst);
     pivot.x = px - dst.x;
     pivot.y = py - dst.y;
     {
         // follow the game's screen fades: sprites hidden, or faded to black / white like the game's own sprites
         double ang = (double)rot * 360.0 / 1024.0;
-        SDL_RendererFlip fl = left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        SDL_RendererFlip fl = AvFrameFlip(clip, frame, left != 0) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         int y = sShBldY & 0x1F, eff = sShBldCnt & (3 << 6);
         Uint8 m = 255;
         if ((sShDispCnt & DISPCNT_FORCED_BLANK) || !(sShDispCnt & DISPCNT_OBJ_ON))
@@ -4206,7 +4276,7 @@ static void DrawShadowBody(SDL_Renderer *r)
         return;
     // afterimages first, so the body is drawn over them
     for (fi = 0; fi < 3; fi++) {
-        if (sFxSeen[fi] && ShadowClipFor(sFxAnim[fi], sFxVar[fi]) != SHC_GRAB) // no afterimages of the hanging / swinging poses: they are placed by special rules
+        if (sFxSeen[fi] && !ShadowHangClip(ShadowClipFor(sFxAnim[fi], sFxVar[fi]))) // no afterimages of the hanging / swinging poses: they are placed by special rules
             DrawShadowAt(r, ShadowClipFor(sFxAnim[fi], sFxVar[fi]), sShBodyPhase, sFxX[fi], sFxY[fi], sFxRot[fi], sShBodyLeft, 1);
     }
     (void)sLastAnim;
@@ -4237,7 +4307,7 @@ static void DrawAnimView(SDL_Renderer *r)
         SDL_Rect src, dst;
         AvPlaceFrame(sAvSet, sAvFrame, AV_SHADOW_X + gPortSprNowX, AV_GROUND_Y - AV_SONIC_FEET + gPortSprNowY, sc, false, &src, &dst);
         SDL_SetTextureAlphaMod(sAtlas, 255);
-        SDL_RenderCopy(r, sAtlas, &src, &dst);
+        SDL_RenderCopyEx(r, sAtlas, &src, &dst, 0, NULL, AvFrameFlip(sAvSet, sAvFrame, false) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
     }
     if (sInfoFontTex == NULL)
         CreateInfoFont(r);

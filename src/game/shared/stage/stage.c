@@ -1,4 +1,5 @@
 #include "global.h"
+#include "platform/port_options.h"
 #include "game/sa2/ui/boss_rush_run.h"
 #include "core.h"
 #include "sprite.h"
@@ -674,7 +675,7 @@ void GameStageStart(void)
 {
     extern unsigned char gPortExeBossCam, gPortExeLaunch;
     // PORT: the SONIC.EXE fight exists only for stages launched by its own Boss Rush entry; every other stage start clears it
-    gBossRushExe = gPortExeLaunch;
+    gBossRushExe = PORT_SONIC_EXE ? gPortExeLaunch : 0;
     gPortExeLaunch = 0;
     gPortExeBossCam = 0;
     {

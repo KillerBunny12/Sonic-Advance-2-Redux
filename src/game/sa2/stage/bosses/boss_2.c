@@ -844,7 +844,10 @@ static bool8 HandleCannonCollision(EggBomberTank *boss)
             if (boss->cannonHealth == 0) {
                 ret = 1;
             }
-            gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+            if (gCheeseTarget.task != NULL)
+#endif
+                gCheeseTarget.task->unk15 = 0;
             boss->cannonHitTimer = 30;
         }
     }

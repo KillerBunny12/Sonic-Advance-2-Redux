@@ -1430,7 +1430,10 @@ bool32 sub_8040B30(EggTotem *totem, u8 i)
             m4aSongNumStart(SE_EXPLOSION);
 
             Coll_Player_Enemy_AdjustSpeed(&gPlayer);
-            gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+            if (gCheeseTarget.task != NULL)
+#endif
+                gCheeseTarget.task->unk15 = 0;
         } else {
             m4aSongNumStart(SE_143);
         }

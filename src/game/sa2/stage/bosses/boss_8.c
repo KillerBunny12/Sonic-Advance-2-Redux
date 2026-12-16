@@ -1289,7 +1289,10 @@ static u8 sub_804B0EC(SuperEggRoboZ *boss, u8 arm)
             if ((SQUARE(r6) + SQUARE(r7)) < 376) {
                 result = sub_804C9B4(boss, arm);
 
-                gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+                if (gCheeseTarget.task != NULL)
+#endif
+                    gCheeseTarget.task->unk15 = 0;
             }
         }
     }
@@ -1357,7 +1360,10 @@ bool8 sub_804B2EC(SuperEggRoboZ *boss, u8 arm)
         if ((SQUARE(x) + SQUARE(y)) < 376) {
             result = sub_804C9B4(boss, arm);
 
-            gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+            if (gCheeseTarget.task != NULL)
+#endif
+                gCheeseTarget.task->unk15 = 0;
         }
     }
 

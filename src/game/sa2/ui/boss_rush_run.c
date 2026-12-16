@@ -249,6 +249,9 @@ void BossRushQuit(void)
 
 void BossRushStartExe(void)
 {
+#if !PORT_SONIC_EXE
+    return;
+#endif
     { extern u8 gPortCloneSonic; gPortCloneSonic = 0; }
     sChar = CHARACTER_SONIC;
     sLevels[0] = LEVEL_INDEX(ZONE_1, ACT_BOSS);

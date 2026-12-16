@@ -365,7 +365,10 @@ void sub_80145D8(void)
     if (gCheeseTarget.squarePlayerDistance < SQUARE(CHEESE_DISTANCE_MAX)) {
         cheese->unk18 = gCheeseTarget.task;
 
-        gCheeseTarget.task->unk15 = 1;
+#ifdef BUG_FIX
+        if (gCheeseTarget.task != NULL)
+#endif
+            gCheeseTarget.task->unk15 = 1;
         cheese->unkA = 0;
         m4aSongNumStart(SE_CREAM_CHEESE_ATTACK);
         gCurTask->main = sub_801464C;
@@ -1077,7 +1080,10 @@ void sub_80152EC(void)
         && gUnknown_080D5590[gUnknown_080D5628[unk54->unk68->graphics.anim - 0x5b] + unk54->unk68->variant] == 4) {
         cheese->unkA = 0;
         cheese->unkE = 0;
-        gCheeseTarget.task->unk15 = 0;
+#ifdef BUG_FIX
+        if (gCheeseTarget.task != NULL)
+#endif
+            gCheeseTarget.task->unk15 = 0;
         cheese->unkC &= ~0x10;
         m4aSongNumStart(SE_228);
         gCurTask->main = sub_8014A68;

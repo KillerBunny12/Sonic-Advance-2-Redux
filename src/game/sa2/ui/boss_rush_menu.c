@@ -45,7 +45,7 @@ struct BossRushMenu {
 
 #define BR_NUM_ITEMS 3
 #if PORT_HAS_OPTIONS
-#define BR_ITEMS_NOW() (gPortOptions.dbgSonicExe ? 3 : 2)
+#define BR_ITEMS_NOW() (PORT_SONIC_EXE && gPortOptions.dbgSonicExe ? 3 : 2)
 #else
 #define BR_ITEMS_NOW() 2
 #endif
