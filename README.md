@@ -4,6 +4,7 @@
 
 ### A native PC port of *Sonic Advance 2*: widescreen, new characters and new moves.
 > **AI-assisted development:** This project was developed with assistance from AI coding tools.
+
 <a href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/releases/latest"><img src="https://img.shields.io/github/v/release/KillerBunny12/Sonic-Advance-2-Redux?style=for-the-badge&color=FFC21A&label=version" alt="Latest version"></a>
 <a href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/releases"><img src="https://img.shields.io/github/downloads/KillerBunny12/Sonic-Advance-2-Redux/total?style=for-the-badge&color=1B2C7A" alt="Downloads"></a>
 <a href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/stargazers"><img src="https://img.shields.io/github/stars/KillerBunny12/Sonic-Advance-2-Redux?style=for-the-badge&logo=github&label=Give%20it%20a%20star&color=E0263A" alt="Give it a star"></a>
