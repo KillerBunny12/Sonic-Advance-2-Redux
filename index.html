@@ -47,10 +47,10 @@ a{color:inherit}
 #loader .word span:nth-child(n){animation-delay:calc(var(--i) * .08s)}
 @keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
 
-.ring{width:var(--rs,28px);height:var(--rs,28px);border-radius:50%;
-  background:radial-gradient(circle,transparent 46%,#7a4a00 47%,#ffd84a 52%,#fff6b0 60%,#ffb800 70%,#a86400 76%,transparent 78%);
-  animation:spin 0.9s linear infinite;display:inline-block}
-@keyframes spin{0%{transform:scaleX(1)}25%{transform:scaleX(.15)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.15)}100%{transform:scaleX(1)}}
+.ring{width:var(--rs,28px);height:var(--rs,28px);display:inline-block;
+  background:url(assets/sprites/ring.png) 0 0/calc(var(--rs,28px) * 4) 100% no-repeat;image-rendering:pixelated;
+  animation:spin .5s steps(4) infinite}
+@keyframes spin{to{background-position-x:calc(var(--rs,28px) * -4)}}
 .ring.collect{cursor:pointer}
 .ring.got{animation:got .45s forwards;pointer-events:none}
 @keyframes got{to{transform:translateY(-40px) scale(.4);opacity:0}}
@@ -264,14 +264,9 @@ section{position:relative;padding:110px 20px 120px;overflow:hidden;overflow:clip
 .step h3{margin:0 0 8px;font:italic 700 22px Chakra;text-transform:uppercase}
 .step p{margin:0;font:500 15px/1.55 Chakra;color:#C9D4FF}
 
-.reqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
-.req{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#fff;color:var(--navy);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:22px 16px;transition:transform .2s}
-.req:hover{transform:translateY(-5px) rotate(-1deg)}
-.req .ri{font-size:34px;line-height:1}
-.req .rl{font:italic 700 14px Chakra;text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-top:6px}
-.req .rv2{font:700 18px Chakra}
-.dl{display:flex;justify-content:center;margin-top:50px}
-@media (max-width:760px){.reqs{grid-template-columns:1fr}}
+.dl{display:flex;justify-content:center;margin-top:34px}
+.reqline{margin-top:22px;font:700 19px Chakra;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.reqline b{color:var(--yellow);margin:0 8px}
 
 .tab .ti{height:20px;width:auto;margin-right:8px;vertical-align:-4px}
 .tabs{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
@@ -355,6 +350,21 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* content/bug fixes (edit pass) */
+.h1{margin:0;line-height:0}
+.dl-note{text-align:center;margin-top:18px}
+.card p{margin-top:2px}
+.keys{display:none;flex-direction:column;gap:10px;margin-top:6px}
+@media (max-width:620px){.pad{display:none!important}.keys{display:flex}}
+.car{width:var(--cw,auto);margin-left:calc(50% - var(--cw,100%) / 2)}
+.shot{flex:0 0 auto!important;padding:0;font:inherit;display:block}
+.shot img{width:426px;height:240px;aspect-ratio:auto;image-rendering:pixelated}
+.car.shrink .shot{flex:0 0 100%!important}
+.car.shrink .shot img{width:100%;height:auto;image-rendering:auto}
+.shot:focus-visible,#lightbox:focus-visible,.char:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+#hud{transition:opacity .25s}
+#hud.off{opacity:0}
 </style>
 </head>
 <body>
@@ -370,7 +380,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
     <a href="#features">Features</a>
     <a href="#characters">Characters</a>
     <a href="#news">News</a>
-    <a href="#install">Install</a>
+    <a href="#install">Requirements</a>
     <a href="#controls">Controls</a>
   </nav>
   <div class="hdr-right">
@@ -390,13 +400,14 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
   <div class="kv-grad"></div>
   <div class="float-rings" id="heroRings"></div>
   <div class="hero-in">
-    <img class="logo" src="assets/img/logo.png" alt="Sonic Advance 2 Redux">
+    <h1 class="h1"><img class="logo" src="assets/img/logo.png" alt="Sonic Advance 2 Redux"></h1>
     <div class="tag"><span>A native PC port of Sonic Advance 2</span></div>
     <div class="hero-btns">
       <a class="btn big" href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/releases/latest" target="_blank" rel="noopener"><span>DOWNLOAD</span></a>
       <a class="btn" href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span></a>
     </div>
     <div class="ver" id="ver"></div>
+    <div class="ver">Needs your own Sonic Advance 2 (USA) ROM</div>
   </div>
   <div class="deco"></div>
   <div class="runners" id="runners"></div>
@@ -409,7 +420,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
   <a class="tile rv" href="#features" style="--c:#ef3b47;--d:#a5121d"><i>ACT 1</i><img class="por" src="assets/img/p_sonic.png" alt=""><b>Features</b></a>
   <a class="tile rv" href="#characters" style="--c:#3b55e6;--d:#1b2590"><i>ACT 2</i><img class="por" src="assets/img/p_amy.png" alt=""><b>Characters</b></a>
   <a class="tile rv" href="#news" style="--c:#ff9a1f;--d:#d4520c"><i>ACT 3</i><img class="por" src="assets/img/p_tails.png" alt=""><b>News</b></a>
-  <a class="tile rv" href="#install" style="--c:#2fbf5a;--d:#127a34"><i>ACT 4</i><img class="por" src="assets/img/p_knuckles.png" alt=""><b>Install</b></a>
+  <a class="tile rv" href="#controls" style="--c:#2fbf5a;--d:#127a34"><i>ACT 4</i><img class="por" src="assets/img/p_knuckles.png" alt=""><b>Controls</b></a>
 </div>
 </section>
 <div class="divider" id="div0"></div>
@@ -419,12 +430,12 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
     <div class="eyebrow rv">ACT 1</div>
     <h2 class="h2 rv"><span>Features</span></h2>
     <div class="feat">
-      <div class="card rv"><div class="shotc" style="--bg:#1aa8e8"><img class="obj" src="assets/sprites/obj_billboard.png" alt="" style="width:164px"></div><h3>Widescreen</h3></div>
-      <div class="card rv"><span class="new">NEW</span><div class="shotc" style="--bg:#e8303c"><img class="obj" src="assets/sprites/obj_shadow_cs.png" alt="" style="height:230px;width:auto;margin-bottom:-110px"></div><h3>New playable characters</h3></div>
-      <div class="card rv"><div class="shotc" style="--bg:#ff9a1f"><img class="obj" src="assets/sprites/obj_spring.png" alt="" style="width:56px"></div><h3>New gameplay features</h3><div class="pills"><span class="pill"><span>Boost</span></span><span class="pill"><span>Drop Dash</span></span><span class="pill"><span>Peel Out</span></span></div></div>
-      <div class="card rv"><div class="shotc" style="--bg:#8a4dff"><img class="obj" src="assets/sprites/obj_bumpers.png" alt="" style="width:300px"></div><h3>Native display options</h3></div>
-      <div class="card rv"><div class="shotc" style="--bg:#2fbf5a"><img class="obj" src="assets/sprites/obj_clef.png" alt="" style="width:44px"></div><h3>Gamepad support</h3></div>
-      <div class="card rv"><div class="shotc" style="--bg:#3b55e6"><img class="obj" src="assets/sprites/obj_chao.png" alt="" style="width:64px"></div><h3>Online multiplayer</h3></div>
+      <div class="card rv"><div class="shotc" style="--bg:#e8303c"><img class="obj" src="assets/sprites/obj_shadow_cs.png" alt="" style="height:230px;width:auto;margin-bottom:-110px"></div><h3>Play as Shadow</h3><p>Shadow joins Sonic, Tails, Knuckles, Cream and Amy on the character select.</p></div>
+      <div class="card rv"><div class="shotc" style="--bg:#a5121d"><img class="obj" src="assets/sprites/obj_eggtank.png" alt="" style="width:164px;margin-bottom:-58px"></div><h3>Boss Rush</h3><p>Fight the bosses back to back on one timer. Pick a character, mode, chances and ring rules, and beat your best time.</p></div>
+      <div class="card rv"><div class="shotc" style="--bg:#1aa8e8"><img class="obj" src="assets/sprites/obj_widescreen.png" alt="" style="width:152px"></div><h3>Widescreen</h3><p>The game runs at 426&times;240 instead of the GBA's 240&times;160.</p></div>
+      <div class="card rv"><div class="shotc" style="--bg:#ff9a1f"><img class="obj" src="assets/sprites/obj_boost.png" alt="" style="width:186px"></div><h3>New gameplay features</h3><div class="pills"><span class="pill"><span>Boost</span></span><span class="pill"><span>Drop Dash</span></span><span class="pill"><span>Peel Out</span></span></div></div>
+      <div class="card rv"><div class="shotc" style="--bg:#8a4dff"><img class="obj" src="assets/sprites/obj_display.png" alt="" style="width:100px"></div><h3>Native display options</h3><p>Window size, integer scaling, scanlines, an LCD grid and colour modes.</p></div>
+      <div class="card rv"><div class="shotc" style="--bg:#2fbf5a"><img class="obj" src="assets/sprites/obj_gamepad.png" alt="" style="width:96px"></div><h3>Gamepad support</h3><p>Play with an Xbox or PlayStation controller, or the keyboard.</p></div>
     </div>
     <div class="media">
     <div class="tv rv"><span class="rec">● REC</span><video src="assets/img/gameplay.mp4" muted loop playsinline preload="none" aria-label="Sonic Advance 2 Redux gameplay"></video></div>
@@ -455,7 +466,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
       <div class="char rv" tabindex="0" style="--c:#E0263A"><div class="stage"><img class="port" src="assets/img/p_knuckles.png" style="--h:104" alt="Knuckles"><div class="run" style="background-image:url(assets/sprites/knuckles_run.png);--n:8"></div></div><div class="plate"><span><b>Knuckles</b></span></div></div>
       <div class="char rv" tabindex="0" style="--c:#E08A3A"><div class="stage"><img class="port" src="assets/img/p_cream.png" style="--h:113" alt="Cream"><div class="run" style="background-image:url(assets/sprites/cream_run.png);--n:8"></div></div><div class="plate"><span><b>Cream</b></span></div></div>
       <div class="char rv" tabindex="0" style="--c:#FF5FA8"><div class="stage"><img class="port" src="assets/img/p_amy.png" style="--h:100" alt="Amy"><div class="run" style="background-image:url(assets/sprites/amy_run.png);--n:10"></div></div><div class="plate"><span><b>Amy</b></span></div></div>
-      <div class="char rv" tabindex="0" style="--c:#1a1a24"><span class="badge">NEW</span><div class="stage"><img class="port" src="assets/img/p_shadow.png" style="--h:101" alt="Shadow"><div class="run" style="background-image:url(assets/sprites/shadow_run.png);--n:16;--fs:1.07s"></div></div><div class="plate"><span><b>Shadow</b></span></div></div>
+      <div class="char rv" tabindex="0" style="--c:#1a1a24"><div class="stage"><img class="port" src="assets/img/p_shadow.png" style="--h:101" alt="Shadow"><div class="run" style="background-image:url(assets/sprites/shadow_run.png);--n:16;--fs:1.07s"></div></div><div class="plate"><span><b>Shadow</b></span></div></div>
     </div>
   </div>
 </section>
@@ -478,14 +489,10 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
 <section id="install">
   <div class="mp-sky" id="mpSky"><div style="flex:136 0 0;background-image:url(assets/bg/mp0.png);--d:140s"></div><div style="flex:32 0 0;background-image:url(assets/bg/mp1.png);--d:70s"></div><div style="flex:8 0 0;background-image:url(assets/bg/mp2.png);--d:14s"></div><div style="flex:8 0 0;background-image:url(assets/bg/mp3.png);--d:14s"></div><div style="flex:16 0 0;background-image:url(assets/bg/mp4.png);--d:14s"></div><div style="flex:24 0 0;background-image:url(assets/bg/mp5.png);--d:14s"></div><div style="flex:32 0 0;background-image:url(assets/bg/mp6.png);--d:14s"></div></div>
   <div class="wrap">
-    <div class="eyebrow rv" style="color:var(--navy)">ACT 4</div>
-    <h2 class="h2 rv"><span>Install</span></h2>
-    <div class="reqs rv">
-      <div class="req"><span class="ri">💻</span><span class="rl">System</span><span class="rv2">Windows 10 / 11, 64-bit</span></div>
-      <div class="req"><span class="ri">💾</span><span class="rl">Disk space</span><span class="rv2">About 750 MB</span></div>
-      <div class="req"><span class="ri">🌐</span><span class="rl">Internet</span><span class="rv2">For the install and updates</span></div>
-    </div>
+    <h2 class="h2 rv"><span>Requirements</span></h2>
+    <p class="reqline rv">Windows 10 / 11, 64-bit <b>&middot;</b> About 450 MB <b>&middot;</b> Internet for the install and updates</p>
     <div class="dl rv"><a class="btn big" href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/releases/latest" target="_blank" rel="noopener"><span>DOWNLOAD</span></a></div>
+    <div class="ver dl-note rv">Needs your own Sonic Advance 2 (USA) ROM &middot; Fan project, not affiliated with SEGA</div>
   </div>
 </section>
 
@@ -493,7 +500,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
 
 <section id="controls" class="yellow">
   <div class="wrap">
-    <div class="eyebrow rv">ACT 5</div>
+    <div class="eyebrow rv">ACT 4</div>
     <h2 class="h2 rv"><span>Controls</span></h2>
     
     <div class="tabs rv" id="tabs">
@@ -502,6 +509,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
       <button class="tab" data-k="ps"><span><svg class="ti" viewBox="0 0 28 18" aria-hidden="true"><path d="M8 2h12c2.2 0 3.6 1.2 4.3 3.4l2.4 8.2c.6 2.2-1.4 3.8-3.3 2.4l-3.6-2.8c-.6-.5-1.3-.7-2-.7h-7.6c-.7 0-1.4.2-2 .7L4.6 16c-1.9 1.4-3.9-.2-3.3-2.4l2.4-8.2C4.4 3.2 5.8 2 8 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 3.5h6v3.4h-6z" fill="currentColor" opacity=".55"/><path d="M7.2 6.6v3M5.7 8.1h3" stroke="currentColor" stroke-width="1.3"/><circle cx="10.4" cy="11" r="1.5" fill="currentColor"/><circle cx="17.6" cy="11" r="1.5" fill="currentColor"/><g fill="currentColor"><circle cx="21" cy="6" r=".85"/><circle cx="22.6" cy="7.6" r=".85"/><circle cx="19.4" cy="7.6" r=".85"/><circle cx="21" cy="9.2" r=".85"/></g></svg>PlayStation</span></button>
     </div>
     <div class="pad" id="pad"></div>
+    <div class="keys" id="keys" aria-label="Controls list"></div>
   </div>
 </section>
 </main>
@@ -513,7 +521,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
   <div class="f-in">
     <img src="assets/img/logo.png" alt="Sonic Advance 2 Redux">
     <div class="f-links">
-      <a href="#features">Features</a><a href="#characters">Characters</a><a href="#news">News</a><a href="#install">Install</a><a href="#controls">Controls</a>
+      <a href="#features">Features</a><a href="#characters">Characters</a><a href="#news">News</a><a href="#install">Requirements</a><a href="#controls">Controls</a>
       <a href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/KillerBunny12/Sonic-Advance-2-Redux/issues/new" target="_blank" rel="noopener">Report an issue</a>
       <a href="https://x.com/AdvanceRedux" target="_blank" rel="noopener">@AdvanceRedux</a>
@@ -534,7 +542,7 @@ html.still *,html.still *::before,html.still *::after,.idle,.idle *,.idle::befor
   <div class="row"><span class="ring"></span><span class="lbl">RINGS</span><span class="rc" id="rc">000</span></div>
   <div class="row"><span class="lbl">TIME</span><span id="tm">0:00:00</span></div>
 </div>
-<div id="lightbox"><img alt=""></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer, Esc to close, arrow keys for previous and next" tabindex="-1"><img alt=""></div>
 
 <script>
 const REPO='KillerBunny12/Sonic-Advance-2-Redux';
@@ -625,7 +633,15 @@ function ringSound(){if(muted||!actx||!ringBuf||actx.state!=='running')return;
 document.getElementById('muteBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('sa2r-muted',muted?'1':'0')}catch(e){}drawMute();if(!muted){audioInit();ringSound()}};
 
 let rings=0;const rc=document.getElementById('rc'),hud=document.getElementById('hud');
-function addRings(n){rings=Math.min(999,rings+n);rc.textContent=String(rings).padStart(3,'0');hud.classList.remove('bump');void hud.offsetWidth;hud.classList.add('bump')}
+function addRings(n){rings=Math.min(999,rings+n);rc.textContent=String(rings).padStart(3,'0');hud.classList.remove('bump');void hud.offsetWidth;hud.classList.add('bump');
+  hudUntil=performance.now()+1800;hudCheck();setTimeout(hudCheck,1900)}
+// the counter only shows over the game scenes (hero, ring dividers, footer scene), and for a moment after a ring is collected,
+// so it never sits on top of text
+let hudUntil=0,hudQ=false;
+function hudCheck(){const r=hud.getBoundingClientRect();
+  const over=[r.left+4,r.left+r.width/2,r.right-4].every(x=>[r.top+4,r.bottom-4].every(y=>{const el=document.elementsFromPoint(x,y).find(e=>!hud.contains(e)&&!e.closest('#loader'));return el&&el.closest('#hero,.divider,.f-scene')}));
+  hud.classList.toggle('off',!over&&performance.now()>hudUntil)}
+addEventListener('scroll',()=>{if(hudQ)return;hudQ=true;requestAnimationFrame(()=>{hudQ=false;hudCheck()})},{passive:true});addEventListener('resize',hudCheck);addEventListener('load',()=>setTimeout(hudCheck,700));setTimeout(hudCheck,600);setTimeout(hudCheck,3100);
 function ringEl(x,y,size){const r=document.createElement('span');r.className='ring collect';r.style.left=x;r.style.top=y;if(size)r.style.setProperty('--rs',size);
   r.style.animationDelay=(-Math.random())+'s';r.onclick=e=>{collect(r,e)};r.onmouseenter=e=>collect(r,e);return r}
 function collect(r,e){if(r.classList.contains('got'))return;r.classList.add('got');addRings(1);ringSound();
@@ -640,16 +656,30 @@ const t0=performance.now(),tm=document.getElementById('tm');
 let tmLast=0;(function tick(now){if(!still&&now-tmLast>=50){tmLast=now;const t=(now-t0)/1000;const m=Math.floor(t/60),s=Math.floor(t%60),c=Math.floor((t*100)%100);
   tm.textContent=`${m}:${String(s).padStart(2,'0')}:${String(c).padStart(2,'0')}`}requestAnimationFrame(tick)})(performance.now());
 
-const N=22,track=document.getElementById('track'),dots=document.getElementById('dots'),lb=document.getElementById('lightbox');
-for(let i=1;i<=N;i++){const s=document.createElement('div');s.className='shot';const src=`assets/shots/shot${String(i).padStart(2,'0')}.jpg`;
-  s.innerHTML=`<img src="${src}" alt="Screenshot ${i}" loading="lazy">`;s.onclick=()=>{lb.querySelector('img').src=src;lb.classList.add('on')};track.appendChild(s)}
-lb.onclick=()=>lb.classList.remove('on');
-let page=0;const per=()=>innerWidth<620?1:innerWidth<980?2:3,pages=()=>Math.ceil(N/per());
+const SHOTS=[['c_title','Title screen'],['s_sonic','Sonic in Egg Utopia'],['s_shadow','Shadow in Leaf Forest'],['s_tails','Tails in Sky Canyon'],
+  ['s_knuckles','Knuckles in Techno Base'],['s_cream','Cream in Ice Paradise'],['s_amy','Amy in Music Plant'],['c_map','Zone map'],
+  ['c_br_setup','Boss Rush menu'],['c_vs','Online menu'],['c_ring','Tiny Chao Garden'],['c_garden','Tiny Chao Garden']];
+const N=SHOTS.length,track=document.getElementById('track'),dots=document.getElementById('dots'),lb=document.getElementById('lightbox'),car=document.querySelector('.car');
+let lbIdx=0,lbFrom=null;
+function lbShow(i){lbIdx=(i+N)%N;const [f,a]=SHOTS[lbIdx],im=lb.querySelector('img');im.src=`assets/shots/${f}.png`;im.alt=a;
+  const k=Math.max(1,Math.floor(Math.min((innerWidth-70)/426,(innerHeight-70)/240)));im.style.width=426*k+'px';im.style.height=240*k+'px';
+  im.style.imageRendering=426*k+10>innerWidth?'auto':'pixelated'}
+function lbOpen(i,from){lbFrom=from;lbShow(i);lb.classList.add('on');clearInterval(auto);lb.focus()}
+function lbClose(){lb.classList.remove('on');if(lbFrom)lbFrom.focus();restart()}
+SHOTS.forEach(([f,a],i)=>{const s=document.createElement('button');s.type='button';s.className='shot';s.setAttribute('aria-label',`Open screenshot: ${a}`);
+  s.innerHTML=`<img src="assets/shots/${f}.png" alt="${a}" width="426" height="240" loading="lazy">`;s.onclick=()=>lbOpen(i,s);
+  s.onfocus=()=>{const p=Math.floor(i/per());if(p!==page)go(p)};track.appendChild(s)});
+lb.onclick=lbClose;
+lb.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();lbClose()}else if(e.key==='ArrowRight'){e.preventDefault();lbShow(lbIdx+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();lbShow(lbIdx-1)}else if(e.key==='Tab'){e.preventDefault();lb.focus()}});
+// thumbnails are 426x240 at 1x (crisp): 3 per page from 1400px, 2 from 980px, 1 below; phones narrower than 470px scale the one shot down
+function layCar(){const p=per(),fit=innerWidth>=470;car.style.setProperty('--cw',fit?(p*434+(p-1)*22+18)+'px':'100%');car.classList.toggle('shrink',!fit)}
+let page=0;const per=()=>innerWidth>=1400?3:innerWidth>=980?2:1,pages=()=>Math.ceil(N/per());
 function go(p){page=(p+pages())%pages();const w=track.children[0].getBoundingClientRect().width+22;track.style.transform=`translateX(${-page*per()*w}px)`;
   document.getElementById('carCount').textContent=`${page+1} / ${pages()}`;
   dots.innerHTML='';for(let i=0;i<pages();i++){const d=document.createElement('span');d.className='dot'+(i===page?' on':'');d.onclick=()=>{go(i);restart()};dots.appendChild(d)}}
 document.getElementById('prev').onclick=()=>{go(page-1);restart()};document.getElementById('next').onclick=()=>{go(page+1);restart()};
-let auto;function restart(){clearInterval(auto);if(!reduce&&!still)auto=setInterval(()=>go(page+1),4500)}
+let auto,hold=false;function restart(){clearInterval(auto);if(!reduce&&!still&&!hold&&!lb.classList.contains('on'))auto=setInterval(()=>go(page+1),4500)}
 {const view=document.querySelector('.car-view');let sx=null,sy=null,dx=0,base=0,drag=false;
   view.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;drag=false;clearInterval(auto);
     const m=/translateX\((-?[\d.]+)px\)/.exec(track.style.transform);base=m?+m[1]:0},{passive:true});
@@ -659,7 +689,9 @@ let auto;function restart(){clearInterval(auto);if(!reduce&&!still)auto=setInter
   view.addEventListener('touchend',()=>{if(sx===null)return;track.style.transition='';
     if(drag&&Math.abs(dx)>40)go(page+(dx<0?1:-1));else go(page);sx=null;restart()});
   view.addEventListener('click',e=>{if(drag){e.stopPropagation();e.preventDefault();drag=false}},true)}
-addEventListener('resize',()=>go(page));go(0);restart();
+['mouseenter','focusin'].forEach(ev=>car.addEventListener(ev,()=>{hold=true;clearInterval(auto)}));
+['mouseleave','focusout'].forEach(ev=>car.addEventListener(ev,e=>{if(e.type==='focusout'&&car.contains(e.relatedTarget))return;hold=false;restart()}));
+addEventListener('resize',()=>{layCar();go(page)});layCar();go(0);restart();
 
 const PADS={"kb": "<svg viewBox=\"0 0 1000 470\" class=\"padsvg\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"204.375\" y=\"145\" width=\"609.25\" height=\"183\" rx=\"8\" class=\"dsh\"/><rect x=\"195.375\" y=\"136\" width=\"609.25\" height=\"183\" rx=\"8\" class=\"dev\"/><rect x=\"211.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"224.875\" y=\"170.5\" class=\"kt\">`</text><rect x=\"242.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"255.875\" y=\"170.5\" class=\"kt\">1</text><rect x=\"273.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"286.875\" y=\"170.5\" class=\"kt\">2</text><rect x=\"304.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"317.875\" y=\"170.5\" class=\"kt\">3</text><rect x=\"335.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"348.875\" y=\"170.5\" class=\"kt\">4</text><rect x=\"366.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"379.875\" y=\"170.5\" class=\"kt\">5</text><rect x=\"397.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"410.875\" y=\"170.5\" class=\"kt\">6</text><rect x=\"428.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"441.875\" y=\"170.5\" class=\"kt\">7</text><rect x=\"459.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"472.875\" y=\"170.5\" class=\"kt\">8</text><rect x=\"490.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"503.875\" y=\"170.5\" class=\"kt\">9</text><rect x=\"521.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"534.875\" y=\"170.5\" class=\"kt\">0</text><rect x=\"552.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"565.875\" y=\"170.5\" class=\"kt\">-</text><rect x=\"583.375\" y=\"152\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"596.875\" y=\"170.5\" class=\"kt\">=</text><rect x=\"614.375\" y=\"152\" width=\"58\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"643.375\" y=\"170.5\" class=\"kt\">\u232b</text><rect x=\"211.375\" y=\"183\" width=\"42.5\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"232.625\" y=\"201.5\" class=\"kt\">Tab</text><rect x=\"257.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"271.375\" y=\"201.5\" class=\"kt\">Q</text><rect x=\"288.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"302.375\" y=\"201.5\" class=\"kt\">W</text><rect x=\"319.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"333.375\" y=\"201.5\" class=\"kt\">E</text><rect x=\"350.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"364.375\" y=\"201.5\" class=\"kt\">R</text><rect x=\"381.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"395.375\" y=\"201.5\" class=\"kt\">T</text><rect x=\"412.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"426.375\" y=\"201.5\" class=\"kt\">Y</text><rect x=\"443.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"457.375\" y=\"201.5\" class=\"kt\">U</text><rect x=\"474.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"488.375\" y=\"201.5\" class=\"kt\">I</text><rect x=\"505.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"519.375\" y=\"201.5\" class=\"kt\">O</text><rect x=\"536.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"550.375\" y=\"201.5\" class=\"kt\">P</text><rect x=\"567.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"581.375\" y=\"201.5\" class=\"kt\">[</text><rect x=\"598.875\" y=\"183\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"612.375\" y=\"201.5\" class=\"kt\">]</text><rect x=\"629.875\" y=\"183\" width=\"42.5\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"651.125\" y=\"201.5\" class=\"kt\">\\</text><rect x=\"211.375\" y=\"214\" width=\"50.25\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"236.5\" y=\"232.5\" class=\"kt\">Caps</text><rect x=\"265.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"279.125\" y=\"232.5\" class=\"kt\">A</text><rect x=\"296.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"310.125\" y=\"232.5\" class=\"kt\">S</text><rect x=\"327.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"341.125\" y=\"232.5\" class=\"kt\">D</text><rect x=\"358.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"372.125\" y=\"232.5\" class=\"kt\">F</text><rect x=\"389.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"403.125\" y=\"232.5\" class=\"kt\">G</text><rect x=\"420.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"434.125\" y=\"232.5\" class=\"kt\">H</text><rect x=\"451.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"465.125\" y=\"232.5\" class=\"kt\">J</text><rect x=\"482.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"496.125\" y=\"232.5\" class=\"kt\">K</text><rect x=\"513.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"527.125\" y=\"232.5\" class=\"kt\">L</text><rect x=\"544.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"558.125\" y=\"232.5\" class=\"kt\">;</text><rect x=\"575.625\" y=\"214\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"589.125\" y=\"232.5\" class=\"kt\">'</text><rect x=\"606.625\" y=\"214\" width=\"65.75\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"639.5\" y=\"232.5\" class=\"kt\">Enter</text><rect x=\"211.375\" y=\"245\" width=\"65.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"244.25\" y=\"263.5\" class=\"kt\">Shift</text><rect x=\"281.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"294.625\" y=\"263.5\" class=\"kt\">Z</text><rect x=\"312.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"325.625\" y=\"263.5\" class=\"kt\">X</text><rect x=\"343.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"356.625\" y=\"263.5\" class=\"kt\">C</text><rect x=\"374.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"387.625\" y=\"263.5\" class=\"kt\">V</text><rect x=\"405.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"418.625\" y=\"263.5\" class=\"kt\">B</text><rect x=\"436.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"449.625\" y=\"263.5\" class=\"kt\">N</text><rect x=\"467.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"480.625\" y=\"263.5\" class=\"kt\">M</text><rect x=\"498.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"511.625\" y=\"263.5\" class=\"kt\">,</text><rect x=\"529.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"542.625\" y=\"263.5\" class=\"kt\">.</text><rect x=\"560.125\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"573.625\" y=\"263.5\" class=\"kt\">/</text><rect x=\"591.125\" y=\"245\" width=\"81.25\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"631.75\" y=\"263.5\" class=\"kt\">Shift</text><rect x=\"211.375\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"228.75\" y=\"294.5\" class=\"kt\">Ctrl</text><rect x=\"250.125\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"267.5\" y=\"294.5\" class=\"kt\">Win</text><rect x=\"288.875\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"306.25\" y=\"294.5\" class=\"kt\">Alt</text><rect x=\"327.625\" y=\"276\" width=\"189.75\" height=\"27\" rx=\"4\" class=\"pk\"/><rect x=\"521.375\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"538.75\" y=\"294.5\" class=\"kt\">Alt</text><rect x=\"560.125\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"577.5\" y=\"294.5\" class=\"kt\">Fn</text><rect x=\"598.875\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"616.25\" y=\"294.5\" class=\"kt\">Menu</text><rect x=\"637.625\" y=\"276\" width=\"34.75\" height=\"27\" rx=\"4\" class=\"pk\"/><text x=\"655.0\" y=\"294.5\" class=\"kt\">Ctrl</text><rect x=\"730.625\" y=\"245\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"744.125\" y=\"263.5\" class=\"kt\">\u2191</text><rect x=\"699.625\" y=\"276\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"713.125\" y=\"294.5\" class=\"kt\">\u2190</text><rect x=\"730.625\" y=\"276\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"744.125\" y=\"294.5\" class=\"kt\">\u2193</text><rect x=\"761.625\" y=\"276\" width=\"27\" height=\"27\" rx=\"4\" class=\"pk hi\"/><text x=\"775.125\" y=\"294.5\" class=\"kt\">\u2192</text><polyline class=\"ln\" points=\"310.125,214.0 310.125,95 300,95 300,62\"/><rect x=\"305.125\" y=\"209.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M275.0,22.0h76l-16,46h-76z\" class=\"lsh\"/><path d=\"M270.0,17.0h76l-16,46h-76z\" class=\"lbox\"/><text x=\"280.0\" y=\"38\" class=\"la\">L</text><text x=\"278.0\" y=\"55\" class=\"lg\">GBA L</text></g><polyline class=\"ln\" points=\"341.125,214.0 341.125,95 430,95 430,62\"/><rect x=\"336.125\" y=\"209.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M384.0,22.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M379.0,17.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"389.0\" y=\"38\" class=\"la\">TRICKS</text><text x=\"387.0\" y=\"55\" class=\"lg\">GBA R</text></g><polyline class=\"ln\" points=\"651.125,183.0 651.125,95 640,95 640,62\"/><rect x=\"646.125\" y=\"178.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M594.0,22.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M589.0,17.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"599.0\" y=\"38\" class=\"la\">SELECT</text><text x=\"597.0\" y=\"55\" class=\"lg\">GBA SELECT</text></g><polyline class=\"ln\" points=\"672.375,227.5 686.155,227.5 686.155,95 840,95 840,62\"/><rect x=\"667.375\" y=\"222.5\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M799.0,22.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M794.0,17.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"804.0\" y=\"38\" class=\"la\">PAUSE</text><text x=\"802.0\" y=\"55\" class=\"lg\">GBA START</text></g><polyline class=\"ln\" points=\"325.625,272.0 325.625,375 300,375 300,408\"/><rect x=\"320.625\" y=\"267.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M254.0,412.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M249.0,407.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"259.0\" y=\"428\" class=\"la\">ACTION</text><text x=\"257.0\" y=\"445\" class=\"lg\">GBA B</text></g><polyline class=\"ln\" points=\"356.625,272.0 356.625,375 470,375 470,408\"/><rect x=\"351.625\" y=\"267.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M437.0,412.0h92l-16,46h-92z\" class=\"lsh\"/><path d=\"M432.0,407.0h92l-16,46h-92z\" class=\"lbox\"/><text x=\"442.0\" y=\"428\" class=\"la\">JUMP</text><text x=\"440.0\" y=\"445\" class=\"lg\">GBA A</text></g><polyline class=\"ln\" points=\"744.125,303.0 744.125,375 840,375 840,408\"/><rect x=\"739.125\" y=\"298.0\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M799.0,412.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M794.0,407.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"804.0\" y=\"428\" class=\"la\">MOVE</text><text x=\"802.0\" y=\"445\" class=\"lg\">GBA D-PAD</text></g></svg>", "xb": "<svg viewBox=\"0 0 1000 470\" class=\"padsvg\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"318\" y=\"112\" width=\"120\" height=\"30\" rx=\"14\" class=\"pb hi\"/><rect x=\"562\" y=\"112\" width=\"120\" height=\"30\" rx=\"14\" class=\"pb hi\"/><path d=\"M400,130 L600,130 C660,130 700,150 715,200 L750,330 C765,385 730,420 690,395 L630,345 C615,333 600,328 580,328 L420,328 C400,328 385,333 370,345 L310,395 C270,420 235,385 250,330 L285,200 C300,150 340,130 400,130 Z\" class=\"dsh\" transform=\"translate(9 9)\"/><path d=\"M400,130 L600,130 C660,130 700,150 715,200 L750,330 C765,385 730,420 690,395 L630,345 C615,333 600,328 580,328 L420,328 C400,328 385,333 370,345 L310,395 C270,420 235,385 250,330 L285,200 C300,150 340,130 400,130 Z\" class=\"dev\"/><text x=\"390\" y=\"132\" class=\"bt\">LB</text><text x=\"610\" y=\"132\" class=\"bt\">RB</text><circle cx=\"375\" cy=\"210\" r=\"34\" class=\"well\"/><circle cx=\"375\" cy=\"210\" r=\"24\" class=\"pb hi\"/><circle cx=\"565\" cy=\"280\" r=\"34\" class=\"well\"/><circle cx=\"565\" cy=\"280\" r=\"24\" class=\"pb\"/><path d=\"M425,262h20v-20h20v20h20v20h-20v20h-20v-20h-20z\" class=\"pb hi\"/><circle cx=\"500\" cy=\"172\" r=\"16\" class=\"pb\"/><circle cx=\"465\" cy=\"212\" r=\"10\" class=\"pb hi\"/><circle cx=\"535\" cy=\"212\" r=\"10\" class=\"pb hi\"/><circle cx=\"640\" cy=\"178\" r=\"15\" class=\"pb\"/><text x=\"640\" y=\"183\" class=\"bt\">Y</text><circle cx=\"612\" cy=\"206\" r=\"15\" class=\"pb\"/><text x=\"612\" y=\"211\" class=\"bt\">X</text><circle cx=\"668\" cy=\"206\" r=\"15\" class=\"pb hi\"/><text x=\"668\" y=\"211\" class=\"bt\">B</text><circle cx=\"640\" cy=\"234\" r=\"15\" class=\"pb hi\"/><text x=\"640\" y=\"239\" class=\"bt\">A</text><polyline class=\"ln\" points=\"340,118 340,95 250,95\"/><rect x=\"335\" y=\"113\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M187,77.0h76l-16,46h-76z\" class=\"lsh\"/><path d=\"M182,72.0h76l-16,46h-76z\" class=\"lbox\"/><text x=\"192\" y=\"93\" class=\"la\">L</text><text x=\"190\" y=\"110\" class=\"lg\">GBA L</text></g><polyline class=\"ln\" points=\"660,118 660,95 750,95\"/><rect x=\"655\" y=\"113\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M763,77.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M758,72.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"768\" y=\"93\" class=\"la\">TRICKS</text><text x=\"766\" y=\"110\" class=\"lg\">GBA R</text></g><polyline class=\"ln\" points=\"465,212 465,40 455,40\"/><rect x=\"460\" y=\"207\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M350,22.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M345,17.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"355\" y=\"38\" class=\"la\">SELECT</text><text x=\"353\" y=\"55\" class=\"lg\">GBA SELECT</text></g><polyline class=\"ln\" points=\"535,212 535,40 545,40\"/><rect x=\"530\" y=\"207\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M558,22.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M553,17.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"563\" y=\"38\" class=\"la\">PAUSE</text><text x=\"561\" y=\"55\" class=\"lg\">GBA START</text></g><polyline class=\"ln\" points=\"375,210 200,210\"/><rect x=\"370\" y=\"205\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M105,192.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M100,187.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"110\" y=\"208\" class=\"la\">MOVE</text><text x=\"108\" y=\"225\" class=\"lg\">GBA D-PAD</text></g><polyline class=\"ln\" points=\"455,272 455,440 270,440\"/><rect x=\"450\" y=\"267\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M175,422.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M170,417.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"180\" y=\"438\" class=\"la\">MOVE</text><text x=\"178\" y=\"455\" class=\"lg\">GBA D-PAD</text></g><polyline class=\"ln\" points=\"668,206 800,206\"/><rect x=\"663\" y=\"201\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M813,188.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M808,183.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"818\" y=\"204\" class=\"la\">ACTION</text><text x=\"816\" y=\"221\" class=\"lg\">GBA B</text></g><polyline class=\"ln\" points=\"640,234 640,300 800,300\"/><rect x=\"635\" y=\"229\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M813,282.0h92l-16,46h-92z\" class=\"lsh\"/><path d=\"M808,277.0h92l-16,46h-92z\" class=\"lbox\"/><text x=\"818\" y=\"298\" class=\"la\">JUMP</text><text x=\"816\" y=\"315\" class=\"lg\">GBA A</text></g></svg>", "ps": "<svg viewBox=\"0 0 1000 470\" class=\"padsvg\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"300\" y=\"110\" width=\"120\" height=\"28\" rx=\"12\" class=\"pb hi\"/><rect x=\"580\" y=\"110\" width=\"120\" height=\"28\" rx=\"12\" class=\"pb hi\"/><path d=\"M380,128 L620,128 C680,128 712,150 725,200 L765,345 C780,400 740,430 700,400 L640,350 C625,338 610,335 590,335 L410,335 C390,335 375,338 360,350 L300,400 C260,430 220,400 235,345 L275,200 C288,150 320,128 380,128 Z\" class=\"dsh\" transform=\"translate(9 9)\"/><path d=\"M380,128 L620,128 C680,128 712,150 725,200 L765,345 C780,400 740,430 700,400 L640,350 C625,338 610,335 590,335 L410,335 C390,335 375,338 360,350 L300,400 C260,430 220,400 235,345 L275,200 C288,150 320,128 380,128 Z\" class=\"dev\"/><text x=\"360\" y=\"130\" class=\"bt\">L1</text><text x=\"640\" y=\"130\" class=\"bt\">R1</text><rect x=\"440\" y=\"140\" width=\"120\" height=\"70\" rx=\"10\" class=\"pb\"/><rect x=\"410\" y=\"150\" width=\"10\" height=\"22\" rx=\"4\" class=\"pb hi\"/><rect x=\"580\" y=\"150\" width=\"10\" height=\"22\" rx=\"4\" class=\"pb hi\"/><path d=\"M330,215h20v-20h20v20h20v20h-20v20h-20v-20h-20z\" class=\"pb hi\"/><circle cx=\"440\" cy=\"285\" r=\"32\" class=\"well\"/><circle cx=\"440\" cy=\"285\" r=\"22\" class=\"pb hi\"/><circle cx=\"560\" cy=\"285\" r=\"32\" class=\"well\"/><circle cx=\"560\" cy=\"285\" r=\"22\" class=\"pb\"/><circle cx=\"650\" cy=\"190\" r=\"15\" class=\"pb\"/><path d=\"M650,183l7,12h-14z\" class=\"sym\"/><circle cx=\"622\" cy=\"218\" r=\"15\" class=\"pb\"/><rect x=\"616.5\" y=\"212.5\" width=\"11\" height=\"11\" class=\"sym\"/><circle cx=\"678\" cy=\"218\" r=\"15\" class=\"pb hi\"/><circle cx=\"678\" cy=\"218\" r=\"6.5\" class=\"sym\"/><circle cx=\"650\" cy=\"246\" r=\"15\" class=\"pb hi\"/><path d=\"M644.5,240.5l11,11M655.5,240.5l-11,11\" class=\"sym\"/><polyline class=\"ln\" points=\"325,116 325,95 240,95\"/><rect x=\"320\" y=\"111\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M177,77.0h76l-16,46h-76z\" class=\"lsh\"/><path d=\"M172,72.0h76l-16,46h-76z\" class=\"lbox\"/><text x=\"182\" y=\"93\" class=\"la\">L</text><text x=\"180\" y=\"110\" class=\"lg\">GBA L</text></g><polyline class=\"ln\" points=\"675,116 675,95 760,95\"/><rect x=\"670\" y=\"111\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M773,77.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M768,72.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"778\" y=\"93\" class=\"la\">TRICKS</text><text x=\"776\" y=\"110\" class=\"lg\">GBA R</text></g><polyline class=\"ln\" points=\"415,150 415,40 455,40\"/><rect x=\"410\" y=\"145\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M350,22.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M345,17.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"355\" y=\"38\" class=\"la\">SELECT</text><text x=\"353\" y=\"55\" class=\"lg\">GBA SELECT</text></g><polyline class=\"ln\" points=\"585,150 585,40 545,40\"/><rect x=\"580\" y=\"145\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M558,22.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M553,17.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"563\" y=\"38\" class=\"la\">PAUSE</text><text x=\"561\" y=\"55\" class=\"lg\">GBA START</text></g><polyline class=\"ln\" points=\"350,225 190,225\"/><rect x=\"345\" y=\"220\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M95,207.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M90,202.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"100\" y=\"223\" class=\"la\">MOVE</text><text x=\"98\" y=\"240\" class=\"lg\">GBA D-PAD</text></g><polyline class=\"ln\" points=\"440,285 440,440 300,440\"/><rect x=\"435\" y=\"280\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M205,422.0h108l-16,46h-108z\" class=\"lsh\"/><path d=\"M200,417.0h108l-16,46h-108z\" class=\"lbox\"/><text x=\"210\" y=\"438\" class=\"la\">MOVE</text><text x=\"208\" y=\"455\" class=\"lg\">GBA D-PAD</text></g><polyline class=\"ln\" points=\"678,218 810,218\"/><rect x=\"673\" y=\"213\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M823,200.0h118l-16,46h-118z\" class=\"lsh\"/><path d=\"M818,195.0h118l-16,46h-118z\" class=\"lbox\"/><text x=\"828\" y=\"216\" class=\"la\">ACTION</text><text x=\"826\" y=\"233\" class=\"lg\">GBA B</text></g><polyline class=\"ln\" points=\"650,246 650,310 810,310\"/><rect x=\"645\" y=\"241\" width=\"10\" height=\"10\" class=\"cd\"/><g class=\"lb\"><path d=\"M823,292.0h92l-16,46h-92z\" class=\"lsh\"/><path d=\"M818,287.0h92l-16,46h-92z\" class=\"lbox\"/><text x=\"828\" y=\"308\" class=\"la\">JUMP</text><text x=\"826\" y=\"325\" class=\"lg\">GBA A</text></g></svg>"};
 const PORD=['kb','xb','ps'];let curPad=null;
@@ -672,7 +704,14 @@ function showPad(k){const p=document.getElementById('pad');if(k===curPad)return;
     old.animate([{transform:'none'},{transform:`translateX(calc(${-dir*100}% - ${dir*40}px))`}],{duration:480,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>old.remove();}
   else if(old)old.remove();
   nu.animate(dir?[{transform:`translateX(calc(${dir*100}% + ${dir*40}px))`},{transform:'none'}]:[{opacity:0},{opacity:1}],{duration:480,easing:'cubic-bezier(.65,0,.35,1)'});
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k))}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));drawKeys(k,nu)}
+// the same mapping as the diagrams, as a list: shown instead of the diagram on narrow screens, and used as the diagram's text label
+const KEYS={kb:[['Jump','C'],['Action','X'],['Tricks','D'],['L button','S'],['Move','Arrow keys'],['Pause','Enter'],['Select','\\']],
+  xb:[['Jump','A'],['Action','B'],['Tricks','RB'],['L button','LB'],['Move','D-pad / left stick'],['Pause','Menu'],['Select','View']],
+  ps:[['Jump','Cross'],['Action','Circle'],['Tricks','R1'],['L button','L1'],['Move','D-pad / left stick'],['Pause','Options'],['Select','Create']]};
+const PADN={kb:'Keyboard',xb:'Xbox controller',ps:'PlayStation controller'};
+function drawKeys(k,svg){document.getElementById('keys').innerHTML=KEYS[k].map(([a,b])=>`<div class="key"><b>${esc(a)}</b><kbd>${esc(b)}</kbd></div>`).join('');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label',PADN[k]+' controls: '+KEYS[k].map(([a,b])=>a+', '+b).join('; '))}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showPad(t.dataset.k));showPad('kb');
 
 document.querySelectorAll('.char').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.char').forEach(o=>o!==c&&o.classList.remove('on'));c.classList.toggle('on')}));
