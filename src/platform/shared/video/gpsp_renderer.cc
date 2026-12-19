@@ -582,7 +582,8 @@ static void render_scanline_text_fast(u32 layer, u32 start, u32 end, void *scanl
         // HACK: for sa2 if we are drawing more than 32 tiles then likely
         // we need to wrap back to the start since this background probably
         // isn't 512 wide
-        u8 section = MIN(todraw, ((map_size & 0x01) && gPortSprNowX) ? 64 : 32);
+        u8 limit = ((map_size & 0x01) && gPortSprNowX) ? 64 : 32;
+        u8 section = MIN(todraw, limit);
         for (u32 i = 0; i < section; i++, dest_ptr += 8) {
             u16 tile = eswap16(*map_ptr++);
             if (tile & 0x400) // Tile horizontal flip
@@ -591,7 +592,8 @@ static void render_scanline_text_fast(u32 layer, u32 start, u32 end, void *scanl
                 render_tile_Nbpp<stype, rdtype, is8bpp, isbase, false>(bg_comb, px_comb, dest_ptr, tile, tile_base, vflip_off, paltbl);
         }
         todraw -= section;
-        if (todraw) {
+        // also when the row ended exactly here: the part of a tile drawn after this loop is the row's first again
+        if (todraw || section == limit) {
             map_ptr = second_ptr;
         }
     }

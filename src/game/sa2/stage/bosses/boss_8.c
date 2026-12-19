@@ -825,6 +825,21 @@ void CreateSuperEggRoboZ(void)
     body->targetTilesY = 20;
     body->paletteOffset = 0;
     body->flags = 0;
+#if PORTABLE && (DISPLAY_WIDTH > 240)
+    {
+        // The body is a 240x160 picture on a 512x512 layer. The GBA's screen never saw the rest of that
+        // layer; the wide one does, so the rest is filled with an empty tile placed after the body's own
+        const Tilemap *tm = gTilemapsRef[TM_REGULAR_FINAL_BOSS];
+        u16 blank = tm->tilesSize / 32;
+        u16 *map = (u16 *)BG_SCREEN_ADDR(20);
+        u32 i;
+        if (blank < 448) {
+            memset((u8 *)BG_CHAR_ADDR(3) + blank * 32, 0, 32);
+            for (i = 0; i < 4 * 32 * 32; i++)
+                map[i] = blank;
+        }
+    }
+#endif
     DrawBackground(body);
 
     s = &boss->bsHead.s;
@@ -1762,7 +1777,7 @@ static void sub_804C3AC(SuperEggRoboZ *boss)
 
     sp00.x = I(boss->qPos.x + Q(190)) - gCamera.x;
 
-    if ((sp00.x + 50) > 330u) {
+    if ((sp00.x + 50) > (u32)(DISPLAY_WIDTH + 90)) {
         gDispCnt &= ~DISPCNT_BG0_ON;
     } else {
         gDispCnt |= DISPCNT_BG0_ON;
@@ -1843,7 +1858,7 @@ static void sub_804C5B8(SuperEggRoboZ *boss)
 
     sp00.x = I(boss->qPos.x + Q(190)) - gCamera.x;
 
-    if ((sp00.x + 50) > 330u) {
+    if ((sp00.x + 50) > (u32)(DISPLAY_WIDTH + 90)) {
         gDispCnt &= ~DISPCNT_BG0_ON;
     } else {
         gDispCnt |= DISPCNT_BG0_ON;

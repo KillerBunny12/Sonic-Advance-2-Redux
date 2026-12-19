@@ -703,6 +703,37 @@ NONMATCH("asm/non_matching/engine/sa2__sub_8002B20.inc", bool32 SA2_LABEL(sub_80
 }
 END_NONMATCH
 
+#if PORTABLE
+// On the GBA a tileset's animation frames sit in the ROM right after the tileset, and the game reads
+// them from there. A PC compiler is free to put the two arrays anywhere, so here each animated
+// tileset is paired with its frames by name.
+extern const u8 Tileset_zone_3_act_1_fg[], Tileset_AnimTiles_zone_3_act_1_fg[];
+extern const u8 Tileset_zone_3_act_2_fg[], Tileset_AnimTiles_zone_3_act_2_fg[];
+extern const u8 Tileset_zone_6_act_1_fg[], Tileset_AnimTiles_zone_6_act_1_fg[];
+extern const u8 Tileset_zone_6_act_2_fg[], Tileset_AnimTiles_zone_6_act_2_fg[];
+extern const u8 Tileset_zone_6_act_boss_fg[], Tileset_AnimTiles_zone_6_act_boss_fg[];
+extern const u8 Tiles_spotlight_snow[], Tiles_AnimTiles_spotlight_snow[];
+
+static const u8 *AnimTilesOf(const Tilemap *tilemap)
+{
+    static const u8 *const pairs[][2] = {
+        { Tileset_zone_3_act_1_fg, Tileset_AnimTiles_zone_3_act_1_fg },
+        { Tileset_zone_3_act_2_fg, Tileset_AnimTiles_zone_3_act_2_fg },
+        { Tileset_zone_6_act_1_fg, Tileset_AnimTiles_zone_6_act_1_fg },
+        { Tileset_zone_6_act_2_fg, Tileset_AnimTiles_zone_6_act_2_fg },
+        { Tileset_zone_6_act_boss_fg, Tileset_AnimTiles_zone_6_act_boss_fg },
+        { Tiles_spotlight_snow, Tiles_AnimTiles_spotlight_snow },
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(pairs); i++) {
+        if (pairs[i][0] == tilemap->tiles)
+            return pairs[i][1];
+    }
+    return tilemap->tiles + tilemap->tilesSize;
+}
+#endif
+
 void UpdateBgAnimationTiles(Background *bg)
 {
 #if (RENDERER == RENDERER_SOFTWARE)
@@ -722,9 +753,13 @@ void UpdateBgAnimationTiles(Background *bg)
                 if (bg->animFrameCounter == 0) {
                     bg->graphics.src = tilemap->tiles;
                 } else {
+#if PORTABLE
+                    const u8 *tiles = AnimTilesOf(tilemap);
+#else
                     const u8 *tiles = tilemap->tiles;
                     u32 size = tilemap->tilesSize;
                     tiles += size;
+#endif
                     tiles += (bg->animFrameCounter - 1) * animTileSize;
                     bg->graphics.src = tiles;
                 }

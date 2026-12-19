@@ -111,6 +111,13 @@ extern unsigned char gPortExeBossCam; // 1 once the SONIC.EXE fight has started 
 #define TIMER_WARNING_BEGIN    (TIME(0, 20))
 #define MAX_COURSE_TIME        (TIME(10, 0))
 
-#define SPECIAL_STAGE_REQUIRED_SP_RING_COUNT 7
+#define SPECIAL_RINGS_PER_ACT 7
+#if (PLATFORM_SDL) && !defined(__PSP__) && (GAME == GAME_SA2)
+// how many of an act's special rings open the special stage is a setting of the options menu
+int Port_SpRingsRequired(void);
+#define SPECIAL_STAGE_REQUIRED_SP_RING_COUNT Port_SpRingsRequired()
+#else
+#define SPECIAL_STAGE_REQUIRED_SP_RING_COUNT SPECIAL_RINGS_PER_ACT
+#endif
 
 #endif // GUARD_ZONES_H

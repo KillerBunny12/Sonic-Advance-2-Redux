@@ -436,6 +436,7 @@ static void Task_OnlineMain(void)
 #include "game/sa2/ui/stage_results.h"
 #include "game/globals.h"
 #include "game/shared/stage/mp_player.h"
+#include "constants/zones.h"
 
 static u8 sStoryLocalReady, sStoryRemoteMask;
 u8 gOnlineStoryForce; // test harness only
@@ -597,9 +598,33 @@ bool8 OnlineStory_StartBarrier(void)
     return FALSE;
 }
 
+// The other player has beaten the boss but ours is still standing (a hit got lost, or we fell behind):
+// if it is not down soon, this player finishes the stage anyway, so nobody is left in it alone.
+static void Task_StoryBossCatchUp(void)
+{
+    u16 *frames = TASK_DATA(gCurTask);
+    if (sStoryLocalReady) {
+        TaskDestroy(gCurTask);
+        return;
+    }
+    if (++*frames > 20 * 60) {
+        Port_NetLog("story: the boss did not go down here, finishing the stage with the other player");
+        TaskDestroy(gCurTask);
+        OnlineStory_LocalReady();
+    }
+}
+
 void OnlineStory_RemoteReady(u8 id)
 {
     sStoryRemoteMask |= 1 << id;
+    // a boss is beaten by both players together: when it went down for the other player, it goes down here too
+    if (IS_BOSS_STAGE(gCurrentLevel) && !sStoryLocalReady && OnlineStory_Active()) {
+        u16 *frames;
+        Port_NetLog("story: boss beaten by player %d, finishing it here", (int)id);
+        sBossRemoteHits = 20;
+        frames = TASK_DATA(TaskCreate(Task_StoryBossCatchUp, sizeof(u16), 0x2000, 0, NULL));
+        *frames = 0;
+    }
 }
 
 #include "game/shared/stage/player.h"

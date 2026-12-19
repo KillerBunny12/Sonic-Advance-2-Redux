@@ -155,6 +155,7 @@ struct PortOptions gPortOptions = {
     .airBoost = 0,
     .stomp = 0,
     .peelOut = 0,
+    .spRings = 7,
     .keepOnDeath = 0,
     .rumble = 0, // rumble was removed from the menus
 
@@ -323,6 +324,7 @@ static const struct ConfigEntry sConfigEntries[] = {
     { "air_boost", &gPortOptions.airBoost, 0, 1 },
     { "stomp", &gPortOptions.stomp, 0, 1 },
     { "peel_out", &gPortOptions.peelOut, 0, 1 },
+    { "sp_rings", &gPortOptions.spRings, 1, 7 },
     { "keep_on_death", &gPortOptions.keepOnDeath, 0, 1 },
     { "rumble", &gPortOptions.rumble, 0, 3 },
     { "hud_gauge", &gPortOptions.hudGauge, 0, 1 },
@@ -442,7 +444,6 @@ void Port_Load(void)
     fclose(f);
     // options that no longer have a menu entry: always the defaults, whatever an old cfg says
     gPortOptions.aspect = PORT_ASPECT_WIDE;
-    gPortOptions.integerScale = 0;
     gPortOptions.showFps = 0;
     gPortOptions.rumble = 0;
     if (!gPortDebugEnabled) {
@@ -951,6 +952,10 @@ static void DrawCutBackdrop(SDL_Renderer *r)
     }
 }
 
+// Whole-number zoom is for the wide picture. The few screens still shown at 240x160 fill the window's
+// height as before: their backdrops are laid out against the window's edges.
+static bool IntegerScaleNow(void) { return gPortOptions.integerScale && gPortOptions.aspect != PORT_ASPECT_STRETCH && !NativeScreen(); }
+
 void Port_DrawGame(SDL_Renderer *r, SDL_Texture *tex)
 {
     SDL_Rect src = ViewSrcRect();
@@ -1054,7 +1059,7 @@ void Port_DrawGame(SDL_Renderer *r, SDL_Texture *tex)
         SDL_RenderSetLogicalSize(r, 0, 0);
     } else {
         SDL_RenderSetLogicalSize(r, src.w, src.h);
-        SDL_RenderSetIntegerScale(r, gPortOptions.integerScale ? SDL_TRUE : SDL_FALSE);
+        SDL_RenderSetIntegerScale(r, IntegerScaleNow() ? SDL_TRUE : SDL_FALSE);
     }
 
     SDL_RenderCopy(r, drawTex, dstSrc, NULL);
@@ -1317,6 +1322,7 @@ static const struct MenuItem sDisplayItems[] = {
     { "FULLSCREEN", &gPortOptions.fullscreen, 0, 1, sOffOn, "ALT+ENTER ALSO TOGGLES THIS.", NULL },
     { "WINDOW SIZE", &gPortOptions.windowScale, 1, 6, sWindowSizes, "SIZE OF THE WINDOW WHEN NOT IN FULLSCREEN.", NULL },
     { "SCALING", &gPortOptions.scaling, 0, 2, sScalings, "SHARP KEEPS PIXELS CRISP BUT SMOOTHS THE EDGES.", NULL },
+    { "INTEGER SCALE", &gPortOptions.integerScale, 0, 1, sOffOn, "WHOLE-NUMBER ZOOM: EVERY PIXEL THE SAME SIZE, WITH BLACK BORDERS.", NULL },
     { "VSYNC", &gPortOptions.vsync, 0, 1, sOffOn, "TURN OFF IF THE GAME FEELS LAGGY.", NULL },
     { "SCANLINES", &gPortOptions.scanlines, 0, 3, sScanlineNames, "DARK LINES BETWEEN ROWS OF PIXELS (LOOKS BEST AT 3X+).", NULL },
     { "LCD GRID", &gPortOptions.lcdGrid, 0, 1, sOffOn, "FAINT GRID BETWEEN PIXELS, LIKE A HANDHELD SCREEN.", NULL },
@@ -1358,16 +1364,22 @@ static void ResetGameplay(void)
     gPortOptions.airBoost = 0;
     gPortOptions.stomp = 0;
     gPortOptions.peelOut = 0;
+    gPortOptions.spRings = 7;
     gPortOptions.keepOnDeath = 0;
     gPortOptions.rumble = 0;
 }
+
+static const char *const sSpRingNames[] = { "1", "2", "3", "4", "5", "6", "7" };
+
+int Port_SpRingsRequired(void) { return (gPortOptions.spRings >= 1 && gPortOptions.spRings <= 7) ? gPortOptions.spRings : 7; }
 
 static const struct MenuItem sGameplayItems[] = {
     { "DROP DASH", &gPortOptions.dropDash, 0, 1, sOffOn, "SONIC ONLY. JUMP, PRESS JUMP AGAIN AND HOLD IT, THEN LAND.", NULL },
     { "PEEL OUT", &gPortOptions.peelOut, 0, 1, sOffOn, "STAND STILL, HOLD R (D KEY), THEN LET GO TO SHOOT FORWARD.", NULL },
     { "BOOST", &gPortOptions.boost, 0, 1, sOffOn, "HOLD THE L BUTTON (S KEY) TO BOOST. THE GAUGE FILLS WITH RINGS AND ENEMIES.", NULL },
     { "BOOST SPEED", &gPortOptions.boostPower, 0, 2, sPowerNames, "TOP SPEED WHILE THE BOOST IS HELD.", NULL },
-    { "RESET GAMEPLAY", NULL, 0, 0, NULL, "TURN ALL THE EXTRA MOVES OFF.", ResetGameplay },
+    { "SPECIAL RINGS", &gPortOptions.spRings, 1, 7, sSpRingNames, "SPECIAL RINGS NEEDED IN AN ACT TO ENTER THE SPECIAL STAGE. THE ORIGINAL IS 7.", NULL },
+    { "RESET GAMEPLAY", NULL, 0, 0, NULL, "BACK TO THE ORIGINAL GAME: EXTRA MOVES OFF, 7 SPECIAL RINGS.", ResetGameplay },
 };
 
 static const char *const sGameplayNotes[] = {
@@ -7022,7 +7034,7 @@ static void DrawFx(SDL_Renderer *r)
 
 void Port_DrawUI(SDL_Renderer *r)
 {
-    SDL_RenderSetIntegerScale(r, SDL_FALSE);
+    SDL_RenderSetIntegerScale(r, IntegerScaleNow() ? SDL_TRUE : SDL_FALSE);
     SDL_RenderSetLogicalSize(r, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
     if (sRowActive) {

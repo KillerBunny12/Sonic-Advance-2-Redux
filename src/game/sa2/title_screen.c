@@ -173,6 +173,7 @@ static void BirdAnimEnd(void);
 #if PORT_HAS_OPTIONS
 // the SEGA / Sonic Team logos are 240 px wide: centre them in the widescreen view
 #define PORT_LOGO_BG_X (-((DISPLAY_WIDTH - 240) / 2))
+#define PORT_LOGO_BG_Y (-((DISPLAY_HEIGHT - 160) / 2)) // and in the middle of the taller view
 static u8 sPortLogoWindow = 0;
 
 #if PORT_HAS_OPTIONS
@@ -193,6 +194,7 @@ static u8 sPortLogoWindow = 0;
 #endif
 #else
 #define PORT_LOGO_BG_X 0
+#define PORT_LOGO_BG_Y 0
 #endif
 
 #if PORT_HAS_OPTIONS
@@ -572,7 +574,7 @@ static void InitTitleScreenBackgrounds(TitleScreen *titleScreen)
     gBgScrollRegs[1][0] = 8;
     gBgScrollRegs[1][1] = 512;
     gBgScrollRegs[0][0] = PORT_LOGO_BG_X;
-    gBgScrollRegs[0][1] = 0;
+    gBgScrollRegs[0][1] = PORT_LOGO_BG_Y;
 
     bg80 = &titleScreen->introSonicLogo;
 
@@ -741,7 +743,7 @@ static void Task_IntroFadeInSegaLogoAnim(void)
         gBldRegs.bldAlpha = FadeInBlend(16);
         // position the logo
         gBgScrollRegs[0][0] = PORT_LOGO_BG_X;
-        gBgScrollRegs[0][1] = 0;
+        gBgScrollRegs[0][1] = PORT_LOGO_BG_Y;
         gCurTask->main = Task_IntroShowSegaLogo;
     }
 
@@ -817,7 +819,7 @@ static void Task_IntroFadeInSonicTeamLogoAnim(void)
         titleScreen->animFrame = 0;
         gBldRegs.bldAlpha = FadeInBlend(16);
         gBgScrollRegs[0][0] = PORT_LOGO_BG_X;
-        gBgScrollRegs[0][1] = 0;
+        gBgScrollRegs[0][1] = PORT_LOGO_BG_Y;
         // Only diference is this function assignment for the next task
         gCurTask->main = Task_IntroShowSonicTeamLogo;
     }

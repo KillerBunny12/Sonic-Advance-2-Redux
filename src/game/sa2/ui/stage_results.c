@@ -138,7 +138,7 @@ u16 CreateStageResults(u32 courseTime, u16 ringCount, u8 spRingCount)
 
     outro->base.ringBonusScore = ringCount * 100;
 
-    if (spRingCount == SPECIAL_STAGE_REQUIRED_SP_RING_COUNT) {
+    if (spRingCount == SPECIAL_RINGS_PER_ACT) {
         outro->base.spRingBonusScore = 10000;
     } else {
         outro->base.spRingBonusScore = spRingCount * 1000;

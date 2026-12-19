@@ -1251,6 +1251,20 @@ void HBlankCB_BgUpdateZoneFinalActXX(int_vcount vcount)
     if (vcount == 88) {
         REG_BG3HOFS = (u8)gStageTime;
     }
+#if PORTABLE && (DISPLAY_HEIGHT > 160)
+    // The picture of the Earth is 160 lines tall. The lines of the taller screen under it show its
+    // clouds again, going up and down over them, so they are not left to the layer's unused rows
+    {
+        s32 line = vcount + 1; // set at the end of a line, for the one after it
+        if (line >= DISPLAY_HEIGHT) {
+            REG_BG3VOFS = 0;
+        } else if (line >= 160) {
+            s32 k = (line - 160) % 112;
+            s32 row = (k < 56) ? (159 - k) : (104 + (k - 56));
+            REG_BG3VOFS = (u16)(row - line) & 0x1FF;
+        }
+    }
+#endif
 }
 #endif
 #endif

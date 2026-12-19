@@ -64,6 +64,7 @@ struct PortOptions {
     u8 airBoost;
     u8 stomp;
     u8 peelOut;
+    u8 spRings; // special rings needed for the special stage, 1..7
     u8 keepOnDeath; // keep rings + boost gauge after losing a life
     u8 rumble;      // controller rumble: 0 off, 1 light, 2 normal, 3 strong
 

@@ -61,6 +61,9 @@ bool headless = false;
 #if PORT_HAS_OPTIONS
 static SDL_GameController *sController = NULL;
 static u16 padKeys = 0;
+// the directions of the left stick, kept apart from the buttons: a stick that moves a little at rest
+// must not let go of a direction held on the D-pad
+static u16 stickKeys = 0;
 #endif
 
 #ifdef __PSP__
@@ -1020,6 +1023,7 @@ void ProcessSDLEvents(void)
                     SDL_GameControllerClose(sController);
                     sController = NULL;
                     padKeys = 0;
+                    stickKeys = 0;
                 }
                 break;
             case SDL_CONTROLLERBUTTONDOWN:
@@ -1066,17 +1070,17 @@ void ProcessSDLEvents(void)
                             padKeys &= ~tm;
                     }
                 } else if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTX) {
-                    padKeys &= ~(DPAD_LEFT | DPAD_RIGHT);
+                    stickKeys &= ~(DPAD_LEFT | DPAD_RIGHT);
                     if (event.caxis.value < -16000)
-                        padKeys |= DPAD_LEFT;
+                        stickKeys |= DPAD_LEFT;
                     else if (event.caxis.value > 16000)
-                        padKeys |= DPAD_RIGHT;
+                        stickKeys |= DPAD_RIGHT;
                 } else if (event.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY) {
-                    padKeys &= ~(DPAD_UP | DPAD_DOWN);
+                    stickKeys &= ~(DPAD_UP | DPAD_DOWN);
                     if (event.caxis.value < -16000)
-                        padKeys |= DPAD_UP;
+                        stickKeys |= DPAD_UP;
                     else if (event.caxis.value > 16000)
-                        padKeys |= DPAD_DOWN;
+                        stickKeys |= DPAD_DOWN;
                 }
                 break;
 #endif
@@ -1137,7 +1141,7 @@ u16 Platform_GetKeyInput(void)
     if (Port_MenuIsOpen())
         return 0; // the menu owns the input
     TRACE("k5 keys=%x pad=%x gp=%x", (unsigned)keys, (unsigned)padKeys, (unsigned)gamepadKeys);
-    return (gamepadKeys != 0) ? gamepadKeys : (keys | padKeys);
+    return gamepadKeys | keys | padKeys | stickKeys;
 #else
     return (gamepadKeys != 0) ? gamepadKeys : keys;
 #endif
@@ -1150,7 +1154,7 @@ u16 Platform_GetKeyInput(void)
 #if PORT_HAS_OPTIONS
     if (Port_MenuIsOpen())
         return 0; // the menu owns the input
-    return keys | padKeys;
+    return keys | padKeys | stickKeys;
 #else
     return keys;
 #endif

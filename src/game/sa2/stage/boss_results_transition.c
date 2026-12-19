@@ -73,6 +73,13 @@ void Task_802ED98(void)
 
             return;
         } else {
+#if PORTABLE
+            if (OnlineStory_Active()) {
+                // Story: the results come once the boss is down for every player, as at the end of an act
+                OnlineStory_LocalReady();
+                return;
+            }
+#endif
             CreateStageResults(gCourseTime, gRingCount, gSpecialRingCount);
             return;
         }
