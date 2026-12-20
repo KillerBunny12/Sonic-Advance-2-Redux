@@ -16,6 +16,7 @@
 #include "constants/sa2/songs.h"
 #include "constants/sa2/characters.h"
 #include "platform/port_options.h"
+#include "platform/port_bossrush_ui.h"
 
 extern u8 gBossRushCharacter, gBossRushChances, gBossRushRings, gBossRushMode;
 
@@ -123,21 +124,25 @@ static void ExitToMenu(void)
 }
 
 static bool8 sResultWon, sResultRecord;
-static int sResultBest;
+static int sResultBest, sResultRank;
 static u16 sResultT;
 
 static void Task_Result(void)
 {
     int cs = (int)((sTotalFrames * 100u) / 60u);
-    Port_BossRushResult(sResultWon ? 2 : 1, cs, sResultBest, sResultWon ? sNumStages : (sStage < 0 ? 0 : sStage), sNumStages,
-                        sResultRecord);
+    // PRESS START shows after a second and a half, then blinks
+    int showStart = sResultT > 90 && ((sResultT / 30) & 1) == 0;
+    if (sResultWon)
+        Port_BrWin(gBossRushCharacter, cs, sResultRank, sResultRecord, sResultBest, showStart);
+    else
+        Port_BrLose(gBossRushCharacter, sStage < 0 ? 0 : sStage, sNumStages, showStart);
+    gPortWideScreen = 1;
     Port_MenuFade(0);
     sResultT++;
     // longer victory music: the final fanfare, then the ending theme
     if (sResultWon && sResultT == 480)
         m4aSongNumStart(MUS_FINAL_ENDING);
     if (sResultT > 90 && (gPressedKeys & (A_BUTTON | START_BUTTON))) {
-        Port_BossRushResult(0, 0, 0, 0, 0, 0);
         m4aMPlayAllStop();
         ExitToMenu();
     }
@@ -158,8 +163,10 @@ static void FinishRun(bool32 won)
 
     sResultWon = won;
     sResultRecord = FALSE;
+    sResultRank = 0;
     if (won) {
         int rank = Port_BossRushAddTime(cs, gBossRushCharacter, gBossRushMode);
+        sResultRank = rank + 1; // 1 = the best time; 0 when it did not make the top 10
         if (rank == 0) {
             sResultRecord = TRUE;
             best = cs;

@@ -12,6 +12,8 @@ int plat_copy(const char *src, const char *dst);
 int plat_move(const char *src, const char *dst);
 int plat_delete(const char *path);
 int plat_rmtree(const char *path);
+// Deletes the compiler's temporary .i and .s files under a build folder; returns how many
+int plat_delete_build_leftovers(const char *dir);
 long long plat_free_space(const char *path);
 int plat_writable(const char *dir);
 long long plat_mtime(const char *path);

@@ -20,6 +20,13 @@ static FILE *sLogFile;
 static char sExisting[1024]; // deepest part of the install path that existed before installing
 
 #define W64_URL "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/w64devkit-x64-2.12.0.7z.exe"
+// The same compiler cut down to what the game's build uses (166 MB instead of 414 MB unpacked). It carries a marker
+// file; when the build fails with it, the full w64devkit above is fetched and the build runs again.
+// It lives in the repository (tools/toolchain_pack) and is read from the release being installed, else from main.
+#define SLIM_TAG "toolchain-1"
+#define SLIM_RAW "https://raw.githubusercontent.com/KillerBunny12/Sonic-Advance-2-Redux/"
+#define SLIM_PATH "/tools/toolchain_pack/redux-toolchain-1.7z"
+#define SLIM_MARKER "REDUX_TOOLCHAIN.txt"
 #define SDL_URL "https://github.com/libsdl-org/SDL/releases/download/release-2.30.3/SDL2-devel-2.30.3-mingw.zip"
 #define GAME_EXE "Sonic Advance 2 Redux.exe"
 #define LAUNCHER_EXE "Redux Launcher.exe"
@@ -122,27 +129,94 @@ static int w64_filter(const char *name, int isDir, void *ud)
     return 1;
 }
 
-static int step_toolchain(const char *ldir)
+static int toolchain_is_slim(const char *tc)
 {
-    char tc[1024], make[1024], dl[1024], sfx[1024];
-    P(tc, ldir, "toolchain");
-    snprintf(make, sizeof(make), "%s\\w64devkit\\bin\\make.exe", tc);
+    char m[1024];
+    snprintf(m, sizeof(m), "%s\\w64devkit\\" SLIM_MARKER, tc);
+    return plat_exists(m);
+}
+
+// The small package into <dest>; 0 when it is there and complete
+static int install_slim(const char *ldir, const char *dest)
+{
+    char dl[1024], pkg[1024], make[1024];
     P(dl, ldir, "download");
     ar_mkdirs(dl);
-    if (!plat_exists(make)) {
-        P(sfx, dl, "w64devkit.7z.exe");
-        if (!plat_exists(sfx)) {
-            job_log("Downloading the compiler (w64devkit, 70 MB)");
-            Range r = { 0, 0.55 };
-            if (net_download(W64_URL, sfx, dl_cb, &r, job.error, sizeof(job.error))) return -1;
-        }
+    P(pkg, dl, "redux-toolchain.7z");
+    snprintf(make, sizeof(make), "%s\\w64devkit\\bin\\make.exe", dest);
+    char url[512];
+    int bad = 1;
+    job_log("Downloading the compiler (22 MB)");
+    for (int k = job.target_tag[0] ? 0 : 1; k < 2 && bad; k++) {
+        Range r = { 0, 0.55 };
+        snprintf(url, sizeof(url), "%s%s%s", SLIM_RAW, k == 0 ? job.target_tag : "main", SLIM_PATH);
+        bad = net_download(url, pkg, dl_cb, &r, job.error, sizeof(job.error));
+    }
+    if (!bad) {
         job_log("Unpacking the compiler");
-        Range r = { 0.55, 0.85 };
-        if (ar_extract_7z(sfx, tc, w64_filter, ar_cb, &r, job.error, sizeof(job.error))) return -1;
-        if (!plat_exists(make)) return fail("The compiler did not unpack correctly");
+        Range r2 = { 0.55, 0.85 };
+        bad = ar_extract_7z(pkg, dest, NULL, ar_cb, &r2, job.error, sizeof(job.error));
+    }
+    plat_delete(pkg);
+    if (!bad && plat_exists(make) && toolchain_is_slim(dest)) return 0;
+    job_log("The small compiler package isn't available (%s)", job.error[0] ? job.error : "incomplete");
+    job.error[0] = 0;
+    plat_rmtree(dest);
+    return -1;
+}
+
+// The complete w64devkit into <dest>
+static int install_full(const char *ldir, const char *dest)
+{
+    char dl[1024], pkg[1024], make[1024];
+    P(dl, ldir, "download");
+    ar_mkdirs(dl);
+    P(pkg, dl, "w64devkit.7z.exe");
+    snprintf(make, sizeof(make), "%s\\w64devkit\\bin\\make.exe", dest);
+    if (!plat_exists(pkg)) {
+        job_log("Downloading the compiler (w64devkit, 70 MB)");
+        Range r = { 0, 0.55 };
+        if (net_download(W64_URL, pkg, dl_cb, &r, job.error, sizeof(job.error))) return -1;
+    }
+    job_log("Unpacking the compiler");
+    Range r = { 0.55, 0.85 };
+    if (ar_extract_7z(pkg, dest, w64_filter, ar_cb, &r, job.error, sizeof(job.error))) return -1;
+    if (!plat_exists(make)) return fail("The compiler did not unpack correctly");
+    plat_delete(pkg); // unpacked: no need to keep the installer
+    return 0;
+}
+
+// The small package, unless it already failed to build the game here (then the full w64devkit)
+static int want_full(Cfg *lc)
+{
+    const char *f = cfg_get(lc, "slim_failed", NULL);
+    return f && !strcmp(f, SLIM_TAG);
+}
+
+static int step_toolchain(const char *ldir, Cfg *lc)
+{
+    char tc[1024], make[1024];
+    P(tc, ldir, "toolchain");
+    snprintf(make, sizeof(make), "%s\\w64devkit\\bin\\make.exe", tc);
+    if (plat_exists(make) && !toolchain_is_slim(tc) && !want_full(lc)) {
+        // installed before the small package existed: swap the full w64devkit (414 MB) for it, if it can be had
+        char nt[1024];
+        P(nt, ldir, "toolchain.new");
+        plat_rmtree(nt);
+        job_log("Replacing the compiler with the smaller package");
+        if (install_slim(ldir, nt) == 0) {
+            plat_rmtree(tc);
+            if (plat_move(nt, tc)) return fail("Can't move the new compiler into place");
+        }
+    }
+    if (!plat_exists(make)) {
+        if (want_full(lc) || install_slim(ldir, tc) != 0)
+            if (install_full(ldir, tc)) return -1;
     }
     set_frac(0.85);
-    char src[1024], sdl[1024], zip[1024], ext[1024];
+    char src[1024], sdl[1024], zip[1024], ext[1024], dl[1024];
+    P(dl, ldir, "download");
+    ar_mkdirs(dl);
     P(src, ldir, "source");
     snprintf(ext, sizeof(ext), "%s\\ext", src);
     snprintf(sdl, sizeof(sdl), "%s\\SDL2-2.30.3\\x86_64-w64-mingw32\\bin\\SDL2.dll", ext);
@@ -157,6 +231,7 @@ static int step_toolchain(const char *ldir)
         Range r = { 0.97, 1.0 };
         if (ar_extract_zip(zip, ext, NULL, 0, NULL, ar_cb, &r, NULL, job.error, sizeof(job.error))) return -1;
         if (!plat_exists(sdl)) return fail("SDL2 did not unpack correctly");
+        plat_delete(zip);
     }
     set_frac(1);
     return 0;
@@ -188,6 +263,8 @@ static int step_source(const char *ldir)
     if (ar_extract_zip(from, src, root[0] ? root : NULL, 1, NULL, ar_cb, &r, &changed, job.error, sizeof(job.error)))
         return -1;
     job_log("%d files new or changed", changed);
+    if (from != job.dev_source)
+        plat_delete(from); // unpacked: the downloaded zip isn't needed any more
     return 0;
 }
 
@@ -222,6 +299,13 @@ static int step_build(const char *ldir, Cfg *lc)
     snprintf(exe, sizeof(exe), "%s\\sa2.sdl_win32.exe", src);
     long long before = plat_mtime(exe);
     int n = plat_cpu_count();
+    {
+        // older versions kept the compiler's temporary files (about 220 MB); the build deletes them now
+        char bd[1024];
+        snprintf(bd, sizeof(bd), "%s\\build", src);
+        int k = plat_delete_build_leftovers(bd);
+        if (k > 0) job_log("Removed %d temporary build files", k);
+    }
     snprintf(cmd, sizeof(cmd),
              "\"%s\\make.exe\" PLATFORM=sdl_win32 CPU_ARCH=i386 PREFIX= REDUX_PREBUILT_TOOLS=1 -k -j%d", bin, n);
     job.build_lines = 0;
@@ -304,7 +388,7 @@ static int run_install(void)
     }
     int s = 0;
     set_step(s, "Preparing the compiler");
-    if (step_toolchain(ldir)) goto out;
+    if (step_toolchain(ldir, lc)) goto out;
     if (job.cancel) { fail("Cancelled"); goto out; }
     s++;
     set_step(s, job.steps[s]);
@@ -316,7 +400,21 @@ static int run_install(void)
     }
     if (job.cancel) { fail("Cancelled"); goto out; }
     set_step(++s, "Compiling the game");
-    if (step_build(ldir, lc)) goto out;
+    if (step_build(ldir, lc)) {
+        char tc[1024];
+        P(tc, ldir, "toolchain");
+        if (job.cancel || !toolchain_is_slim(tc)) goto out;
+        // the small compiler package couldn't build this version: build again with the full w64devkit
+        job_log("Building again with the full compiler");
+        job.error[0] = 0;
+        cfg_set(lc, "slim_failed", SLIM_TAG);
+        cfg_save(lc);
+        plat_rmtree(tc);
+        set_step(0, "Preparing the compiler");
+        if (step_toolchain(ldir, lc)) goto out;
+        set_step(s, "Compiling the game");
+        if (step_build(ldir, lc)) goto out;
+    }
     if (job.cancel) { fail("Cancelled"); goto out; }
     set_step(++s, "Finishing up");
     if (step_finish(ldir, lc)) goto out;

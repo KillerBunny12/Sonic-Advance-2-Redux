@@ -246,45 +246,66 @@ const void *const gUnknown_080D8C38[5] = {
     &gUnknown_080D8B84, &gUnknown_080D8B9C, &gUnknown_080D8BB4, &gUnknown_080D8BCC, &gUnknown_080D8BE4,
 };
 
-const s16 gUnknown_080D8C4C[4] = { +10, -10, +10, -10 };
-const s16 gUnknown_080D8C54[4] = { +10, -10, +10, -10 };
-const s16 gUnknown_080D8C5C[4] = { +10, -10, +10, -10 };
+// sub_8050104 reads up to 8 entries of these: each table is 12 entries long (the ROM had them back to back)
+const s16 gUnknown_080D8C4C[12] = {
+    +10, -10, +10, -10, //
+    +10, -10, +10, -10, //
+    +10, -10, +10, -10, //
+};
 
-const s16 gUnknown_080D8C64[4] = { +10, -10, -10, +10 };
-const s16 gUnknown_080D8C6C[4] = { +10, -10, -10, +10 };
-const s16 gUnknown_080D8C74[4] = { +10, -10, -10, +10 };
+const s16 gUnknown_080D8C64[12] = {
+    +10, -10, -10, +10, //
+    +10, -10, -10, +10, //
+    +10, -10, -10, +10, //
+};
 
-const s16 gUnknown_080D8C7C[4] = { +10, -10, +10, -10 };
-const s16 gUnknown_080D8C84[4] = { +10, -10, +10, -10 };
-const s16 gUnknown_080D8C8C[4] = { +10, -10, +10, -10 };
+const s16 gUnknown_080D8C7C[12] = {
+    +10, -10, +10, -10, //
+    +10, -10, +10, -10, //
+    +10, -10, +10, -10, //
+};
 
-const s16 gUnknown_080D8C94[4] = { +10, -10, -10, +10 };
-const s16 gUnknown_080D8C9C[4] = { +10, -10, -10, +10 };
-const s16 gUnknown_080D8CA4[4] = { +10, -10, -10, +10 };
+const s16 gUnknown_080D8C94[12] = {
+    +10, -10, -10, +10, //
+    +10, -10, -10, +10, //
+    +10, -10, -10, +10, //
+};
 
-const s16 gUnknown_080D8CAC[4] = { 0, -20, -40, -60 };
-const s16 gUnknown_080D8CB4[4] = { -80, -100, -120, -140 };
-const s16 gUnknown_080D8CBC[4] = { -160, -180, -200, -220 };
+const s16 gUnknown_080D8CAC[12] = {
+    0, -20, -40, -60, //
+    -80, -100, -120, -140, //
+    -160, -180, -200, -220, //
+};
 
-const s16 gUnknown_080D8CC4[4] = { 10, 30, 30, -90 };
-const s16 gUnknown_080D8CCC[4] = { -120, -150, -180, -210 };
-const s16 gUnknown_080D8CD4[4] = { -240, -270, -300, -330 };
+const s16 gUnknown_080D8CC4[12] = {
+    10, 30, 30, -90, //
+    -120, -150, -180, -210, //
+    -240, -270, -300, -330, //
+};
 
-const s16 gUnknown_080D8CDC[4] = { 10, -40, -90, -140 };
-const s16 gUnknown_080D8CE4[4] = { -190, -190, -140, -90 };
-const s16 gUnknown_080D8CEC[4] = { -40, 10, 10, -10 };
+const s16 gUnknown_080D8CDC[12] = {
+    10, -40, -90, -140, //
+    -190, -190, -140, -90, //
+    -40, 10, 10, -10, //
+};
 
-const s16 gUnknown_080D8CF4[4] = { +10, -10, +10, -10 };
-const s16 gUnknown_080D8CFC[4] = { -20, -30, -20, -10 };
-const s16 gUnknown_080D8D04[4] = { +10, -10, -10, +10 };
+const s16 gUnknown_080D8CF4[12] = {
+    +10, -10, +10, -10, //
+    -20, -30, -20, -10, //
+    +10, -10, -10, +10, //
+};
 
-const s16 gUnknown_080D8D0C[4] = { +10, 40, 60, 80 };
-const s16 gUnknown_080D8D14[4] = { 100, 100, 80, 60 };
-const s16 gUnknown_080D8D1C[4] = { 40, 20, 10, 10 };
+const s16 gUnknown_080D8D0C[12] = {
+    +10, 40, 60, 80, //
+    100, 100, 80, 60, //
+    40, 20, 10, 10, //
+};
 
-const s16 gUnknown_080D8D24[4] = { 10, 20, 30, 40 };
-const s16 gUnknown_080D8D2C[4] = { 50, 50, 40, 30 };
-const s16 gUnknown_080D8D34[4] = { 20, 10, -10, 10 };
+const s16 gUnknown_080D8D24[12] = {
+    10, 20, 30, 40, //
+    50, 50, 40, 30, //
+    20, 10, -10, 10, //
+};
 
 const void *const gUnknown_080D8D3C[] = {
     &gUnknown_080D8C4C,

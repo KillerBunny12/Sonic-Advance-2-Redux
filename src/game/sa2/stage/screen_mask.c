@@ -132,7 +132,12 @@ UNUSED void ScreenMask_Upper_OriginLeft(int_vcount inY, u16 inAngle)
             bgOffsets = &bgOffsets[y * 2];
 
             // __0802DC56
+            // each pass writes the line above it, so the last one wrote before the buffer
+#ifdef BUG_FIX
+            for (i = y; i > 0; i--) {
+#else
             for (i = y; i >= 0; i--) {
+#endif
                 u16 xVal;
                 r5 = r5 + r3;
                 xVal = I(r5);
@@ -238,7 +243,12 @@ void ScreenMask_Lower_OriginRight(int_vcount y, u16 angle)
             bgOffsets = gBgOffsetsHBlankPrimary;
             bgOffsets = &bgOffsets[y * 2];
 
+            // each pass writes the line above it, so the last one wrote before the buffer
+#ifdef BUG_FIX
+            for (i = y; i > 0; i--) {
+#else
             for (i = y; i >= 0; i--) {
+#endif
                 // _0802DC9C
                 u16 xVal;
                 r5 = r5 + r3;
@@ -642,7 +652,12 @@ static void sub_802E49C(s16 *input, u8 pairCount)
     s16 last_pairs_2[MAX_SHAPE_PAIRS][2];
     s16 another_pair_1[2];
     s16 another_pair_2[2];
+#if PORTABLE
+    // x positions, which go past 255 on the wide screen
+    s16 array[DISPLAY_HEIGHT];
+#else
     u8 array[DISPLAY_HEIGHT];
+#endif
 
     if (pairCount > MAX_SHAPE_PAIRS) {
         return;
@@ -660,7 +675,7 @@ static void sub_802E49C(s16 *input, u8 pairCount)
             a;
         });
 #else
-        pairs[i][1] = input[i * 2 + 0];
+        pairs[i][0] = input[i * 2 + 0];
 #endif
         pairs[i][1] = input[i * 2 + 1];
     }
@@ -778,7 +793,7 @@ void ScreenMask_CreateShape(u16 angle, u16 width, u16 c, s16 x, s16 y, u8 d)
             r7 = (r8 * width) >> 15;
         }
 #else
-        r7 = (COS(r1) * width) >> 15;
+        r7 = (SIN(r1) * width) >> 15;
 #endif
 
         pairs[1][0] = x + r6;
@@ -913,6 +928,16 @@ void ScreenMask_CreateShape(u16 angle, u16 width, u16 c, s16 x, s16 y, u8 d)
     } else {
         // Origin point not visible, so just create a mask for the shape
         // over the whole screen
+#ifdef BUG_FIX
+        // When none of the cases below applies, nothing was written and last frame's lines were used.
+        // Start from empty lines.
+        {
+            int_vcount *lines = gBgOffsetsHBlankPrimary;
+            u16 l;
+            for (l = 0; l < DISPLAY_HEIGHT * 2; l++)
+                lines[l] = 0;
+        }
+#endif
         if ((width / 2) == 0) {
             if (gBgOffsetsHBlankPrimary == gBgOffsetsBuffer) {
                 DmaFill16(3, 0, &gBgOffsetsBuffer[0], sizeof(gBgOffsetsBuffer[0]));

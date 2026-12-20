@@ -17,6 +17,7 @@ char *getenv(const char *);
 #include "constants/sa2/songs.h"
 #include "constants/sa2/tilemaps.h"
 #include "platform/port_options.h"
+#include "platform/port_mp_ui.h"
 #include "platform/port_net.h"
 #include "multi_sio.h"
 #include "game/sa2/multiplayer/multipak_connection.h"
@@ -161,55 +162,27 @@ static void ExitToModeSelect(void)
 }
 
 
-// ---- Status box (bottom right, basic text) and error box (centre, until A is pressed). Details go to the console. ----
+// ---- Status (a box in the bottom right corner while the room is made or the link opens) and the host's countdown.
+// Details go to the console. ----
+static int sNetStatus, sNetSecs;
 static void DrawStatusBox(void)
 {
-    static const int sFill[3] = { 20, 40, 70 }, sBd[3] = { 200, 220, 255 };
     const char *t = Port_NetStatusText();
-    if (t[0] == '\0')
-        return;
-    int w = Port_MenuViewW(), h = (w > 300) ? 240 : 160; // bottom right corner of the real screen
-    Port_FxPixPlate(60, w - 138, h - 22, 134, 18, sFill, sBd, 235, 0);
-    Port_MenuTextEx(10, w - 71, h - 13, t, 0, 62, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-    {
-        int left = Port_NetRoomSecondsLeft(); // host: the room closes by itself
-        if (left >= 0) {
-            static const int sHot[3] = { 150, 30, 30 };
-            char num[24];
-            snprintf(num, sizeof(num), "%d S", left);
-            Port_FxPixPlate(59, w - 138 - 38, h - 22, 34, 18, left <= 10 ? sHot : sFill, sBd, 235, 0);
-            Port_MenuTextEx(9, w - 138 - 21, h - 13, num, 0, 62, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        }
-    }
+    sNetStatus = 0;
+    if (!strcmp(t, "FINDING YOUR ADDRESS") || !strcmp(t, "CREATING THE ROOM"))
+        sNetStatus = 1;
+    else if (!strcmp(t, "PLAYER FOUND - LINKING") || !strcmp(t, "LOOKING FOR THE ROOM"))
+        sNetStatus = 2;
+    sNetSecs = Port_NetRoomSecondsLeft(); // host: the room closes by itself
 }
 
 // Returns TRUE while an error box is showing; A closes it (and the caller leaves the online screens)
 static bool8 DrawErrorBox(bool8 *closed)
 {
-    static const int sFill[3] = { 120, 20, 20 }, sBd[3] = { 255, 220, 220 };
-    int cx = 112, cy = 76; // inside the Chao speech bubble
     *closed = FALSE;
     if (Port_NetError() == 0)
         return FALSE;
-    for (int k = 0; k < 56; k++) { // hide what the screen below had drawn
-        Port_FxRect(k, 0, 0, 0, 0, 0, 0, 0, 0);
-        if (k < 28)
-            Port_MenuTextEx(SLOT_BASE + k, 0, 0, "", 0, 100, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-    }
-    {
-        static const int sHead[3] = { 170, 30, 30 }, sBody[3] = { 40, 44, 64 }, sBd2[3] = { 255, 255, 255 }, sBtn[3] = { 255, 205, 0 }, sBtnBd[3] = { 40, 24, 8 };
-        Port_FxPixPlate(60, 0, 0, 0, 0, sBody, sBody, 0, 0); // status box off
-        Port_FxPixPlate(59, 0, 0, 0, 0, sBody, sBody, 0, 0); // countdown off
-        Port_MenuTextEx(9, 0, 0, "", 0, 100, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(10, 0, 0, "", 0, 100, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_FxPixPlate(61, cx - 84, cy - 46, 168, 92, sBody, sBd2, 245, 0);
-        Port_FxPixPlate(62, cx - 84, cy - 46, 168, 24, sHead, sBd2, 255, 0);
-        Port_MenuTextEx(11, cx, cy - 33, Port_NetErrorText(0), 0, 92, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(12, cx, cy - 6, Port_NetErrorText(1), 0, 72, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(13, cx, cy + 7, Port_NetErrorText(2), 0, 72, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_FxPixPlate(63, cx - 40, cy + 21, 80, 18, sBtn, sBtnBd, 255, 0);
-        Port_MenuTextEx(14, cx, cy + 30, "A: OK", PORT_SEL_DARK, 85, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-    }
+    Port_MpError(Port_NetErrorText(0), Port_NetErrorText(1), Port_NetErrorText(2));
     if (gPressedKeys & (A_BUTTON)) {
         m4aSongNumStart(SE_SELECT);
         Port_NetErrorAck();
@@ -245,37 +218,6 @@ void OnlineLink_Frame(void)
         Port_NetWatch();
 }
 
-struct ShapeRect { s8 x, y, w, h; };
-static const struct ShapeRect sSquare[] = { { 0, 0, 9, 9 }, { 0, 0, 0, 0 } };
-static const struct ShapeRect sTriangle[] = { { 4, 0, 1, 1 }, { 3, 1, 3, 1 }, { 3, 2, 3, 1 }, { 2, 3, 5, 1 }, { 2, 4, 5, 1 }, { 1, 5, 7, 1 }, { 1, 6, 7, 1 }, { 0, 7, 9, 1 }, { 0, 8, 9, 1 }, { 0, 0, 0, 0 } };
-static const struct ShapeRect sCircle[] = { { 3, 0, 3, 1 }, { 1, 1, 7, 1 }, { 0, 2, 9, 5 }, { 1, 7, 7, 1 }, { 3, 8, 3, 1 }, { 0, 0, 0, 0 } };
-static const struct ShapeRect sStar[] = { { 4, 0, 1, 2 }, { 3, 2, 3, 1 }, { 0, 3, 9, 1 }, { 1, 4, 7, 1 }, { 2, 5, 5, 2 }, { 1, 7, 2, 1 }, { 6, 7, 2, 1 }, { 1, 8, 1, 1 }, { 7, 8, 1, 1 }, { 0, 0, 0, 0 } };
-static const struct ShapeRect *const sShapes[ALPHABET_LEN] = { sSquare, sTriangle, sCircle, sStar };
-static const u8 sShapeRgb[ALPHABET_LEN][3] = { { 225, 55, 55 }, { 30, 165, 60 }, { 50, 110, 235 }, { 245, 150, 0 } };
-
-// The code as 4 pictures. Slots: 0..3 cell backgrounds, 8.. shapes (10 slots each)
-static void DrawCode(struct OnlineScreen *scr, int y, int scale, bool8 showCursor)
-{
-    int i, k;
-    int cell = scale >= 200 ? 3 : 2; // pixels per shape cell
-    for (i = 0; i < ONLINE_CODE_LEN; i++) {
-        int x = 112 + (i * 2 - (ONLINE_CODE_LEN - 1)) * 21;
-        int half = cell * 9 / 2;
-        if (showCursor && i == scr->cursor)
-            Port_FxRect(i, x - half - 6, y - half - 6, half * 2 + 12, half * 2 + 12, 255, 208, 64, 255);
-        else if (showCursor)
-            Port_FxRect(i, x - half - 6, y - half - 6, half * 2 + 12, half * 2 + 12, 120, 150, 170, 90);
-        if (scr->chars[i] < 0) {
-            Port_FxRect(8 + i * 10, x - cell * 2, y - 1, cell * 4, 3, 150, 150, 150, 255);
-        } else {
-            const struct ShapeRect *r = sShapes[(int)scr->chars[i]];
-            const u8 *c = sShapeRgb[(int)scr->chars[i]];
-            for (k = 0; r[k].w != 0; k++)
-                Port_FxRect(8 + i * 10 + k, x - half + r[k].x * cell, y - half + r[k].y * cell, r[k].w * cell, r[k].h * cell, c[0], c[1], c[2], 255);
-        }
-    }
-}
-
 static void StartLinkSession(void)
 {
     gOnlineStoryMode = (u8)Port_NetGetMode();
@@ -302,13 +244,7 @@ static void Task_OnlineMain(void)
     scr->timer++;
 
     if (scr->mode == MODE_CONGRATS) {
-        static const int sFill[3] = { 255, 205, 0 }, sBd[3] = { 40, 24, 8 };
-        int pulse = (gFrameCount & 31) < 20 ? 255 : 200;
-        Port_FxPixPlate(SLOT_BASE, 14, 44, 196, 76, sFill, sBd, 255, 0);
-        Port_MenuTextEx(SLOT_BASE + 1, 112, 62, "CONGRATULATIONS!", PORT_SEL_DARK, 120, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 2, 112, 86, "YOU BEAT ALL THE BOSSES", PORT_SEL_DARK, 80, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 3, 112, 100, "TOGETHER!", PORT_SEL_DARK, 80, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        (void)pulse;
+        Port_MpCongrats(OnlineStory_CharOf(0), OnlineStory_CharOf(1), scr->timer > 90, scr->timer);
         if (scr->timer > 360 || (scr->timer > 90 && (gPressedKeys & (A_BUTTON | START_BUTTON | B_BUTTON)))) {
             ExitToModeSelect();
         }
@@ -340,10 +276,6 @@ static void Task_OnlineMain(void)
     }
 
     if (scr->mode == MODE_PICK) {
-        static const char *const sNames[2] = { "RACE", "STORY" };
-        static const char *const sInfo[2][2] = { { "THE CLASSIC VS RACE.", "FIRST TO THE GOAL WINS" }, { "PLAY THE STAGES TOGETHER.", "BOTH REACH THE GOAL" } };
-        static const int sSelFill[3] = { 255, 205, 0 }, sSelBd[3] = { 40, 24, 8 };
-        static const int sOffFill[3] = { 49, 131, 164 }, sOffBd[3] = { 16, 48, 80 };
         if ((gRepeatedKeys & (DPAD_UP | DPAD_DOWN)) || (gPressedKeys & (DPAD_UP | DPAD_DOWN))) {
             scr->cursor ^= 1;
             m4aSongNumStart(SE_MENU_CURSOR_MOVE);
@@ -356,24 +288,12 @@ static void Task_OnlineMain(void)
             ReserveRoom(scr);
             return;
         }
-        Port_MenuTextEx(SLOT_BASE + 16, 112, 40, "SELECT A MODE", PORT_SEL_DARK, 110, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        for (i = 0; i < 2; i++) {
-            bool8 sel = (scr->cursor == i);
-            Port_FxPixPlate(SLOT_BASE + i, 22, 60 + i * 40, 180, 32, sel ? sSelFill : sOffFill, sel ? sSelBd : sOffBd, 255, 0);
-            Port_MenuTextEx(SLOT_BASE + 2 + i, 112, 76 + i * 40, sNames[i], sel ? PORT_SEL_DARK : 0, 200, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        }
-        Port_MenuTextEx(SLOT_BASE + 5, 112, 146, sInfo[scr->cursor][0], PORT_SEL_DARK, 75, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 6, 112, 158, sInfo[scr->cursor][1], PORT_SEL_DARK, 75, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
+        Port_MpMode(scr->cursor);
         return;
     }
 
     if (scr->mode == MODE_HOST) {
-        Port_MenuTextEx(SLOT_BASE + 16, 112, 48, "YOUR ROOM CODE", PORT_SEL_DARK, 110, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        DrawCode(scr, 88, 230, FALSE);
-        Port_MenuTextEx(SLOT_BASE + 17, 112, 130, "WAITING FOR PLAYERS...", PORT_SEL_DARK, 90, PORT_ALIGN_CENTER,
-                        PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 18, 112, 150, "B: BACK", PORT_SEL_DARK, 80, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 19, 112, 112, gOnlineStoryMode ? "STORY MODE" : "RACE MODE", PORT_SEL_DARK, 80, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
+        Port_MpRoom(scr->chars, gOnlineStoryMode, sNetStatus, sNetSecs);
     } else if (scr->mode == MODE_ENTER) {
         bool8 full = TRUE;
         if (gRepeatedKeys & DPAD_UP) {
@@ -413,21 +333,11 @@ static void Task_OnlineMain(void)
                 return;
             }
         }
-        Port_MenuTextEx(SLOT_BASE + 16, 112, 48, "ENTER ROOM CODE", PORT_SEL_DARK, 110, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        DrawCode(scr, 88, 230, TRUE);
-        Port_MenuTextEx(SLOT_BASE + 17, 112, 122, "UP/DOWN: CHANGE", PORT_SEL_DARK, 75, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 18, 112, 134, "LEFT/RIGHT: MOVE", PORT_SEL_DARK, 75, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 19, 112, 146, "A: OK   B: BACK", PORT_SEL_DARK, 75, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
+        Port_MpEnter(scr->chars, scr->cursor);
     } else {
-        static const char *const dots[4] = { "SEARCHING FOR ROOM", "SEARCHING FOR ROOM.", "SEARCHING FOR ROOM..",
-                                             "SEARCHING FOR ROOM..." };
-        Port_MenuTextEx(SLOT_BASE + 16, 112, 48, dots[(scr->timer / 20) & 3], PORT_SEL_DARK, 100, PORT_ALIGN_CENTER,
-                        PORT_FONT_LABEL);
-        Port_MenuTextEx(SLOT_BASE + 17, 112, 76, "ROOM CODE", PORT_SEL_DARK, 90, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
         for (i = 0; i < ONLINE_CODE_LEN; i++)
             scr->chars[i] = (s8)(strchr(sAlphabet, gOnlineRoomCode[i]) - sAlphabet);
-        DrawCode(scr, 108, 230, FALSE);
-        Port_MenuTextEx(SLOT_BASE + 18, 112, 150, "B: BACK", PORT_SEL_DARK, 80, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
+        Port_MpSearch(scr->chars, (scr->timer / 20) & 3, sNetStatus);
     }
 }
 
@@ -488,7 +398,7 @@ static void Task_StoryWaitOthers(void)
 {
     u8 need = OthersMask();
     if ((gFrameCount & 63) < 40)
-        Port_MenuTextEx(37, DISPLAY_CENTER_X, 34, "SPECTATING", 0, 120, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
+        Port_MpSpectating();
     if ((sStoryRemoteMask & need) == need) {
         sStoryRemoteMask = 0;
         sStoryLocalReady = 0;

@@ -280,6 +280,10 @@ void CreateGameStage(void)
 #if (GAME == GAME_SA2)
     gSpecialRingCount = 0;
     gFinalBossActive = 0;
+#if PORTABLE
+    // after a lost life the old Cheese task is already freed; CreateBossRunManager (XX) would move it
+    gCheese = NULL;
+#endif
 #endif
 
     gStageFlags |= (STAGE_FLAG__DISABLE_PAUSE_MENU | STAGE_FLAG__ACT_START);

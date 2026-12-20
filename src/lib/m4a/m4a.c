@@ -416,7 +416,11 @@ void m4aSoundMode(u32 mode)
     if (temp) {
         struct MixerSource *chan;
 
+#if PORTABLE
+        soundInfo->numChans = MAX_DIRECTSOUND_CHANNELS;
+#else
         soundInfo->numChans = temp >> SOUND_MODE_MAXCHN_SHIFT;
+#endif
 
         temp = MAX_DIRECTSOUND_CHANNELS;
         chan = &soundInfo->chans[0];

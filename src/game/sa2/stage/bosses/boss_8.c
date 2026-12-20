@@ -728,7 +728,12 @@ void CreateSuperEggRoboZ(void)
     u8 arm;
 
     gBgCntRegs[0] = (BGCNT_TXT512x512 | BGCNT_SCREENBASE(20) | BGCNT_CHARBASE(3) | BGCNT_PRIORITY(2));
+#if !WIDESCREEN_HACK
     gBgCntRegs[2] = (BGCNT_TXT256x256 | BGCNT_SCREENBASE(31) | BGCNT_CHARBASE(0) | BGCNT_PRIORITY(1));
+#else
+    // the map's back layer (the floor and the spikes overhead) is larger and further up in VRAM here
+    gBgCntRegs[2] = (BGCNT_TXT512x512 | BGCNT_SCREENBASE(CAM_SCREENBASE_MAP_BACK) | BGCNT_CHARBASE(0) | BGCNT_PRIORITY(1));
+#endif
     gBgScrollRegs[0][0] = 0;
     gBgScrollRegs[0][1] = 0;
     INIT_BG_SPRITES_LAYER_64(0);

@@ -12,6 +12,7 @@ int plat_copy(const char *a, const char *b) { (void)a; (void)b; return 0; }
 int plat_move(const char *a, const char *b) { return rename(a, b); }
 int plat_delete(const char *p) { (void)p; return 0; }
 int plat_rmtree(const char *p) { (void)p; return 0; }
+int plat_delete_build_leftovers(const char *d) { (void)d; return 0; }
 long long plat_free_space(const char *p) { (void)p; return 50LL << 30; }
 int plat_writable(const char *d) { (void)d; return 1; }
 long long plat_mtime(const char *p) { (void)p; return 0; }

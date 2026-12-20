@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "platform/port_options_sdl.h"
+#include "platform/port_options_ui.h"
 
 #if PORT_HAS_OPTIONS
 
@@ -160,7 +161,6 @@ struct PortOptions gPortOptions = {
     .rumble = 0, // rumble was removed from the menus
 
     .hudGauge = 1,
-    .hudGaugeSide = 0,
     .speedo = 0,
     .speedoUnits = 0,
     .speedoSide = 0,
@@ -328,7 +328,6 @@ static const struct ConfigEntry sConfigEntries[] = {
     { "keep_on_death", &gPortOptions.keepOnDeath, 0, 1 },
     { "rumble", &gPortOptions.rumble, 0, 3 },
     { "hud_gauge", &gPortOptions.hudGauge, 0, 1 },
-    { "hud_gauge_side", &gPortOptions.hudGaugeSide, 0, 1 },
     { "speedometer", &gPortOptions.speedo, 0, 3 },
     { "speedo_units", &gPortOptions.speedoUnits, 0, 2 },
     { "speedo_side", &gPortOptions.speedoSide, 0, 1 },
@@ -507,16 +506,15 @@ static s16 sTrShadowXY[2];
 static u8 sForceNow = 0;
 s16 gPortSprShiftX = 0, gPortSprShiftY = 0;
 s16 gPortSprNowX = 0, gPortSprNowY = 0;
+u8 gPortFullWideMap = 0;
 s16 gPortCharInfo = 0; // 1 + character id while the character select is waiting for a choice
 u8 gPortCharLocked = 0;
 u8 gPortCourseFix = 0;
 int gPortSceneZone = 0;
 int gPortSceneGnd = 0;
 int gPortSceneFar = 0;
-u8 gPortZoneInfo = 0; // zone select: show the best-times panel
-u16 gPortZoneTimes[3];
+u8 gPortZoneInfo = 0; // zone select: which zone's scenery goes under the map
 static u8 sZoneInfoNow = 0;
-static u16 sZoneTimesNow[3];
 static s16 sCharInfoNow = 0;
 // Redux: SHADOW on the character select, drawn here (see sprite.c gPortHideSprite)
 #include "port_shadow_img.h"
@@ -1217,7 +1215,6 @@ void Port_FrameTick(void)
         gPortNameSeen = 0;
     }
     sZoneInfoNow = gPortZoneInfo;
-    memcpy(sZoneTimesNow, gPortZoneTimes, sizeof(sZoneTimesNow));
     gPortZoneInfo = 0;
     gPortSceneZone = sZoneInfoNow;
     if (sZoneInfoNow) {
@@ -1349,7 +1346,6 @@ static const struct MenuItem sSoundItems[] = {
 };
 
 
-static const char *const sSides[] = { "LEFT", "RIGHT" };
 static const char *const sSpeedoSides[] = { "BOTTOM RIGHT", "BOTTOM LEFT" };
 static const char *const sSpeedoModes[] = { "OFF", "NUMBER", "NUMBER + BAR", "ROUND DIAL" };
 static const char *const sSpeedoUnits[] = { "KM/H", "MPH", "PX/SEC" };
@@ -1391,7 +1387,6 @@ static const char *const sGameplayNotes[] = {
 
 
 static const struct MenuItem sHudItems[] = {
-    { "GAUGE SIDE", &gPortOptions.hudGaugeSide, 0, 1, sSides, "WHICH SIDE OF THE SCREEN THE BOOST GAUGE IS ON.", NULL },
     { "SPEEDOMETER", &gPortOptions.speedo, 0, 3, sSpeedoModes, "SHOWS YOUR CURRENT SPEED DURING A STAGE.", NULL },
     { "SPEED UNITS", &gPortOptions.speedoUnits, 0, 2, sSpeedoUnits, "KM/H AND MPH ARE JUST A SCALE, PX/SEC IS THE REAL SPEED.", NULL },
     { "SPEEDO POSITION", &gPortOptions.speedoSide, 0, 1, sSpeedoSides, "WHERE THE SPEEDOMETER IS DRAWN.", NULL },
@@ -2122,7 +2117,8 @@ int Port_OptionsVanillaOut(void)
     return sVanMode == 2 && (SDL_GetTicks() - sVanStart) * 60 / 1000 < 14;
 }
 static Uint32 sTabsStamp = 0;
-void Port_OptionsTabs(void) { sTabsActive = true; sTabsStamp = SDL_GetTicks(); }
+static u8 sTabsFrame;
+void Port_OptionsTabs(void) { sTabsActive = true; sTabsStamp = SDL_GetTicks(); sTabsFrame = 1; }
 
 void Port_OpenOptionsMenu(void)
 {
@@ -3156,6 +3152,282 @@ static void DrawTabsContent(SDL_Renderer *r, int W, int H, float dt, bool stripO
     }
 }
 
+// ---------------------------------------------------------------- the OPTIONS screen in the game picture
+// The game's own page (Port_OptionsVanilla, from the OPTIONS screen) and the PC tabs are both drawn by
+// port_options_ui.c, straight into the frame.
+
+static u8 sVanAsked, sVanCursor, sVanSound, sVanLevel, sVanTimeOff;
+static char sVanName[8];
+
+// a name as the game stores it: indexes into the CHANGE NAME grid (rows of 11 from index 77)
+static char NameChar(u16 c)
+{
+    static const char *const sRows[9] = { " !\"#$%&'()*", "+,-./:;<=>?", "0123456789 ", "@ABCDEFGHIJ", "KLMNOPQRSTU",
+                                          "VWXYZ[\\]^_ ", "`abcdefghij", "klmnopqrstu", "vwxyz{|}~  " };
+    int i = (int)c - 77;
+    if (i < 0 || i >= 99)
+        return '?';
+    return sRows[i / 11][i % 11];
+}
+
+void Port_OptionsVanilla(int cursorItem, int soundTest, int level, int timeLimitOff, const u16 *name)
+{
+    int i;
+    sVanAsked = 1;
+    sVanCursor = cursorItem;
+    sVanSound = soundTest;
+    sVanLevel = level;
+    sVanTimeOff = timeLimitOff;
+    for (i = 0; i < 6 && name[i] != 0xFFFF; i++)
+        sVanName[i] = NameChar(name[i]);
+    sVanName[i] = 0;
+}
+
+static void OpTabs(int cur)
+{
+    int i, n = NUM_PAGES + 1;
+    Port_OpUiBegin(n, cur);
+    Port_OpUiTab(0, "VANILLA");
+    for (i = 1; i < n; i++)
+        Port_OpUiTab(i, sPages[i - 1].title);
+}
+
+static void OpVanillaPage(int keepPopups)
+{
+    // the rows the game shows: PLAYER DATA, LEVEL, TIME UP, SOUND TEST (once unlocked), DELETE GAME DATA, END
+    static const char *const sLabels[8] = { "PLAYER DATA", "LEVEL", "TIME UP", NULL, NULL, "SOUND TEST", "DELETE GAME DATA", "END" };
+    static const char *const sHelp[8] = { "CHANGE YOUR NAME AND SEE YOUR RECORDS.", "HOW HARD THE BOSSES ARE.",
+                                          "ON: A LIFE IS LOST AT 10 MINUTES IN A STAGE.", NULL, NULL,
+                                          "LISTEN TO THE MUSIC AND SOUND EFFECTS.", "ERASE ALL SAVED PROGRESS.", "LEAVE THE OPTIONS." };
+    int i, row = 0, cursorRow = -1;
+    OpTabs(0);
+    for (i = 0; i < 8; i++) {
+        const char *v = NULL;
+        if (sLabels[i] == NULL || (i == 5 && !sVanSound))
+            continue;
+        if (i == 0)
+            v = sVanName;
+        else if (i == 1)
+            v = sVanLevel == DIFFICULTY_EASY ? "EASY" : "NORMAL";
+        else if (i == 2)
+            v = sVanTimeOff ? "OFF" : "ON";
+        if (i == sVanCursor)
+            cursorRow = row;
+        Port_OpUiRow(sLabels[i], v, 0, 0, 0);
+        row++;
+    }
+    Port_OpUiEnd(cursorRow, (sVanCursor < 8 && sHelp[sVanCursor]) ? sHelp[sVanCursor] : "", keepPopups);
+}
+
+// key names the options font can show: symbols it has no letter for are spelled out
+static const char *KeyLabel(const char *name)
+{
+    static const char *const sSym[][2] = { { "\\", "BACKSLASH" }, { "[", "LEFT BRACKET" }, { "]", "RIGHT BRACKET" },
+                                           { ";", "SEMICOLON" }, { "`", "BACKQUOTE" }, { "#", "HASH" }, { "*", "ASTERISK" },
+                                           { "&", "AMPERSAND" }, { "\"", "QUOTE" }, { "<", "LESS" }, { ">", "GREATER" },
+                                           { "@", "AT" }, { "^", "CARET" }, { "$", "DOLLAR" }, { "~", "TILDE" } };
+    int i;
+    for (i = 0; i < (int)(sizeof(sSym) / sizeof(sSym[0])); i++)
+        if (!strcmp(name, sSym[i][0]))
+            return sSym[i][1];
+    return name;
+}
+
+static void OpTabsPage(void)
+{
+    const struct MenuPage *page = &sPages[sPage];
+    bool binding = page->kind != 0;
+    int i, first = 0, cur = sPage + 1;
+    char text[256];
+#if (GAME == GAME_SA2)
+    if (sPage >= ALL_PAGES)
+        cur = sDebugPage + 1; // a page opened from DEBUG
+#endif
+    OpTabs(cur);
+    if (page->count > 12 && sCursor >= 12)
+        first = sCursor - 11;
+    for (i = first; i < page->count && i < first + 12; i++) {
+        const char *label, *value = NULL;
+        char buf[40];
+        int arrows = 0, capture = 0;
+        if (!binding) {
+            const struct MenuItem *item = &page->items[i];
+            label = item->label;
+            if (item->value != NULL) {
+                value = item->names[*item->value - item->min];
+                arrows = 1;
+            }
+        } else if (page->kind == 3 && i == 0) {
+            label = "DEVICE";
+            value = sCtlDev ? "GAMEPAD" : "KEYBOARD";
+            arrows = 1;
+        } else if (i - (page->kind == 3) < B_COUNT) {
+            int bi = i - (page->kind == 3);
+            label = sBindName[bi];
+            if (sCapture == bi)
+                capture = BindKind(page) == 1 ? 1 : 2;
+            if (BindKind(page) == 1)
+                snprintf(buf, sizeof(buf), "%s", sKeyBind[bi] == SDLK_UNKNOWN ? "" : KeyLabel(SDL_GetKeyName(sKeyBind[bi])));
+            else
+                snprintf(buf, sizeof(buf), "%s", PadButtonName(sPadBind[bi]));
+            value = buf;
+        } else
+            label = "RESET TO DEFAULTS";
+        Port_OpUiRow(label, value, arrows, capture, (SDL_GetTicks() / 200) & 1);
+    }
+    if (sCapture >= 0)
+        snprintf(text, sizeof(text), "%s", BindKind(page) == 1 ? "PRESS THE NEW KEY NOW. ESC CANCELS." : "PRESS THE NEW BUTTON OR TRIGGER NOW.");
+    else if (sCursor < 0)
+        snprintf(text, sizeof(text), "L AND R (OR LEFT AND RIGHT) SWITCH TABS. B GOES BACK.");
+    else if (page->kind == 3 && sCursor == 0)
+        snprintf(text, sizeof(text), "%s", "LEFT AND RIGHT SWITCH BETWEEN SETTING THE KEYBOARD AND THE GAMEPAD.");
+    else if (binding)
+        snprintf(text, sizeof(text), "%s", sCursor - (page->kind == 3) >= B_COUNT ? "SET EVERY BINDING BACK TO THE DEFAULT." : (BindKind(page) == 1 ? "PRESS ENTER, THEN THE KEY YOU WANT." : "PRESS A, THEN A GAMEPAD BUTTON OR TRIGGER."));
+    else
+        snprintf(text, sizeof(text), "%s", page->items[sCursor].desc != NULL ? page->items[sCursor].desc : "");
+    Port_OpUiEnd(sCursor < 0 ? -1 : sCursor - first, text, 0);
+}
+
+// Called once per frame after the GBA picture is drawn
+// The boost gauge: a plate under the ring counter with the speed-up item's shoe and segments that fill with the
+// gauge; when it is full they blink at the rate of the ring counter at zero rings. Drawn into the game picture.
+#include "port_boost_gfx.h"
+
+static void GaugePiece(u16 *f, const u16 *px, int w, int h, int x, int y)
+{
+    int i, j, bld = REG_BLDCNT, evy = REG_BLDY & 31, mode = (bld >> 6) & 3;
+    bool dark = (mode == 3 || mode == 2) && (bld & 0x10) && evy > 0; // the stage's own fades take the HUD too
+    if (evy > 16)
+        evy = 16;
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++) {
+            u16 c = px[j * w + i];
+            int r, g, b;
+            if (!(c & 0x8000) || x + i < 0 || x + i >= DISPLAY_WIDTH || y + j < 0 || y + j >= DISPLAY_HEIGHT)
+                continue;
+            r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
+            if (dark && mode == 3)
+                r -= r * evy / 16, g -= g * evy / 16, b -= b * evy / 16;
+            else if (dark)
+                r += (31 - r) * evy / 16, g += (31 - g) * evy / 16, b += (31 - b) * evy / 16;
+            f[(y + j) * DISPLAY_WIDTH + x + i] = r | (g << 5) | (b << 10);
+        }
+}
+
+static void ComposeBoostGauge(u16 *f)
+{
+    int k, gauge = gPortBoostGauge, lit;
+    bool blink;
+    if (gGameStageTask == NULL || sMenuOpen || !gPortBoostShow || !gPortOptions.hudGauge || !sStageUiNow)
+        return;
+    if (gauge < 0)
+        gauge = 0;
+    lit = gauge >= 100 ? GAUGE_SEG_COUNT : gauge * GAUGE_SEG_COUNT / 100;
+    blink = gauge >= 100 && (gStageTime & 0x10);
+    GaugePiece(f, sGauge_plate, GAUGE_PLATE_W, GAUGE_PLATE_H, GAUGE_PLATE_X, GAUGE_PLATE_Y);
+    GaugePiece(f, sGauge_icon_shoe, GAUGE_ICON_SHOE_W, GAUGE_ICON_SHOE_H, GAUGE_ICON_X, GAUGE_ICON_Y);
+    for (k = 0; k < GAUGE_SEG_COUNT; k++)
+        GaugePiece(f, k >= lit ? sGauge_seg_empty : (blink ? sGauge_seg_lit_flash : sGauge_seg_lit), GAUGE_SEG_LIT_W, GAUGE_SEG_LIT_H,
+                   GAUGE_SEG_X0 + k * GAUGE_SEG_STEP, GAUGE_SEG_Y);
+}
+
+// The speedometer (NUMBER, NUMBER + BAR or ROUND DIAL) in the HUD's own plates and digits, bottom right or
+// bottom left. Drawn into the game picture.
+typedef struct {
+    u16 w, h;
+    const u16 *px;
+} SpPiece;
+#include "port_speedo_gfx.h"
+
+#define SP_MAX_SPEED (14 * 256) // subpixels a frame at the top of the scale
+
+static void SpDraw(u16 *f, const SpPiece *p, int x, int y) { GaugePiece(f, p->px, p->w, p->h, x, y); }
+
+static void SpString(u16 *f, const SpPiece *const *g, int n, int x, int y)
+{
+    int i;
+    for (i = 0; i < n; i++)
+        SpDraw(f, g[i], x + 8 * i, y);
+}
+
+static int SpZone(int i, int n) { return 2 * i + 1 < n ? 0 : (4 * (2 * i + 1) < 6 * n ? 1 : 2); }
+
+static void ComposeSpeedo(u16 *f)
+{
+    static const SpPiece *const sKmh[] = { &sSpPiece_gK, &sSpPiece_gM, &sSpPiece_gslash, &sSpPiece_gH };
+    static const SpPiece *const sMph[] = { &sSpPiece_gM, &sSpPiece_gP, &sSpPiece_gH };
+    static const SpPiece *const sPxs[] = { &sSpPiece_gP, &sSpPiece_gX, &sSpPiece_gslash, &sSpPiece_gS };
+    const SpPiece *const *unit;
+    const SpPiece *digs[3];
+    int u = ABS(gPortSpeed), v, nu, k, left = gPortOptions.speedoSide;
+    if (gGameStageTask == NULL || sMenuOpen || !gPortOptions.speedo || !sHudLiveNow || !sStageUiNow)
+        return;
+    switch (gPortOptions.speedoUnits) {
+        case 1: v = u * 932 / 25600, unit = sMph, nu = 3; break;
+        case 2: v = u * 60 / 256, unit = sPxs, nu = 4; break;
+        default: v = u * 15 / 256, unit = sKmh, nu = 4; break;
+    }
+    if (v > 999)
+        v = 999;
+    digs[0] = sSpDigits[v / 100], digs[1] = sSpDigits[(v / 10) % 10], digs[2] = sSpDigits[v % 10];
+    if (gPortOptions.speedo == 3) { // round dial with the unit on a plate beside it
+        int x = left ? 44 : 377, y = 189, tw = 4 + 8 * nu, tx = left ? 94 : 374 - tw, lit, s, i, j;
+        SpDraw(f, &sSpPiece_dial_face, x, y);
+        lit = u * SP_BAND_SEGS / SP_MAX_SPEED;
+        if (lit > SP_BAND_SEGS)
+            lit = SP_BAND_SEGS;
+        for (k = 0; k < lit; k++)
+            for (i = sSpBandStart[k]; i < sSpBandStart[k + 1]; i++) {
+                u16 c = sSpRamp[SpZone(k, SP_BAND_SEGS)][sSpBand[i][2]] | 0x8000;
+                GaugePiece(f, &c, 1, 1, x + sSpBand[i][0], y + sSpBand[i][1]);
+            }
+        s = u * (SP_NEEDLE_FRAMES - 1) / SP_MAX_SPEED;
+        if (s > SP_NEEDLE_FRAMES - 1)
+            s = SP_NEEDLE_FRAMES - 1;
+        SpDraw(f, sSpNeedles[s], x, y);
+        for (j = 0; j < SP_HUB_H; j++)
+            for (i = 0; i < SP_HUB_W; i++) {
+                u16 c = SP_HUB_COLOUR | 0x8000;
+                GaugePiece(f, &c, 1, 1, x + SP_HUB_X + i, y + SP_HUB_Y + j);
+            }
+        SpString(f, digs, 3, x + 12, y + 30);
+        SpDraw(f, nu == 3 ? &sSpPiece_plate_tab_28 : &sSpPiece_plate_tab_36, tx, 219);
+        SpString(f, unit, nu, tx + 2, 221);
+        return;
+    }
+    {
+        int bar = gPortOptions.speedo == 2, w = 32 + 8 * nu, h = bar ? 22 : 17, x = left ? 44 : 424 - w, y = 236 - h;
+        const SpPiece *plate = bar ? (nu == 3 ? &sSpPiece_plate_bar_56 : &sSpPiece_plate_bar_64) : (nu == 3 ? &sSpPiece_plate_num_56 : &sSpPiece_plate_num_64);
+        static const SpPiece *const sCell[4] = { &sSpPiece_cell_blue, &sSpPiece_cell_cyan, &sSpPiece_cell_red, &sSpPiece_cell_empty };
+        SpDraw(f, plate, x, y);
+        SpString(f, digs, 3, x + 2, y + 2);
+        SpString(f, unit, nu, x + 30, y + 2);
+        if (bar) {
+            int n = (w - 4) / 4, lit = u * n / SP_MAX_SPEED;
+            if (lit > n)
+                lit = n;
+            for (k = 0; k < n; k++)
+                SpDraw(f, sCell[k < lit ? SpZone(k, n) : 3], x + 2 + 4 * k, y + 16);
+        }
+    }
+}
+
+void Port_OptionsCompose(u16 *frame)
+{
+    ComposeBoostGauge(frame);
+    ComposeSpeedo(frame);
+    if (sMenuOpen && sEmbedded) {
+        gPortWideScreen = 1;
+        OpTabsPage();
+    } else if (sVanAsked) {
+        // the game's page; when the OPTIONS screen did not ask for its tabs this frame, one of its menus is open
+        OpVanillaPage(!sTabsFrame);
+    }
+    sVanAsked = 0;
+    sTabsFrame = 0;
+    Port_OpUiCompose(frame);
+}
+
 static SDL_Texture *sTabTex = NULL;
 static int sTabTexW = 0, sTabTexH = 0;
 
@@ -3306,98 +3578,6 @@ void Port_OptionsRow(int x, int y, int selected)
 
 static SDL_Texture *sBoostFxTex = NULL;
 
-static SDL_Texture *sBarTex = NULL;
-static SDL_Texture *sBarBlueTex = NULL; // same atlas with the red segment turned blue
-
-static void DrawSpeedo(SDL_Renderer *r)
-{
-    char buf[24];
-    int v, w, x, y;
-    const char *unit;
-
-    if (!gPortOptions.speedo || !sHudLiveNow || !sStageUiNow) {
-        return;
-    }
-    switch (gPortOptions.speedoUnits) {
-        case 1: v = (gPortSpeed * 93) / 2560; unit = "MPH"; break; // px/frame * 9.3
-        case 2: v = (gPortSpeed * 60) >> 8; unit = "PX/S"; break;
-        default: v = (gPortSpeed * 15) >> 8; unit = "KM/H"; break;
-    }
-    if (gPortOptions.speedo == 3) {
-        // car-style round dial: a 270 degree arc that fills clockwise, plus a needle
-        const int R = 27, cy = DISPLAY_HEIGHT - R - 8;
-        const int cx = gPortOptions.speedoSide ? (60 + R) : (DISPLAY_WIDTH - R - 10);
-        const double a0 = 135.0, sweep = 270.0;
-        double frac = (double)gPortSpeed / (14.0 * 256.0);
-        char num[16];
-        if (frac < 0.0) frac = 0.0;
-        if (frac > 1.0) frac = 1.0;
-        // dark disc behind the dial
-        for (int dy = -R - 3; dy <= R + 3; dy++) {
-            double half = sqrt((double)((R + 3) * (R + 3) - dy * dy));
-            FillRect(r, cx - (int)half, cy + dy, (int)half * 2 + 1, 1, 0, 0, 0, 140);
-        }
-        SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
-        for (int i = 0; i <= 180; i++) {
-            double t = i / 180.0;
-            double a = (a0 + sweep * t) * 3.14159265358979 / 180.0;
-            Uint8 cr, cg, cb;
-            if (t <= frac) {
-                if (t < 0.5) { cr = 60; cg = 160; cb = 255; }
-                else if (t < 0.75) { cr = 255; cg = 210; cb = 40; }
-                else { cr = 255; cg = 70; cb = 40; }
-            } else {
-                cr = 40; cg = 40; cb = 70;
-            }
-            SDL_SetRenderDrawColor(r, cr, cg, cb, 255);
-            SDL_RenderDrawLine(r, cx + (int)lround((R - 5) * cos(a)), cy + (int)lround((R - 5) * sin(a)),
-                               cx + (int)lround(R * cos(a)), cy + (int)lround(R * sin(a)));
-        }
-        // tick marks every 10 %
-        SDL_SetRenderDrawColor(r, 255, 255, 255, 200);
-        for (int k = 0; k <= 10; k++) {
-            double a = (a0 + sweep * k / 10.0) * 3.14159265358979 / 180.0;
-            SDL_RenderDrawLine(r, cx + (int)lround((R - 8) * cos(a)), cy + (int)lround((R - 8) * sin(a)),
-                               cx + (int)lround((R - 6) * cos(a)), cy + (int)lround((R - 6) * sin(a)));
-        }
-        // needle
-        {
-            double a = (a0 + sweep * frac) * 3.14159265358979 / 180.0;
-            SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
-            SDL_RenderDrawLine(r, cx, cy, cx + (int)lround((R - 4) * cos(a)), cy + (int)lround((R - 4) * sin(a)));
-            FillRect(r, cx - 1, cy - 1, 3, 3, 255, 255, 255, 255);
-        }
-        snprintf(num, sizeof(num), "%d", v);
-        DrawText(r, cx - TextWidth(num) / 2, cy + 7, num, 255, 255, 255);
-        DrawText(r, cx - TextWidth(unit) / 2, cy + 16, unit, 190, 190, 220);
-        return;
-    }
-    snprintf(buf, sizeof(buf), "%d %s", v, unit);
-    w = TextWidth(buf);
-    x = gPortOptions.speedoSide ? 60 : (DISPLAY_WIDTH - w - 10);
-    y = 208;
-    FillRect(r, x - 4, y - 3, w + 8, 14, 0, 0, 0, 140);
-    DrawText(r, x, y, buf, 255, 255, 255);
-    if (gPortOptions.speedo == 2) {
-        int bw = 80, fill = gPortSpeed * bw / (14 * 256);
-        int bx = gPortOptions.speedoSide ? 60 : (DISPLAY_WIDTH - bw - 10);
-        if (fill > bw) {
-            fill = bw;
-        }
-        if (fill < 0) {
-            fill = 0;
-        }
-        FillRect(r, bx - 1, y + 12, bw + 2, 7, 0, 0, 0, 180);
-        FillRect(r, bx, y + 13, bw, 5, 40, 40, 70, 255);
-        if (fill > 0) {
-            Uint8 cr = fill > bw * 3 / 4 ? 255 : (fill > bw / 2 ? 255 : 60);
-            Uint8 cg = fill > bw * 3 / 4 ? 70 : (fill > bw / 2 ? 210 : 160);
-            Uint8 cb = fill > bw / 2 ? 40 : 255;
-            FillRect(r, bx, y + 13, fill, 5, cr, cg, cb, 255);
-        }
-    }
-}
-
 
 #if (GAME == GAME_SA2)
 static void DrawDebugInfo(SDL_Renderer *r)
@@ -3460,7 +3640,6 @@ static void DrawBoostHud(SDL_Renderer *r)
     if (gGameStageTask == NULL || sMenuOpen) {
         return;
     }
-    DrawSpeedo(r);
 #if (GAME == GAME_SA2)
     DrawDebugInfo(r);
 #endif
@@ -3468,7 +3647,6 @@ static void DrawBoostHud(SDL_Renderer *r)
         return;
     }
     Uint32 ms = SDL_GetTicks();
-    int gauge = gPortBoostGauge;
 
     // effect around the player while boosting (frames from the boost effect sheet)
     if (gPortBoostActive) {
@@ -3493,76 +3671,6 @@ static void DrawBoostHud(SDL_Renderer *r)
             SDL_SetTextureAlphaMod(sBoostFxTex, 150);
             // the sprite points left: flip it when running right
             SDL_RenderCopyEx(r, sBoostFxTex, &src, &dst, ang, NULL, gPortBoostFaceLeft ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL);
-        }
-    }
-
-    if (!gPortOptions.hudGauge || !sStageUiNow) {
-        return;
-    }
-
-    // tension bar from the Sonic Rush sprites: star on top, 16 segments filled from the bottom
-    {
-        if (!sBarTex) {
-            sBarTex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, PORT_BAR_W, PORT_BAR_H);
-            if (sBarTex) {
-                SDL_UpdateTexture(sBarTex, NULL, sPortBarAtlas, PORT_BAR_W * 4);
-                SDL_SetTextureBlendMode(sBarTex, SDL_BLENDMODE_BLEND);
-            }
-            sBarBlueTex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, PORT_BAR_W, PORT_BAR_H);
-            if (sBarBlueTex) {
-                static Uint32 blue[PORT_BAR_W * PORT_BAR_H];
-                memcpy(blue, sPortBarAtlas, sizeof(blue));
-                for (int yy = 26; yy < 32; yy++) {
-                    for (int xx = 0; xx < PORT_BAR_W; xx++) {
-                        Uint32 c = blue[yy * PORT_BAR_W + xx];
-                        // swap red and blue so the red segment becomes a blue one
-                        blue[yy * PORT_BAR_W + xx] = (c & 0xFF00FF00u) | ((c & 0xFFu) << 16) | ((c >> 16) & 0xFFu);
-                    }
-                }
-                SDL_UpdateTexture(sBarBlueTex, NULL, blue, PORT_BAR_W * 4);
-                SDL_SetTextureBlendMode(sBarBlueTex, SDL_BLENDMODE_BLEND);
-            }
-        }
-        if (sBarTex) {
-            const int S = 1, n = 22, by = 38;
-            const int bx = gPortOptions.hudGaugeSide ? (DISPLAY_WIDTH - 8 - PORT_BAR_W) : 8;
-            // fade the gauge while the player is behind it (boss cameras keep him at the screen edge)
-            static int sGaugeAlpha = 255;
-            {
-                const int gx0 = bx - 4, gx1 = bx + PORT_BAR_W * S + 4;
-                const int gy0 = by - 4, gy1 = by + 20 * S + n * 6 * S + 4;
-                bool behind = gPortBoostX + 16 > gx0 && gPortBoostX - 16 < gx1 && gPortBoostY + 16 > gy0 && gPortBoostY - 24 < gy1;
-                int target = behind ? 80 : 255;
-                if (sGaugeAlpha < target)
-                    sGaugeAlpha = (sGaugeAlpha + 20 > target) ? target : sGaugeAlpha + 20;
-                else if (sGaugeAlpha > target)
-                    sGaugeAlpha = (sGaugeAlpha - 20 < target) ? target : sGaugeAlpha - 20;
-                SDL_SetTextureAlphaMod(sBarTex, (Uint8)sGaugeAlpha);
-                if (sBarBlueTex)
-                    SDL_SetTextureAlphaMod(sBarBlueTex, (Uint8)sGaugeAlpha);
-            }
-            int lit = (gauge * n + 99) / 100;
-            bool full = gauge >= 100;
-            bool flash = full && ((ms / 120) & 1);
-            int bob = full ? (int)((ms / 120) & 1) * S : 0;
-            SDL_Rect star = { 0, 0, PORT_BAR_W, 20 };
-            SDL_Rect sd = { bx, by - bob, PORT_BAR_W * S, 20 * S };
-            SDL_RenderCopy(r, sBarTex, &star, &sd);
-            for (int i = 0; i < n; i++) { // i = 0 is the bottom segment
-                int y = by + 20 * S - 2 + (n - 1 - i) * 6 * S;
-                int srcY;
-                if (i >= lit) {
-                    srcY = 32;
-                } else if (full) {
-                    srcY = flash ? 20 : 26;
-                } else {
-                    srcY = (i < 8) ? 26 : 20; // blue (recolored red) at the bottom, yellow above
-                }
-                SDL_Rect ss = { 0, srcY, PORT_BAR_W, 6 };
-                SDL_Rect dd = { bx, y, PORT_BAR_W * S, 6 * S };
-                bool blueSeg = !full && i < lit && i < 8 && sBarBlueTex != NULL;
-                SDL_RenderCopy(r, blueSeg ? sBarBlueTex : sBarTex, &ss, &dd);
-            }
         }
     }
 }
@@ -4339,57 +4447,7 @@ static void DrawAnimView(SDL_Renderer *r)
 }
 #endif
 
-static void FormatRecord(char *out, size_t n, u16 frames)
-{
-    if (frames >= 36000) {
-        snprintf(out, n, "-'--\"--");
-    } else {
-        int cs = frames * 100 / 60;
-        snprintf(out, n, "%d'%02d\"%02d", cs / 6000, (cs / 100) % 60, cs % 100);
-    }
-}
-
 // zone select: best times of the highlighted act, in a panel like the character select one
-static void DrawZoneInfo(SDL_Renderer *r, float dt)
-{
-    static float sT = 0.0f;
-    static const Uint8 cBlack[3] = { 0, 0, 0 };
-    static const Uint8 cWhite[3] = { 255, 255, 255 };
-    static const Uint8 cOrange[3] = { 255, 150, 0 };
-    static const Uint8 cPanel[3] = { 12, 24, 72 };
-    static const char *const ranks[3] = { "1ST", "2ND", "3RD" };
-    const int bx = 8, bw = 176, by = 174, bh = 60;
-    float e;
-    int ox, i, hw;
-    Uint8 a;
-
-    if (sInfoFontTex == NULL)
-        CreateInfoFont(r);
-    sT = Approach(sT, sZoneInfoNow ? 1.0f : 0.0f, dt / (sZoneInfoNow ? 0.30f : 0.14f));
-    if (sT <= 0.0f || sInfoFontTex == NULL)
-        return;
-    e = EaseOutBack(sT);
-    ox = bx - (int)((1.0f - e) * 80.0f);
-    a = (Uint8)(255.0f * (sT > 1.0f ? 1.0f : sT));
-    RoundRect(r, ox - 1, by - 1, bw + 2, bh + 2, 6, cBlack, NULL, 0, a);
-    RoundRect(r, ox, by, bw, bh, 5, cWhite, NULL, 0, a);
-    RoundRect(r, ox + 2, by + 2, bw - 4, bh - 4, 4, cBlack, NULL, 0, a);
-    RoundRect(r, ox + 3, by + 3, bw - 6, bh - 6, 3, cOrange, NULL, 0, a);
-    RoundRect(r, ox + 4, by + 4, bw - 8, bh - 8, 2, cPanel, NULL, 0, a);
-
-    hw = InfoTextW("BEST TIME") + 10;
-    RoundRect(r, ox + 10, by + 8, hw + 2, 14, 4, cBlack, NULL, 0, a);
-    RoundRect(r, ox + 11, by + 9, hw, 12, 3, cOrange, NULL, 0, a);
-    InfoText(r, ox + 16, by + 10, "BEST TIME", 255, 255, 255, a);
-    for (i = 0; i < 3; i++) {
-        char t[24];
-        int cx = ox + 12 + i * 54;
-        FormatRecord(t, sizeof(t), sZoneTimesNow[i]);
-        InfoText(r, cx, by + 28, ranks[i], 255, 220, 80, a);
-        InfoText(r, cx, by + 28 + PORT_PFONT_LINE, t, 255, 255, 255, a);
-    }
-}
-
 #define MT_SLOTS 40
 static struct {
     Uint32 stamp;
@@ -7099,7 +7157,6 @@ void Port_DrawUI(SDL_Renderer *r)
         DrawShadowRecords(r);
         DrawShadowBody(r);
 #endif
-        DrawZoneInfo(r, dti);
     }
 
     if (gPortOptions.showFps) {
@@ -7122,13 +7179,11 @@ void Port_DrawUI(SDL_Renderer *r)
         else
             sOpenT = Approach(sOpenT, 0.0f, dt / 0.16f);
         if (sMenuOpen && sEmbedded) {
-            DrawTabsScreen(r, dt, false);
+            // drawn into the game picture (Port_OptionsCompose)
         } else if (sOpenT > 0.0f) {
             DrawMenu(r, dt);
             if (sMenuOpen && !gPortOptions.vsync)
                 SDL_Delay(4);
-        } else if (sTabsActive) {
-            DrawTabsScreen(r, dt, true);
         }
         // the game logic runs at 60 Hz but this can draw much faster (vsync off): keep the strip for a few frames
         if (sTabsActive && (Uint32)(SDL_GetTicks() - sTabsStamp) > 60)

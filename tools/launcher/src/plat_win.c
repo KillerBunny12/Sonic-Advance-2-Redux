@@ -98,6 +98,42 @@ static int rmtree_w(const wchar_t *dir)
     return fails;
 }
 
+static int rm_ext_w(const wchar_t *dir, const wchar_t *const *ext, int next)
+{
+    wchar_t pat[1100];
+    _snwprintf(pat, 1100, L"%ls\\*", dir);
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW(pat, &fd);
+    int n = 0;
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    do {
+        if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..")) continue;
+        wchar_t full[1100];
+        _snwprintf(full, 1100, L"%ls\\%ls", dir, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) n += rm_ext_w(full, ext, next);
+            continue;
+        }
+        const wchar_t *dot = wcsrchr(fd.cFileName, L'.');
+        for (int i = 0; dot && i < next; i++)
+            if (!_wcsicmp(dot, ext[i])) {
+                SetFileAttributesW(full, FILE_ATTRIBUTE_NORMAL);
+                if (DeleteFileW(full)) n++;
+                break;
+            }
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    return n;
+}
+
+int plat_delete_build_leftovers(const char *dir)
+{
+    static const wchar_t *const ext[] = { L".i", L".s" };
+    wchar_t p[1024];
+    w(dir, p, 1024);
+    return rm_ext_w(p, ext, 2);
+}
+
 int plat_rmtree(const char *path)
 {
     wchar_t p[1024];

@@ -189,11 +189,13 @@ void RegisterRamReset(u32 flags)
     }
 
     if (flags & RESET_SIO_REGS) {
-        memset((void *)REG_SIOCNT, 0, (int)((REG_SIOMULTI3 + 1) - REG_SIOCNT));
+        // No link cable on PC: RCNT stays in general-purpose mode, which keeps the boot from
+        // taking the multiplayer path (see EngineInit)
+        REG_RCNT = 0x8000;
     }
 
     if (flags & RESET_SOUND_REGS) {
-        memset((void *)REG_SOUND1CNT_L, 0, (int)((REG_FIFO_B + 1) - REG_SOUND1CNT_L));
+        memset((void *)REG_ADDR_SOUND1CNT_L, 0, (REG_ADDR_FIFO_B + 4) - REG_ADDR_SOUND1CNT_L);
     }
 
     if (flags & RESET_REGS)

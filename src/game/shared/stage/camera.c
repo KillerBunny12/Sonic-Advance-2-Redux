@@ -14,6 +14,7 @@
 #include "game/shared/stage/spot_lights_manager.h"
 #if (GAME == GAME_SA2) && PORTABLE
 #include "game/sa2/multiplayer/online_menu.h"
+#include "platform/port_options.h"
 #endif
 
 #if (GAME == GAME_SA1)
@@ -81,6 +82,9 @@ Camera ALIGNED(16) gCamera = {};
 static void RenderMetatileLayers(s32, s32);
 void Task_CallUpdateCamera(void);
 void TaskDestructor_Camera(Task *);
+#if (GAME == GAME_SA2) && WIDESCREEN_HACK
+static bool8 sSkyCanyonBg3Ready; // set by SkyCanyonWidenBg3 (zone_5.inc.c)
+#endif
 void Task_UpdateCamera(void);
 
 // Dummy callbacks
@@ -707,6 +711,12 @@ void InitCamera(u32 level)
 
     camera->fnBgUpdate = sStageBgUpdateFuncs[level];
 
+#if (GAME == GAME_SA2) && WIDESCREEN_HACK
+    // only Sky Canyon fills the second half of BG3 (zone_5.inc.c)
+    gPortFullWideMap &= ~(1 << 3);
+    sSkyCanyonBg3Ready = FALSE;
+#endif
+
     if (sStageBgInitProcedures[level] != NULL) {
         sStageBgInitProcedures[level]();
     }
@@ -826,6 +836,11 @@ void UpdateCamera(void)
         newY = newY + camera->shiftY;
         newX += camera->shakeOffsetX;
         newY += camera->shakeOffsetY;
+#if PORTABLE && (DISPLAY_HEIGHT > 160)
+        // the taller screen can reach past the bottom of the arena's map
+        if (newY > camera->maxY - DISPLAY_HEIGHT)
+            newY = camera->maxY - DISPLAY_HEIGHT;
+#endif
 
     } else // if !IS_BOSS_CAM(gCurrentLevel) ->
 #endif
@@ -975,6 +990,12 @@ void UpdateCamera(void)
         newY = newY + camera->shakeOffsetY;
     }
 
+#if PORTABLE && (DISPLAY_WIDTH > 240)
+    // an arena whose left limit leaves less than a wide screen before its right one keeps the view
+    // against the right one, or the two limits would move it back and forth every frame
+    if (camera->minX > camera->maxX - DISPLAY_WIDTH)
+        newX = camera->maxX - DISPLAY_WIDTH + camera->shakeOffsetX;
+#endif
     // TODO: CAMERA_SET_POS macro
     camera->x = newX;
     camera->y = newY;
@@ -1075,6 +1096,12 @@ void TaskDestructor_Camera(Task *unused)
         gBgScrollRegs[i][0] = 0;
         gBgScrollRegs[i][1] = 0;
     }
+
+#if (GAME == GAME_SA2) && WIDESCREEN_HACK
+    // leaving the stage: screens after it must not draw Sky Canyon's wide BG3 columns
+    gPortFullWideMap &= ~(1 << 3);
+    sSkyCanyonBg3Ready = FALSE;
+#endif
 
 #ifndef COLLECT_RINGS_ROM
     if (IS_EXTRA_STAGE(gCurrentLevel) && (gFlags & FLAGS_40)) {
@@ -1242,6 +1269,11 @@ void nullsub_801E494(void) { }
 void HBlankCB_BgUpdateZone5ActBoss(int_vcount vcount)
 {
     if (vcount > 105) {
+#if PORTABLE && (DISPLAY_HEIGHT > 160)
+        // the table ends at line 159 (0 after it): the lines under it scroll like its last one
+        if (vcount > 159)
+            vcount = 159;
+#endif
         REG_BG3HOFS = gCourseTime >> (gUnknown_080D5B50[vcount] - 1);
     }
 }

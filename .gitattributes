@@ -17,9 +17,23 @@ Makefile text eol=lf
 *.bin binary
 *.gba binary
 *.pcm binary
+*.7z binary
 
 *.h linguist-language=C
 *.inc linguist-language=Assembly
 
 tools/** linguist-vendored
 scripts/** linguist-vendored
+
+# Left out of the release zips the launcher downloads: the game build never uses these
+# (the launcher's own source and media, the sprite editor, the README pictures, the menu art sources)
+tools/launcher/** export-ignore
+tools/BriBaSA_ex/** export-ignore
+tools/bossrush_ui/** export-ignore
+tools/options_ui/** export-ignore
+tools/mp_ui/** export-ignore
+tools/boost_ui/** export-ignore
+tools/speedo_ui/** export-ignore
+.github/media/** export-ignore
+.vscode/** export-ignore
+tools/toolchain_pack/*.7z export-ignore

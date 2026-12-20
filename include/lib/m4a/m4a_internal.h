@@ -90,7 +90,12 @@
 #define FADE_VOL_MAX   64
 #define FADE_VOL_SHIFT 2
 
+#if PORTABLE
+// the PC mixer has room for more voices, so sound effects don't have to take them from the music
+#define MAX_DIRECTSOUND_CHANNELS 32
+#else
 #define MAX_DIRECTSOUND_CHANNELS 12
+#endif
 
 #if PLATFORM_GBA
 #define PCM_DMA_BUF_SIZE 1584 // size of Direct Sound buffer

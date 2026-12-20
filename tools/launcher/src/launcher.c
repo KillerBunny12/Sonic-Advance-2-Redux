@@ -26,7 +26,7 @@
 #include <windows.h>
 #endif
 
-#define LAUNCHER_VERSION "1.0.0"
+#define LAUNCHER_VERSION "1.1.0"
 #define TWITTER_URL "https://x.com/AdvanceRedux"
 #define REPO_URL GH_PAGE
 #define DEFAULT_INSTALL "C:\\Games\\Sonic Advance 2 Redux"
@@ -74,6 +74,77 @@ static void toast(const char *s)
     g.toast_until = SDL_GetTicks() + 2600;
 }
 
+/* ---------------- the launcher updates itself ---------------- */
+static void path_join(char *out, const char *a, const char *b) { snprintf(out, 1024, "%s\\%s", a, b); }
+// When a release on GitHub carries a launcher newer than this one ("Redux.Launcher.<x.y.z>.exe"), it is downloaded in
+// the background, put in place of this exe (Windows lets a running exe be renamed) and started; this one closes.
+enum { SELF_IDLE, SELF_CHECKED, SELF_DOWNLOADING, SELF_READY, SELF_FAILED };
+static struct {
+    volatile int state;
+    char url[512], ver[32], tmp[1024];
+} sSelf;
+
+static int self_newest(void)
+{
+    int cur[3], best = -1;
+    ver_parse(LAUNCHER_VERSION, cur);
+    for (int i = 0; i < rel.n; i++)
+        if (rel.r[i].launcher[0] && ver_cmp(rel.r[i].lv, cur) > 0 && (best < 0 || ver_cmp(rel.r[i].lv, rel.r[best].lv) > 0))
+            best = i;
+    return best;
+}
+
+static int self_worker(void *ud)
+{
+    (void)ud;
+    char err[256] = "";
+    if (net_download(sSelf.url, sSelf.tmp, NULL, NULL, err, sizeof(err)) || !plat_exists(sSelf.tmp)) {
+        sSelf.state = SELF_FAILED;
+        return 0;
+    }
+    if (plat_rename_self(g.exe) != 0) {
+        plat_delete(sSelf.tmp);
+        sSelf.state = SELF_FAILED;
+        return 0;
+    }
+    if (plat_copy(sSelf.tmp, g.exe) != 0) {
+        char old[1100];
+        snprintf(old, sizeof(old), "%s.old", g.exe);
+        plat_move(old, g.exe); // put this one back
+        plat_delete(sSelf.tmp);
+        sSelf.state = SELF_FAILED;
+        return 0;
+    }
+    plat_delete(sSelf.tmp);
+    sSelf.state = SELF_READY;
+    return 0;
+}
+
+static int sDevMode;
+static void self_update_tick(void)
+{
+    int busy = g.screen == S_WORK || g.modal != M_NONE;
+    if (sSelf.state == SELF_IDLE && rel.state == REL_OK && !busy) {
+        int i = self_newest();
+        sSelf.state = SELF_CHECKED;
+        if (i < 0 || sDevMode)
+            return;
+        snprintf(sSelf.url, sizeof(sSelf.url), "%s", rel.r[i].launcher);
+        snprintf(sSelf.ver, sizeof(sSelf.ver), "%d.%d.%d", rel.r[i].lv[0], rel.r[i].lv[1], rel.r[i].lv[2]);
+        path_join(sSelf.tmp, g.exe_dir, "Redux Launcher.new.exe");
+        sSelf.state = SELF_DOWNLOADING;
+        SDL_Thread *t = SDL_CreateThread(self_worker, "self_update", NULL);
+        if (t) SDL_DetachThread(t);
+        else sSelf.state = SELF_FAILED;
+        return;
+    }
+    if (sSelf.state == SELF_READY && !busy) {
+        // the new launcher is in place: start it and close this one
+        plat_spawn(g.exe, g.exe_dir);
+        g.quit = 1;
+    }
+}
+
 static void error_box(const char *title, const char *text)
 {
     g.modal = M_ERROR;
@@ -81,7 +152,6 @@ static void error_box(const char *title, const char *text)
     snprintf(g.modal_text, sizeof(g.modal_text), "%s", text);
 }
 
-static void path_join(char *out, const char *a, const char *b) { snprintf(out, 1024, "%s\\%s", a, b); }
 
 static void save_lc(void)
 {
@@ -229,7 +299,6 @@ static void top_bar(void)
 /* ---------------- screens ---------------- */
 
 // Development only: "Redux Launcher.exe --dev" builds from redux_src_test.zip next to the exe instead of GitHub.
-static int sDevMode;
 static int dev_zip(char *out)
 {
     if (!sDevMode) return 0;
@@ -246,7 +315,7 @@ static void start_job(int kind)
     if (dev_zip(dz)) snprintf(job.dev_source, sizeof(job.dev_source), "%s", dz);
     else job.dev_source[0] = 0;
     // which release: the newest one, except a repair reinstalls the version already installed
-    job.source_url[0] = job.launcher_url[0] = job.target_ver[0] = 0;
+    job.source_url[0] = job.launcher_url[0] = job.target_ver[0] = job.target_tag[0] = 0;
     int ri = rel.state == REL_OK && rel.n > 0 ? 0 : -1;
     if (kind == JOB_REPAIR) {
         int k = rel_find(inst_ver());
@@ -254,8 +323,12 @@ static void start_job(int kind)
     }
     if (ri >= 0) {
         snprintf(job.source_url, sizeof(job.source_url), "%s", rel.r[ri].zip);
-        snprintf(job.launcher_url, sizeof(job.launcher_url), "%s", rel.r[ri].launcher);
+        int cur[3];
+        ver_parse(LAUNCHER_VERSION, cur);
+        if (ver_cmp(rel.r[ri].lv, cur) > 0)
+            snprintf(job.launcher_url, sizeof(job.launcher_url), "%s", rel.r[ri].launcher);
         snprintf(job.target_ver, sizeof(job.target_ver), "%s", rel.r[ri].ver);
+        snprintf(job.target_tag, sizeof(job.target_tag), "%s", rel.r[ri].tag);
     }
     job.keep_saves = g.keep_saves;
     if (kind == JOB_UNINSTALL) job.log_path[0] = 0;
@@ -320,7 +393,7 @@ static void screen_setup(void)
     steps_header(0);
     ui_text_shadow(F_BOLDIT, 36, 32, 118, HEX(0xFFFFFF), "SETUP", 0.5f, 3, HEX(C_INK));
     const char *k[3] = { "DISK SPACE", "INTERNET", "INSTALL TIME" };
-    const char *v[3] = { "750 MB", "Required for setup", "2\xE2\x80\x93" "5 min" };
+    const char *v[3] = { "450 MB", "Required for setup", "2\xE2\x80\x93" "5 min" };
     for (int i = 0; i < 3; i++) {
         ui_text(F_REG, 13, 32, 182 + i * 24, HEX(C_MUTED), k[i], 1);
         ui_text(F_REG, 13, 32 + 120, 182 + i * 24, HEX(C_TEXT2), v[i], 0);
@@ -379,10 +452,10 @@ static void screen_setup(void)
         }
     }
     long long fs = plat_free_space(g.install);
-    int space_ok = fs < 0 || fs > 800LL * 1024 * 1024;
+    int space_ok = fs < 0 || fs > 500LL * 1024 * 1024;
     int writable = plat_writable(g.install);
     const char *warn = !writable ? "Windows won't let the launcher write there. Pick another folder."
-                     : !space_ok ? "Not enough free space there (750 MB needed)."
+                     : !space_ok ? "Not enough free space there (450 MB needed)."
                                  : NULL;
     if (warn) ui_text(F_REG, 12, rx, cy + 46, HEX(0xFF8A96), warn, 0);
 
@@ -839,7 +912,6 @@ static const char *const sColor[] = { "ORIGINAL", "GBA LCD", "VIVID", "GRAYSCALE
 static const char *const sVol[] = { "0% (MUTE)", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%", "125%", "150%", "200%", "250%", "300%" };
 static const char *const sMix[] = { "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" };
 static const char *const sPower[] = { "NORMAL", "FAST", "MAX" };
-static const char *const sSides[] = { "LEFT", "RIGHT" };
 static const char *const sSpeedo[] = { "OFF", "NUMBER", "NUMBER + BAR", "ROUND DIAL" };
 static const char *const sUnits[] = { "KM/H", "MPH", "PX/SEC" };
 static const char *const sSpSide[] = { "BOTTOM RIGHT", "BOTTOM LEFT" };
@@ -854,7 +926,7 @@ static const Opt sSound[] = { { "Master volume", "volume", 0, 15, 13, sVol }, { 
                               { 0 } };
 static const Opt sGameplay[] = { { "Drop dash", "drop_dash", 0, 1, 0, sOffOn }, { "Peel out", "peel_out", 0, 1, 0, sOffOn },
                                  { "Boost", "boost", 0, 1, 0, sOffOn }, { "Boost speed", "boost_power", 0, 2, 1, sPower }, { 0 } };
-static const Opt sHud[] = { { "Gauge side", "hud_gauge_side", 0, 1, 0, sSides }, { "Speedometer", "speedometer", 0, 3, 0, sSpeedo },
+static const Opt sHud[] = { { "Speedometer", "speedometer", 0, 3, 0, sSpeedo },
                             { "Speed units", "speedo_units", 0, 2, 0, sUnits }, { "Speedo position", "speedo_side", 0, 1, 0, sSpSide },
                             { 0 } };
 static const Opt sLauncher[] = { { "Music", "@music", 0, 1, 1, sOffOn }, { "Music volume", "@music_volume", 0, 10, 5, sMix },
@@ -1161,6 +1233,12 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--dev")) sDevMode = 1;
     plat_exe_path(g.exe, sizeof(g.exe));
     plat_exe_dir(g.exe_dir, sizeof(g.exe_dir));
+    {
+        // what an earlier self-update left behind
+        char old[1100];
+        snprintf(old, sizeof(old), "%s.old", g.exe);
+        plat_delete(old);
+    }
     char p[1024];
     path_join(p, g.exe_dir, "launcher\\launcher.cfg");
     Cfg probe;
@@ -1324,6 +1402,7 @@ int main(int argc, char **argv)
             SDL_Delay(100);
             continue;
         }
+        self_update_tick();
 
         // the startup check found a newer version: show it once
         if (g.installed && !g.auto_shown && rel.state == REL_OK) {

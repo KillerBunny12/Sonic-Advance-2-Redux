@@ -78,8 +78,18 @@ static int worker(void *ud)
             snprintf(low, sizeof(low), "%s", nm);
             for (char *c = low; *c; c++) *c = (char)tolower((unsigned char)*c);
             size_t L = strlen(low);
-            if (L > 4 && !strcmp(low + L - 4, ".exe") && strstr(low, "launcher"))
+            if (L > 4 && !strcmp(low + L - 4, ".exe") && strstr(low, "launcher")) {
                 snprintf(r->launcher, sizeof(r->launcher), "%s", json_str(a, "browser_download_url", ""));
+                // the last "x.y.z" in the name is the launcher's own version
+                for (const char *c = low; *c; c++) {
+                    int a1, b1, c1, used = 0;
+                    if (isdigit((unsigned char)*c) && (c == low || !isdigit((unsigned char)c[-1]))
+                        && sscanf(c, "%d.%d.%d%n", &a1, &b1, &c1, &used) == 3 && used > 4) {
+                        r->lv[0] = a1, r->lv[1] = b1, r->lv[2] = c1;
+                        c += used - 1;
+                    }
+                }
+            }
         }
         n++;
     }

@@ -1,0 +1,74 @@
+{
+ "pieces": {
+  "bg_standin": {
+   "file": "bg_standin.png",
+   "w": 426,
+   "h": 240
+  },
+  "bg_standin_dark": {
+   "file": "bg_standin_dark.png",
+   "w": 426,
+   "h": 240
+  },
+  "plate": {
+   "file": "plate.png",
+   "w": 93,
+   "h": 10
+  },
+  "icon_shoe": {
+   "file": "icon_shoe.png",
+   "w": 15,
+   "h": 14
+  },
+  "seg_lit": {
+   "file": "seg_lit.png",
+   "w": 3,
+   "h": 6
+  },
+  "seg_lit_flash": {
+   "file": "seg_lit_flash.png",
+   "w": 3,
+   "h": 6
+  },
+  "seg_empty": {
+   "file": "seg_empty.png",
+   "w": 3,
+   "h": 6
+  }
+ },
+ "layout": {
+  "plate": {
+   "x": 2,
+   "y": 31,
+   "w": 93,
+   "h": 10,
+   "note": "93x10 under the ring/score block; white rim always; opaque, never faded"
+  },
+  "icon": {
+   "x": 4,
+   "y": 29,
+   "note": "SA2 speed-up item box shoe (anim 725 v8, pal 160), 1px black outline, overhangs the plate by 1-2 rows; never blinks"
+  },
+  "segments": {
+   "x0": 22,
+   "count": 18,
+   "step": 4,
+   "y": 33,
+   "w": 3,
+   "h": 6,
+   "note": "last segment x 90..92: 1px of plate before the right rim (x 94), same as above (y 32) / below (y 39)"
+  },
+  "rule": [
+   "lit = min(count, fill*count // 100), fill 0..100 integer (floor: the last segment lights only at 100)",
+   "segment i (0 = left) at (x0 + 4i, 33): seg_lit if i < lit else seg_empty; segments always separate",
+   "ready (fill == 100) and (gStageTime & 0x10) != 0: ALL lit segments use seg_lit_flash; toggles every 16 frames while ready",
+   "draw order: plate, icon, segments left to right"
+  ],
+  "colours": {
+   "seg_lit": "top (255,255,156), body (255,205,0) x4, bottom (205,148,16)",
+   "seg_lit_flash": "top (255,255,255), body (255,255,156) x4, bottom (255,230,41)",
+   "seg_empty": "top (82,82,82), body (57,57,57) x5"
+  },
+  "gif_timeline": "boost_gauge_final.gif: fill f*100//120 over 120 frames, ready 150, drain 100-(f+1)*100//90 over 90, empty 30; gStageTime = frame index"
+ }
+}

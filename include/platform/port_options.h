@@ -70,7 +70,6 @@ struct PortOptions {
 
     // HUD
     u8 hudGauge;     // boost gauge visible
-    u8 hudGaugeSide; // 0 = left, 1 = right
     u8 speedo;       // 0 off, 1 number, 2 number + bar
     u8 speedoUnits;  // 0 km/h, 1 mph, 2 px/s
     u8 speedoSide;   // 0 = bottom right, 1 = bottom left
@@ -91,12 +90,12 @@ extern struct PortOptions gPortOptions;
 extern u8 gPortWideScreen;
 extern s16 gPortSprShiftX, gPortSprShiftY; // set per frame by a screen that is re-centred in the wide view
 extern s16 gPortSprNowX, gPortSprNowY;
+extern u8 gPortFullWideMap; // bit per BG: its 512-wide map really holds 64 columns
 extern s16 gPortCharInfo;
 extern u8 gPortCharLocked;
 extern u8 gPortCourseFix;
 extern int gPortBlank; // frames to show black while a screen finishes loading
 extern u8 gPortZoneInfo;
-extern u16 gPortZoneTimes[3];
 
 // Set every frame by menu screens that already look right in widescreen (but keep the
 // normal GBA map layout, unlike the title screen).
@@ -134,6 +133,9 @@ extern int gPortImgBgs;
 void Port_OpenOptionsMenu(void);
 void Port_OptionsEnterTab(int dir);
 void Port_OptionsTabs(void);
+// the OPTIONS screen's own page: cursor, what is shown, the player name as the game stores it
+void Port_OptionsVanilla(int cursorItem, int soundTest, int level, int timeLimitOff, const u16 *name);
+void Port_OptionsCompose(u16 *frame); // draws the OPTIONS screen into the game picture
 int Port_TabIsOpen(void);
 int Port_OptionsVanillaOffset(void); // x offset of the vanilla rows while the tab slides in or out
 int Port_OptionsVanillaOut(void);

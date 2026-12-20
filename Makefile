@@ -104,7 +104,7 @@ PREPROC	  := tools/preproc/preproc$(EXE)
 RAMSCRGEN := tools/ramscrgen/ramscrgen$(EXE)
 FIX 	  := tools/gbafix/gbafix$(EXE)
 
-TOOLDIRS := $(filter-out tools/agbcc/ tools/launcher/, $(dir $(wildcard tools/*/Makefile)))
+TOOLDIRS := $(filter-out tools/agbcc/ tools/launcher/ tools/BriBaSA_ex/, $(dir $(wildcard tools/*/Makefile)))
 TOOLBASE = $(TOOLDIRS:tools/%=%)
 TOOLS = $(foreach tool,$(TOOLBASE),tools/$(tool)/$(tool)$(EXE))
 
@@ -604,12 +604,16 @@ ifeq ($(PLATFORM), gba)
 	@printf ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR)/$*.s
 endif
 	@$(AS) $(ASFLAGS) $(C_BUILDDIR)/$*.s -o $@
+ifneq ($(PLATFORM), gba)
+	@rm -f $(C_BUILDDIR)/$*.i $(C_BUILDDIR)/$*.s
+endif
 
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.cc
 	@echo "$(CXX) <flags> -o $@ $<"
 	@$(shell mkdir -p $(shell dirname '$(C_BUILDDIR)/$*.o'))
 	@$(CXX) $(CXXFLAGS) -o $(C_BUILDDIR)/$*.s $<
 	@$(AS) $(ASFLAGS) $(C_BUILDDIR)/$*.s -o $@
+	@rm -f $(C_BUILDDIR)/$*.s
 
 # Scan the src dependencies to determine if any dependent files have changed
 $(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.c

@@ -11,3 +11,7 @@ Installer and launcher for Sonic Advance 2 Redux (C + SDL2, one exe).
 
 Third-party code in `third/`: LZMA SDK (public domain), stb_truetype / stb_image /
 stb_vorbis (public domain / MIT), nanosvg (zlib), sinfl (zlib/public domain).
+
+Updating the launcher: attach the new exe to a GitHub release with its version in the file name,
+e.g. `Redux.Launcher.1.1.0.exe`, and bump `LAUNCHER_VERSION` in `src/launcher.c` to match. A launcher that
+finds a newer one on startup downloads it, swaps itself out and restarts.

@@ -39,9 +39,14 @@ extern "C" {
 #include "platform/shared/video/gpsp_renderer.h"
 
 extern "C" int gPortMirrorNow;
-extern "C" int gPortImgBgNow; // bit per BG: draw the full-colour widescreen picture instead of the tiles
+extern "C" int gPortImgBgNow;
+// Set while the Tiny Chao Garden runs: it lays its 240x160 screen out over the wide screen itself and
+// gives the palette index of each background pixel (-1: transparent)
+extern "C" int (*gPortTcgBgPix)(unsigned layer, int x, int y);
+int (*gPortTcgBgPix)(unsigned layer, int x, int y) = NULL; // bit per BG: draw the full-colour widescreen picture instead of the tiles
 #include "platform/port_chaobg.h"
 #include "platform/port_chaotxt.h"
+extern "C" unsigned char gPortFullWideMap;
 extern "C" short gPortSprNowX; // != 0: the screen is re-centred and its 512-wide maps are real // bit per BG: draw the widescreen title sky image instead of the tiles
 #include "platform/port_title_bg.h"
 
@@ -582,7 +587,7 @@ static void render_scanline_text_fast(u32 layer, u32 start, u32 end, void *scanl
         // HACK: for sa2 if we are drawing more than 32 tiles then likely
         // we need to wrap back to the start since this background probably
         // isn't 512 wide
-        u8 limit = ((map_size & 0x01) && gPortSprNowX) ? 64 : 32;
+        u8 limit = ((map_size & 0x01) && (gPortSprNowX || (gPortFullWideMap & (1 << layer)))) ? 64 : 32;
         u8 section = MIN(todraw, limit);
         for (u32 i = 0; i < section; i++, dest_ptr += 8) {
             u16 tile = eswap16(*map_ptr++);
@@ -741,6 +746,26 @@ static void render_scanline_text(u32 layer, u32 start, u32 end, void *scanline, 
     bool is8bpp = (read_ioreg(REG_ADDR_BGxCNT(layer)) & 0x80);
     const u32 mosamount = read_ioreg(REG_ADDR_MOSAIC) & 0xFF;
     bool has_mosaic = (bg_control & 0x40) && (mosamount != 0);
+
+    if (gPortTcgBgPix != NULL) {
+        stype *d = (stype *)scanline + start;
+        int y = (int)read_ioreg(REG_ADDR_VCOUNT);
+        u32 bg_comb = color_flags(5), px_comb = color_flags(layer);
+        for (u32 x = start; x < end; x++, d++) {
+            int pv = gPortTcgBgPix(layer, (int)x, y);
+            if (pv > 0) {
+                if (rdtype == FULLCOLOR)
+                    *d = paltbl[pv];
+                else if (rdtype == INDXCOLOR)
+                    *d = pv | px_comb;
+                else
+                    *d = pv | px_comb | ((isbase ? bg_comb : *d) << 16);
+            } else if (isbase) {
+                *d = (rdtype == FULLCOLOR) ? (stype)paltbl[0] : (stype)(0 | bg_comb);
+            }
+        }
+        return;
+    }
 
     if (gPortTA53Clip && layer == 0 && end > 256) {
         // True Area 53: the sky picture must not repeat on the right (the extra stars go there)
@@ -2716,7 +2741,10 @@ void gpsp_draw_frame(u16 *framebuf)
 
         REG_DISPSTAT |= INTR_FLAG_HBLANK;
 
-        RunDMAs(DMA_HBLANK);
+        // the copy after the last line would only set up a line that isn't drawn (VBlank sets
+        // line 0 again), and it reads one entry past the per-line buffers
+        if (i < DISPLAY_HEIGHT - 1)
+            RunDMAs(DMA_HBLANK);
 
         if (REG_DISPSTAT & DISPSTAT_HBLANK_INTR)
             gIntrTable[INTR_INDEX_HBLANK]();

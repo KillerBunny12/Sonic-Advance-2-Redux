@@ -78,6 +78,34 @@ void sub_80870E8(void)
 
 void sub_80871C4(s16 a, s16 b, s16 c)
 {
+#if WIDESCREEN_HACK
+    // WIN0H is 32 bits wide here and the screen is wider and taller than the GBA's
+    winreg_t *win = (winreg_t *)gBgOffsetsHBlankPrimary;
+    s32 y, e = 0, left, right;
+
+    gHBlankCopySize = sizeof(winreg_t);
+    gHBlankCopyTarget = (void *)REG_ADDR_WIN0H;
+    gFlags |= FLAGS_EXECUTE_HBLANK_COPY;
+
+    if (b - c < 0)
+        e = c - b;
+
+    for (y = 0; y < DISPLAY_HEIGHT; y++) {
+        if (y < b - c || y >= b + c) {
+            *win++ = 0;
+            continue;
+        }
+        right = CLAMP(a + e, 0, DISPLAY_WIDTH);
+        left = CLAMP(a - e, 0, DISPLAY_WIDTH);
+        *win++ = WIN_RANGE(left, right);
+        if (y < b) {
+            if (e < DISPLAY_WIDTH)
+                e++;
+        } else if (e > 0) {
+            e--;
+        }
+    }
+#else
     s16 d;
     s16 e;
     s16 f;
@@ -155,6 +183,7 @@ void sub_80871C4(s16 a, s16 b, s16 c)
             *unk1884++ = 0;
         }
     }
+#endif
 }
 
 void TaskDestructor_MPAttackEffect(Task *);

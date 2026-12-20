@@ -94,7 +94,8 @@ void CreateBoostModeParticles(void)
         }
 #else
         rand = Random();
-        particles->accelerations[i][0] = Q_MUL(COS_24_8(temp1 * 4), ((rand & 0x3FF) + 512));
+        var = (rand & 0x3FF) + 512;
+        particles->accelerations[i][0] = Q_MUL(COS_24_8(temp1 * 4), var);
         particles->accelerations[i][1] = Q_MUL(SIN_24_8(temp1 * 4), var);
 #endif
     }

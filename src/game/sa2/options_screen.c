@@ -1974,6 +1974,18 @@ static void OptionsScreenRenderUI(void)
 #endif
 
     DisplaySprite(title);
+#if PORT_HAS_OPTIONS
+    // PC: the rows are drawn by the PC layer (port_options_ui.c), in the same style as the PC tabs
+    Port_OptionsVanilla(optionsScreen->menuCursor, optionsScreen->soundTestUnlocked, optionsScreen->difficultyLevel,
+                        optionsScreen->timeLimitDisabled, optionsScreen->profileData.playerName);
+    (void)menuItem;
+    (void)metaItem;
+    (void)playerNameDisplayChar;
+    (void)i;
+    (void)dx;
+    (void)off;
+    return;
+#endif
 
     for (i = 0; i < NUM_OPTIONS_MENU_ITEMS; i++, menuItem++) {
         if (!OptionsItemHidden(optionsScreen, i)) {

@@ -635,8 +635,9 @@ static void sub_802C55C(struct SuperSonic *sonic)
     sonic->unk10 = -((sonic->unk10 * 55) << 1) >> 7;
     sonic->unk14 = -((sonic->unk14 * 55) << 1) >> 7;
 #else
-    sonic->unk10 = -(sonic->unk10 * 110) / 128;
-    sonic->unk14 = -(sonic->unk14 * 110) / 128;
+    // the GBA shifts (rounds down), it doesn't divide
+    sonic->unk10 = (-(sonic->unk10 * 110)) >> 7;
+    sonic->unk14 = (-(sonic->unk14 * 110)) >> 7;
 #endif
 
     if (--sonic->unkC == 0) {

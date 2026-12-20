@@ -306,6 +306,13 @@ NONMATCH("asm/non_matching/engine/sa2__sub_8002B20.inc", bool32 SA2_LABEL(sub_80
                                     }
                                 } else
 #endif
+#if PORTABLE
+                                // the stage backgrounds draw 32 rows (64 in some zones) of maps that are
+                                // shorter: leave the rows past the map's end empty instead of reading past it
+                                if (bg->yTiles != 0 && bg->unk20 + (bg->targetTilesY - 1 - r5) >= bg->yTiles) {
+                                    DmaFill16(3, 0, r7, (s32)(bg->targetTilesX * bytesPerTileIndex));
+                                } else
+#endif
                                 DmaCopy16(3, r4Ptr, r7, (s32)(bg->targetTilesX * bytesPerTileIndex));
                                 r7 = CastPointer(r7, sp0C);
                                 r4Ptr = CastPointer(r4Ptr, sp00 * bytesPerTileIndex);

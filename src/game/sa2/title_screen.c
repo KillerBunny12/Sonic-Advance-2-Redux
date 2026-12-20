@@ -40,12 +40,7 @@
 
 #include "game/sa2/assets/compressed/roms.h"
 
-// The Tiny Chao Garden is a separate GBA program that the PC port cannot run, so its menu entry is hidden there.
-#if PORTABLE
-#define TITLE_CHAO_GARDEN_SHOWN 0
-#else
 #define TITLE_CHAO_GARDEN_SHOWN (LOADED_SAVE->chaoGardenUnlocked)
-#endif
 
 #include "constants/sa2/animations.h"
 #include "constants/sa2/songs.h"
@@ -272,10 +267,15 @@ static void PortMirrorLensMap(void)
 // so its lettering is drawn by the SDL layer in the style of the game's own labels.
 #define PORT_BOSS_RUSH_CURSOR 6
 
+// Single player rows: GAME START, TIME ATTACK, BOSS RUSH, OPTIONS and, once unlocked, TINY CHAO GARDEN.
+// Five rows need the tighter spacing so they don't run into each other.
+#define PORT_SINGLE_PLAYER_ROW_Y(row)                                                                                  \
+    (TITLE_CHAO_GARDEN_SHOWN ? DISPLAY_CENTER_Y + 12 + (row)*16 : DISPLAY_CENTER_Y + 20 + (row)*18)
+
 static void PortBossRushRow(int selected, int visible)
 {
     if (visible) {
-        Port_MenuText(0, DISPLAY_CENTER_X, DISPLAY_CENTER_Y + 20 + 2 * 18, "BOSS RUSH", selected, 100);
+        Port_MenuText(0, DISPLAY_CENTER_X, PORT_SINGLE_PLAYER_ROW_Y(2), "BOSS RUSH", selected, 100);
     }
 }
 #endif
@@ -692,16 +692,18 @@ static void InitTitleScreenUI(TitleScreen *titleScreen)
         if (menuItemId < SinglePlayerMenuItem(0)) {
             // PlayModeMenu positions
             s->y = (PlayModeMenuIndex(menuItemId) * 18) + DISPLAY_CENTER_Y + 16;
-        } else if (TITLE_CHAO_GARDEN_SHOWN) {
-            // SinglePlayerMenu positions if we have the chao garden available
-            s->y = (SinglePlayerMenuIndex(menuItemId) * 16) + DISPLAY_CENTER_Y + 16;
         } else {
-            // SinglePlayerMenu positions if we don't have the chao garden
 #if PORT_HAS_OPTIONS
             // the PC port adds a BOSS RUSH row between TIME ATTACK and OPTIONS
-            s->y = ((SinglePlayerMenuIndex(menuItemId) + (menuItemId >= MENU_ITEM_OPTIONS ? 1 : 0)) * 18) + DISPLAY_CENTER_Y + 20;
+            s->y = PORT_SINGLE_PLAYER_ROW_Y(SinglePlayerMenuIndex(menuItemId) + (menuItemId >= MENU_ITEM_OPTIONS ? 1 : 0));
 #else
-            s->y = (SinglePlayerMenuIndex(menuItemId) * 18) + DISPLAY_CENTER_Y + 20;
+            if (TITLE_CHAO_GARDEN_SHOWN) {
+                // SinglePlayerMenu positions if we have the chao garden available
+                s->y = (SinglePlayerMenuIndex(menuItemId) * 16) + DISPLAY_CENTER_Y + 16;
+            } else {
+                // SinglePlayerMenu positions if we don't have the chao garden
+                s->y = (SinglePlayerMenuIndex(menuItemId) * 18) + DISPLAY_CENTER_Y + 20;
+            }
 #endif
         }
 
@@ -1460,11 +1462,7 @@ static void Task_HandleTitleScreenExit(void)
                 break;
 #endif
             case SinglePlayerMenuIndex(MENU_ITEM_TINY_CHAO_GARDEN):
-#if PORTABLE
-                CreateUnusedLevelSelect();
-#else
                 LoadTinyChaoGarden();
-#endif
                 break;
             case SPECIAL_MENU_INDEX_MULTI_PLAYER:
                 gGameMode = GAME_MODE_MULTI_PLAYER;
@@ -1996,6 +1994,15 @@ static void LoadTinyChaoGarden(void)
     m4aMPlayAllStop();
 #endif
     m4aSoundVSyncOff();
+#if PORTABLE
+    {
+        // The garden runs translated in place with its own memory, then the game restarts like the GBA does
+        extern void Tcg_Run(u32 score, u32 language, u32 seed);
+        Tcg_Run(score, chaoGardenLang, ((Random() + gFrameCount) << 8) + Random());
+        SoftReset(0x20);
+        return;
+    }
+#endif
     LZ77UnCompWram(gMultiBootProgram_TinyChaoGarden, (void *)EWRAM_START);
 
 #if (GAME == GAME_SA1)

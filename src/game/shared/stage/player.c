@@ -4933,6 +4933,7 @@ static s16 sPortDropDashCharge = 0;
 static bool8 sPortDropDashReady = FALSE;
 static bool8 sPortBoostActive = FALSE;
 static bool8 sPortBoostCoast = FALSE;
+static bool8 sPortCoastFromL = FALSE; // the coast follows an L boost, so the camera keeps up
 static s32 sPortGauge = 0; // 0..PORT_GAUGE_MAX*256 (fixed point)
 static s16 sPortHyper = 0; // frames of unlimited boost left (the gauge does not drain)
 static bool8 sPortHyperFade = FALSE; // the gauge is sliding back down to half
@@ -5154,7 +5155,8 @@ static void Player_PeelOut(Player *p)
         sPortBoostCoast = TRUE;
         sPortPeelRun = PORT_PEEL_RUN_FRAMES;
         sPortPeelDir = dir;
-        gCamera.SA2_LABEL(unk8) = Q(16);
+        sPortCoastFromL = FALSE;
+        gCamera.SA2_LABEL(unk8) = 0x400;
         CreateBoostModeParticles();
         m4aSongNumStart(SE_SPIN_DASH_RELEASE);
     }
@@ -5337,9 +5339,12 @@ static void Port_Boost_Update(Player *p)
 
     if (want) {
         sPortBoostCoast = TRUE;
+        sPortCoastFromL = TRUE;
     } else if (sPortBoostCoast) {
         // after letting go, bleed the extra speed off instead of keeping it forever
-        gCamera.SA2_LABEL(unk8) = Q(16);
+        if (sPortCoastFromL) {
+            gCamera.SA2_LABEL(unk8) = Q(16);
+        }
         if (!grounded || ABS(p->qSpeedGround) <= Q(6.0)) {
             sPortBoostCoast = FALSE;
         } else {
@@ -5368,7 +5373,6 @@ static void Port_Boost_Update(Player *p)
                 p->qSpeedGround = sPortPeelDir * sPortBoostTopSpeeds[2];
                 p->isBoosting = TRUE;
                 p->boostSpeed = playerBoostThresholdTable[p->boostThreshold];
-                gCamera.SA2_LABEL(unk8) = Q(16);
                 sPortBoostCoast = TRUE;
             } else {
                 sPortPeelRun = 0; // hit something or turned around

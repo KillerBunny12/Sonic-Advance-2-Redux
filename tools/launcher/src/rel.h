@@ -12,6 +12,7 @@ typedef struct {
     char html[256];    // release page
     char zip[256];     // source zipball
     char launcher[384]; // launcher exe asset (optional)
+    int lv[3];          // that launcher's version, from its file name ("Redux.Launcher.1.1.0.exe"); 0.0.0 if it has none
     char *body;        // markdown release notes
 } Rel;
 

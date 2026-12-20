@@ -28,6 +28,8 @@
 #include "platform/shared/input.h"
 #include "platform/shared/video/gpsp_renderer.h"
 #include "platform/port_options_sdl.h"
+#include "platform/port_bossrush_ui.h"
+#include "platform/port_mp_ui.h"
 
 #if ENABLE_AUDIO
 #include "platform/shared/audio/cgb_audio.h"
@@ -1178,6 +1180,9 @@ void VDraw(SDL_Texture *texture)
 #endif
     gpsp_draw_frame(gameImage);
 #if PORT_HAS_OPTIONS
+    Port_BrCompose(gameImage);
+    Port_MpCompose(gameImage);
+    Port_OptionsCompose(gameImage);
     SDL_UpdateTexture(texture, NULL, Port_ProcessFrame(gameImage), DISPLAY_WIDTH * sizeof(Uint16));
     Port_FrameTick();
 #else

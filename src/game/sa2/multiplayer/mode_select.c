@@ -14,6 +14,7 @@
 #if PORTABLE
 #include "game/sa2/multiplayer/online_menu.h"
 #include "platform/port_options.h"
+#include "platform/port_mp_ui.h"
 #endif
 #include "game/sa2/multiplayer/multipak_connection.h"
 #include "game/sa2/collect_rings/singlepak_connection.h"
@@ -473,49 +474,10 @@ static void RenderUI(struct MultiplayerModeSelectScreen *modeScreen)
     gBgScrollRegs[1][1] = (gBgScrollRegs[1][1] + 1) & 0xFF;
     Sprite *unk80 = &modeScreen->unk80;
 #if PORTABLE
-    // Port: only the VS logo stays a sprite; the two entries are drawn by the port (HOST / JOIN).
-    // They slide in like the old text sprites did and fade out together with the screen.
-    DisplaySprite(unk80);
-    {
-        static const char *const sInfo[2][2] = { { "CREATE A ROOM AND", "SHARE THE CODE" }, { "ENTER A ROOM CODE", "TO JOIN A FRIEND" } };
-        static const char *const sName[2] = { "HOST", "JOIN" };
-        static const int sSelFill[3] = { 255, 205, 0 }, sSelBd[3] = { 40, 24, 8 };
-        static const int sOffFill[3] = { 49, 131, 164 }, sOffBd[3] = { 16, 48, 80 };
-        static const int sBoxFill[3] = { 8, 8, 8 }, sBoxBd[3] = { 200, 200, 208 };
-        int af = modeScreen->animFrame;
-        int alpha = 255, i, dx[2], boxAlpha = 255;
-        if (modeScreen->fade.flags == 1)
-            alpha = 255 - (Q_8_8_TO_INT(modeScreen->fade.brightness) * 255 / SCREEN_FADE_BLEND_MAX);
-        if (alpha < 0)
-            alpha = 0;
-        // same timing as the old sprites: HOST arrives on frames 10-20, JOIN on 20-30
-        dx[0] = (af < 10 ? -80 : (af < 20 ? af * 16 - 250 : 70)) - 70;
-        dx[1] = (af < 20 ? -90 : (af < 30 ? af * 16 - 400 : 80)) - 80;
-        dx[0] = dx[0] * 12 / 5;
-        dx[1] = dx[1] * 12 / 5;
-        if (modeScreen->enterAnimDone) {
-            if (modeScreen->descT < 12)
-                modeScreen->descT++;
-        } else {
-            modeScreen->descT = 0;
-        }
-        boxAlpha = alpha * modeScreen->descT / 12;
-        for (i = 0; i < 2; i++) {
-            bool8 sel = (modeScreen->pakMode == i);
-            int x = 148 + dx[i], y = 78 + i * 44;
-            Port_FxPixPlate(30 + i * 2, x, y, 210, 34, sel ? sSelFill : sOffFill, sel ? sSelBd : sOffBd, alpha, 1);
-            Port_MenuTextAlpha(alpha);
-            Port_MenuTextClipX((y + 26) * 41 / 100 + 4);
-            Port_MenuTextEx(30 + i, x + 105, y + 17, sName[i], sel ? PORT_SEL_DARK : 0, 200, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        }
-        if (boxAlpha > 0) {
-            Port_FxPixPlate(36, 148, 176, 210, 48, sBoxFill, sBoxBd, boxAlpha, 0);
-            Port_MenuTextAlpha(boxAlpha);
-            Port_MenuTextEx(34, 253, 190, sInfo[modeScreen->pakMode][0], 0, 100, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-            Port_MenuTextAlpha(boxAlpha);
-            Port_MenuTextEx(35, 253, 208, sInfo[modeScreen->pakMode][1], 0, 100, PORT_ALIGN_CENTER, PORT_FONT_LABEL);
-        }
-    }
+    // Port: the page's title and its two entries are drawn into the game picture (port_mp_ui.c), coming in
+    // behind the band the way the Time Attack menu does
+    Port_MpVs(modeScreen->pakMode == PAK_MODE_MULTI ? 0 : 1, modeScreen->enterAnimDone ? 99 : modeScreen->animFrame);
+    (void)unk80;
     return;
 #endif
     DisplaySprite(unk80);

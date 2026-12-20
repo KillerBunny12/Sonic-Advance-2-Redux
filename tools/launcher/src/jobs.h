@@ -17,6 +17,7 @@ typedef struct {
     char source_url[512];   // GitHub zipball of the release to install
     char launcher_url[512]; // newer launcher exe from that release (optional)
     char target_ver[32];
+    char target_tag[48];    // that release's git tag (the compiler package is read from it)
     int relaunch;           // set when the launcher replaced itself
     int keep_saves;
     // live state (written by the worker, read by the UI)

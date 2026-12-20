@@ -1,0 +1,2119 @@
+{
+ "pieces": {
+  "bg_vs": {
+   "file": "bg_vs.png",
+   "w": 426,
+   "h": 240
+  },
+  "bg_chao": {
+   "file": "bg_chao.png",
+   "w": 426,
+   "h": 240
+  },
+  "vs_host_sel": {
+   "file": "vs_host_sel.png",
+   "w": 38,
+   "h": 10
+  },
+  "vs_host_unsel": {
+   "file": "vs_host_unsel.png",
+   "w": 38,
+   "h": 10
+  },
+  "vs_join_sel": {
+   "file": "vs_join_sel.png",
+   "w": 39,
+   "h": 10
+  },
+  "vs_join_unsel": {
+   "file": "vs_join_unsel.png",
+   "w": 39,
+   "h": 10
+  },
+  "caption_box": {
+   "file": "caption_box.png",
+   "w": 223,
+   "h": 48
+  },
+  "vs_cap_host_0": {
+   "file": "vs_cap_host_0.png",
+   "w": 178,
+   "h": 11
+  },
+  "vs_cap_host_1": {
+   "file": "vs_cap_host_1.png",
+   "w": 146,
+   "h": 11
+  },
+  "vs_cap_join_0": {
+   "file": "vs_cap_join_0.png",
+   "w": 176,
+   "h": 11
+  },
+  "vs_cap_join_1": {
+   "file": "vs_cap_join_1.png",
+   "w": 167,
+   "h": 11
+  },
+  "t_select_a_mode": {
+   "file": "t_select_a_mode.png",
+   "w": 147,
+   "h": 14
+  },
+  "t_your_room_code": {
+   "file": "t_your_room_code.png",
+   "w": 158,
+   "h": 14
+  },
+  "t_enter_room_code": {
+   "file": "t_enter_room_code.png",
+   "w": 170,
+   "h": 14
+  },
+  "t_congratulations": {
+   "file": "t_congratulations.png",
+   "w": 168,
+   "h": 14
+  },
+  "t_spectating": {
+   "file": "t_spectating.png",
+   "w": 107,
+   "h": 14
+  },
+  "m_race_sel": {
+   "file": "m_race_sel.png",
+   "w": 38,
+   "h": 10
+  },
+  "m_race_unsel": {
+   "file": "m_race_unsel.png",
+   "w": 38,
+   "h": 10
+  },
+  "m_story_sel": {
+   "file": "m_story_sel.png",
+   "w": 48,
+   "h": 10
+  },
+  "m_story_unsel": {
+   "file": "m_story_unsel.png",
+   "w": 48,
+   "h": 10
+  },
+  "s_race0": {
+   "file": "s_race0.png",
+   "w": 145,
+   "h": 9
+  },
+  "s_race1": {
+   "file": "s_race1.png",
+   "w": 160,
+   "h": 9
+  },
+  "s_story0": {
+   "file": "s_story0.png",
+   "w": 190,
+   "h": 9
+  },
+  "s_story1": {
+   "file": "s_story1.png",
+   "w": 146,
+   "h": 9
+  },
+  "sym_star": {
+   "file": "sym_star.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_circle": {
+   "file": "sym_circle.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_square": {
+   "file": "sym_square.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_gem": {
+   "file": "sym_gem.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_heart": {
+   "file": "sym_heart.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_diamond": {
+   "file": "sym_diamond.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_ring": {
+   "file": "sym_ring.png",
+   "w": 16,
+   "h": 16
+  },
+  "sym_cross": {
+   "file": "sym_cross.png",
+   "w": 16,
+   "h": 16
+  },
+  "slot": {
+   "file": "slot.png",
+   "w": 24,
+   "h": 24
+  },
+  "slot_cursor": {
+   "file": "slot_cursor.png",
+   "w": 24,
+   "h": 24
+  },
+  "arrow_up": {
+   "file": "arrow_up.png",
+   "w": 13,
+   "h": 8
+  },
+  "arrow_down": {
+   "file": "arrow_down.png",
+   "w": 13,
+   "h": 8
+  },
+  "s_mode_story": {
+   "file": "s_mode_story.png",
+   "w": 81,
+   "h": 9
+  },
+  "s_mode_race": {
+   "file": "s_mode_race.png",
+   "w": 72,
+   "h": 9
+  },
+  "s_waiting": {
+   "file": "s_waiting.png",
+   "w": 152,
+   "h": 9
+  },
+  "hint_back": {
+   "file": "hint_back.png",
+   "w": 48,
+   "h": 10
+  },
+  "st_creating": {
+   "file": "st_creating.png",
+   "w": 192,
+   "h": 22
+  },
+  "st_connecting": {
+   "file": "st_connecting.png",
+   "w": 119,
+   "h": 22
+  },
+  "s_help0": {
+   "file": "s_help0.png",
+   "w": 116,
+   "h": 9
+  },
+  "s_help1": {
+   "file": "s_help1.png",
+   "w": 119,
+   "h": 9
+  },
+  "hint_okback": {
+   "file": "hint_okback.png",
+   "w": 88,
+   "h": 10
+  },
+  "ok_button": {
+   "file": "ok_button.png",
+   "w": 72,
+   "h": 18
+  },
+  "bg_congrats": {
+   "file": "bg_congrats.png",
+   "w": 426,
+   "h": 240
+  },
+  "ps_box": {
+   "file": "ps_box.png",
+   "w": 130,
+   "h": 22
+  },
+  "press_start": {
+   "file": "press_start.png",
+   "w": 115,
+   "h": 11
+  },
+  "name_sonic": {
+   "file": "name_sonic.png",
+   "w": 59,
+   "h": 22
+  },
+  "art_sonic": {
+   "file": "art_sonic.png",
+   "w": 71,
+   "h": 104
+  },
+  "name_tails": {
+   "file": "name_tails.png",
+   "w": 57,
+   "h": 22
+  },
+  "art_tails": {
+   "file": "art_tails.png",
+   "w": 75,
+   "h": 95
+  },
+  "name_knuckles": {
+   "file": "name_knuckles.png",
+   "w": 71,
+   "h": 22
+  },
+  "art_knuckles": {
+   "file": "art_knuckles.png",
+   "w": 72,
+   "h": 102
+  },
+  "name_amy": {
+   "file": "name_amy.png",
+   "w": 44,
+   "h": 22
+  },
+  "art_amy": {
+   "file": "art_amy.png",
+   "w": 75,
+   "h": 98
+  },
+  "name_shadow": {
+   "file": "name_shadow.png",
+   "w": 82,
+   "h": 22
+  },
+  "art_shadow": {
+   "file": "art_shadow.png",
+   "w": 64,
+   "h": 101
+  },
+  "mw_41": {
+   "file": "mw_41.png",
+   "w": 11,
+   "h": 11
+  },
+  "mw_42": {
+   "file": "mw_42.png",
+   "w": 9,
+   "h": 12
+  },
+  "mw_43": {
+   "file": "mw_43.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_44": {
+   "file": "mw_44.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_45": {
+   "file": "mw_45.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_46": {
+   "file": "mw_46.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_47": {
+   "file": "mw_47.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_48": {
+   "file": "mw_48.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_49": {
+   "file": "mw_49.png",
+   "w": 4,
+   "h": 11
+  },
+  "mw_4a": {
+   "file": "mw_4a.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_4b": {
+   "file": "mw_4b.png",
+   "w": 10,
+   "h": 12
+  },
+  "mw_4c": {
+   "file": "mw_4c.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_4d": {
+   "file": "mw_4d.png",
+   "w": 12,
+   "h": 11
+  },
+  "mw_4e": {
+   "file": "mw_4e.png",
+   "w": 11,
+   "h": 11
+  },
+  "mw_4f": {
+   "file": "mw_4f.png",
+   "w": 11,
+   "h": 11
+  },
+  "mw_50": {
+   "file": "mw_50.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_51": {
+   "file": "mw_51.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_52": {
+   "file": "mw_52.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_53": {
+   "file": "mw_53.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_54": {
+   "file": "mw_54.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_55": {
+   "file": "mw_55.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_56": {
+   "file": "mw_56.png",
+   "w": 11,
+   "h": 11
+  },
+  "mw_57": {
+   "file": "mw_57.png",
+   "w": 12,
+   "h": 11
+  },
+  "mw_58": {
+   "file": "mw_58.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_59": {
+   "file": "mw_59.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_5a": {
+   "file": "mw_5a.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_30": {
+   "file": "mw_30.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_31": {
+   "file": "mw_31.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_32": {
+   "file": "mw_32.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_33": {
+   "file": "mw_33.png",
+   "w": 9,
+   "h": 12
+  },
+  "mw_34": {
+   "file": "mw_34.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_35": {
+   "file": "mw_35.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_36": {
+   "file": "mw_36.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_37": {
+   "file": "mw_37.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_38": {
+   "file": "mw_38.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_39": {
+   "file": "mw_39.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_25": {
+   "file": "mw_25.png",
+   "w": 10,
+   "h": 11
+  },
+  "mw_27": {
+   "file": "mw_27.png",
+   "w": 4,
+   "h": 11
+  },
+  "mw_28": {
+   "file": "mw_28.png",
+   "w": 5,
+   "h": 11
+  },
+  "mw_29": {
+   "file": "mw_29.png",
+   "w": 5,
+   "h": 11
+  },
+  "mw_2b": {
+   "file": "mw_2b.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_2c": {
+   "file": "mw_2c.png",
+   "w": 4,
+   "h": 11
+  },
+  "mw_2d": {
+   "file": "mw_2d.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_2e": {
+   "file": "mw_2e.png",
+   "w": 4,
+   "h": 11
+  },
+  "mw_2f": {
+   "file": "mw_2f.png",
+   "w": 6,
+   "h": 11
+  },
+  "mw_3a": {
+   "file": "mw_3a.png",
+   "w": 4,
+   "h": 11
+  },
+  "mw_3d": {
+   "file": "mw_3d.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_5f": {
+   "file": "mw_5f.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_3f": {
+   "file": "mw_3f.png",
+   "w": 9,
+   "h": 11
+  },
+  "mw_21": {
+   "file": "mw_21.png",
+   "w": 4,
+   "h": 11
+  },
+  "sr_30": {
+   "file": "sr_30.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_31": {
+   "file": "sr_31.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_32": {
+   "file": "sr_32.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_33": {
+   "file": "sr_33.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_34": {
+   "file": "sr_34.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_35": {
+   "file": "sr_35.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_36": {
+   "file": "sr_36.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_37": {
+   "file": "sr_37.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_38": {
+   "file": "sr_38.png",
+   "w": 9,
+   "h": 9
+  },
+  "sr_39": {
+   "file": "sr_39.png",
+   "w": 9,
+   "h": 9
+  },
+  "to_47": {
+   "file": "to_47.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_41": {
+   "file": "to_41.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_4d": {
+   "file": "to_4d.png",
+   "w": 17,
+   "h": 14
+  },
+  "to_45": {
+   "file": "to_45.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_4f": {
+   "file": "to_4f.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_56": {
+   "file": "to_56.png",
+   "w": 15,
+   "h": 14
+  },
+  "to_52": {
+   "file": "to_52.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_54": {
+   "file": "to_54.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_49": {
+   "file": "to_49.png",
+   "w": 7,
+   "h": 14
+  },
+  "to_55": {
+   "file": "to_55.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_4e": {
+   "file": "to_4e.png",
+   "w": 14,
+   "h": 14
+  },
+  "to_43": {
+   "file": "to_43.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_50": {
+   "file": "to_50.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_4c": {
+   "file": "to_4c.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_53": {
+   "file": "to_53.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_44": {
+   "file": "to_44.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_42": {
+   "file": "to_42.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_57": {
+   "file": "to_57.png",
+   "w": 17,
+   "h": 14
+  },
+  "to_4b": {
+   "file": "to_4b.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_21": {
+   "file": "to_21.png",
+   "w": 7,
+   "h": 14
+  },
+  "to_59": {
+   "file": "to_59.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_46": {
+   "file": "to_46.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_48": {
+   "file": "to_48.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_4a": {
+   "file": "to_4a.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_51": {
+   "file": "to_51.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_58": {
+   "file": "to_58.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_5a": {
+   "file": "to_5a.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_30": {
+   "file": "to_30.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_31": {
+   "file": "to_31.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_32": {
+   "file": "to_32.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_33": {
+   "file": "to_33.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_34": {
+   "file": "to_34.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_35": {
+   "file": "to_35.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_36": {
+   "file": "to_36.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_37": {
+   "file": "to_37.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_38": {
+   "file": "to_38.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_39": {
+   "file": "to_39.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_2d": {
+   "file": "to_2d.png",
+   "w": 10,
+   "h": 14
+  },
+  "to_2e": {
+   "file": "to_2e.png",
+   "w": 7,
+   "h": 14
+  },
+  "to_3a": {
+   "file": "to_3a.png",
+   "w": 7,
+   "h": 14
+  },
+  "to_3f": {
+   "file": "to_3f.png",
+   "w": 13,
+   "h": 14
+  },
+  "to_27": {
+   "file": "to_27.png",
+   "w": 7,
+   "h": 14
+  },
+  "tw_41": {
+   "file": "tw_41.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_42": {
+   "file": "tw_42.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_43": {
+   "file": "tw_43.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_44": {
+   "file": "tw_44.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_45": {
+   "file": "tw_45.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_46": {
+   "file": "tw_46.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_47": {
+   "file": "tw_47.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_48": {
+   "file": "tw_48.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_49": {
+   "file": "tw_49.png",
+   "w": 7,
+   "h": 14
+  },
+  "tw_4a": {
+   "file": "tw_4a.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_4b": {
+   "file": "tw_4b.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_4c": {
+   "file": "tw_4c.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_4d": {
+   "file": "tw_4d.png",
+   "w": 17,
+   "h": 14
+  },
+  "tw_4e": {
+   "file": "tw_4e.png",
+   "w": 14,
+   "h": 14
+  },
+  "tw_4f": {
+   "file": "tw_4f.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_50": {
+   "file": "tw_50.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_51": {
+   "file": "tw_51.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_52": {
+   "file": "tw_52.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_53": {
+   "file": "tw_53.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_54": {
+   "file": "tw_54.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_55": {
+   "file": "tw_55.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_56": {
+   "file": "tw_56.png",
+   "w": 15,
+   "h": 14
+  },
+  "tw_57": {
+   "file": "tw_57.png",
+   "w": 17,
+   "h": 14
+  },
+  "tw_58": {
+   "file": "tw_58.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_59": {
+   "file": "tw_59.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_5a": {
+   "file": "tw_5a.png",
+   "w": 13,
+   "h": 14
+  },
+  "tw_2e": {
+   "file": "tw_2e.png",
+   "w": 7,
+   "h": 14
+  },
+  "sf_53": {
+   "file": "sf_53.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_4f": {
+   "file": "sf_4f.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_4e": {
+   "file": "sf_4e.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_49": {
+   "file": "sf_49.png",
+   "w": 5,
+   "h": 9
+  },
+  "sf_43": {
+   "file": "sf_43.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_54": {
+   "file": "sf_54.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_48": {
+   "file": "sf_48.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_45": {
+   "file": "sf_45.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_44": {
+   "file": "sf_44.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_47": {
+   "file": "sf_47.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_41": {
+   "file": "sf_41.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_52": {
+   "file": "sf_52.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_4d": {
+   "file": "sf_4d.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_42": {
+   "file": "sf_42.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_57": {
+   "file": "sf_57.png",
+   "w": 10,
+   "h": 9
+  },
+  "sf_59": {
+   "file": "sf_59.png",
+   "w": 10,
+   "h": 9
+  },
+  "sf_4b": {
+   "file": "sf_4b.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_55": {
+   "file": "sf_55.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_50": {
+   "file": "sf_50.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_22": {
+   "file": "sf_22.png",
+   "w": 5,
+   "h": 9
+  },
+  "sf_4c": {
+   "file": "sf_4c.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_46": {
+   "file": "sf_46.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_56": {
+   "file": "sf_56.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_4a": {
+   "file": "sf_4a.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_51": {
+   "file": "sf_51.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_58": {
+   "file": "sf_58.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_5a": {
+   "file": "sf_5a.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_30": {
+   "file": "sf_30.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_31": {
+   "file": "sf_31.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_32": {
+   "file": "sf_32.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_33": {
+   "file": "sf_33.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_34": {
+   "file": "sf_34.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_35": {
+   "file": "sf_35.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_36": {
+   "file": "sf_36.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_37": {
+   "file": "sf_37.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_38": {
+   "file": "sf_38.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_39": {
+   "file": "sf_39.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_2e": {
+   "file": "sf_2e.png",
+   "w": 4,
+   "h": 9
+  },
+  "sf_2c": {
+   "file": "sf_2c.png",
+   "w": 4,
+   "h": 9
+  },
+  "sf_3a": {
+   "file": "sf_3a.png",
+   "w": 4,
+   "h": 9
+  },
+  "sf_2f": {
+   "file": "sf_2f.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_21": {
+   "file": "sf_21.png",
+   "w": 4,
+   "h": 9
+  },
+  "sf_3f": {
+   "file": "sf_3f.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_2d": {
+   "file": "sf_2d.png",
+   "w": 6,
+   "h": 9
+  },
+  "sf_27": {
+   "file": "sf_27.png",
+   "w": 4,
+   "h": 9
+  },
+  "sf_28": {
+   "file": "sf_28.png",
+   "w": 6,
+   "h": 9
+  },
+  "sf_29": {
+   "file": "sf_29.png",
+   "w": 6,
+   "h": 9
+  },
+  "sf_25": {
+   "file": "sf_25.png",
+   "w": 9,
+   "h": 9
+  },
+  "sf_2b": {
+   "file": "sf_2b.png",
+   "w": 8,
+   "h": 9
+  },
+  "sf_26": {
+   "file": "sf_26.png",
+   "w": 9,
+   "h": 9
+  }
+ },
+ "layout": {
+  "vs": {
+   "items": {
+    "host_sel": {
+     "piece": "vs_host_sel",
+     "x": 74,
+     "y": 69
+    },
+    "host_unsel": {
+     "piece": "vs_host_unsel",
+     "x": 74,
+     "y": 69
+    },
+    "join_sel": {
+     "piece": "vs_join_sel",
+     "x": 83,
+     "y": 85
+    },
+    "join_unsel": {
+     "piece": "vs_join_unsel",
+     "x": 83,
+     "y": 85
+    }
+   },
+   "caption": {
+    "host": [
+     {
+      "piece": "vs_cap_host_0",
+      "x": 124,
+      "y": 193
+     },
+     {
+      "piece": "vs_cap_host_1",
+      "x": 140,
+      "y": 208
+     }
+    ],
+    "join": [
+     {
+      "piece": "vs_cap_join_0",
+      "x": 125,
+      "y": 193
+     },
+     {
+      "piece": "vs_cap_join_1",
+      "x": 130,
+      "y": 208
+     }
+    ]
+   },
+   "caption_box": {
+    "piece": "caption_box",
+    "x": 102,
+    "y": 183
+   }
+  },
+  "titles": {
+   "select_a_mode": {
+    "piece": "t_select_a_mode",
+    "x": 47,
+    "y": 30
+   },
+   "your_room_code": {
+    "piece": "t_your_room_code",
+    "x": 41,
+    "y": 30
+   },
+   "enter_room_code": {
+    "piece": "t_enter_room_code",
+    "x": 35,
+    "y": 28
+   },
+   "congratulations": {
+    "piece": "t_congratulations",
+    "x": 36,
+    "y": 40
+   },
+   "spectating": {
+    "piece": "t_spectating",
+    "x": 160,
+    "y": 26
+   },
+   "spectating_note": "drawn over the stage frame at the top centre; blinks (draw / skip)"
+  },
+  "mode": {
+   "items": {
+    "race_sel": {
+     "piece": "m_race_sel",
+     "x": 101,
+     "y": 57
+    },
+    "race_unsel": {
+     "piece": "m_race_unsel",
+     "x": 101,
+     "y": 57
+    },
+    "story_sel": {
+     "piece": "m_story_sel",
+     "x": 96,
+     "y": 73
+    },
+    "story_unsel": {
+     "piece": "m_story_unsel",
+     "x": 96,
+     "y": 73
+    }
+   },
+   "desc": {
+    "race": [
+     {
+      "piece": "s_race0",
+      "x": 48,
+      "y": 92
+     },
+     {
+      "piece": "s_race1",
+      "x": 40,
+      "y": 103
+     }
+    ],
+    "story": [
+     {
+      "piece": "s_story0",
+      "x": 25,
+      "y": 92
+     },
+     {
+      "piece": "s_story1",
+      "x": 47,
+      "y": 103
+     }
+    ]
+   }
+  },
+  "slots": {
+   "x0": 63,
+   "step": 30,
+   "size": 24,
+   "cursor": "slot_cursor piece instead of slot (yellow ring, black fill)",
+   "symbol_offset": [
+    4,
+    4
+   ],
+   "empty_dash": {
+    "x": 7,
+    "y": 11,
+    "w": 10,
+    "h": 2,
+    "colour": [
+     156,
+     156,
+     156
+    ]
+   },
+   "symbols": [
+    "star",
+    "circle",
+    "square",
+    "gem",
+    "heart",
+    "diamond",
+    "ring",
+    "cross"
+   ],
+   "code_symbols": [
+    "square",
+    "gem",
+    "circle",
+    "star"
+   ],
+   "arrows": "cursor slot centre sx = x0 + cursor*step + 12: arrow_up at (sx - 4, y - 9 - 1), arrow_down at (sx - 4, y + 24 + 1)"
+  },
+  "room": {
+   "y_slots": 52,
+   "mode_story": {
+    "piece": "s_mode_story",
+    "x": 80,
+    "y": 84
+   },
+   "mode_race": {
+    "piece": "s_mode_race",
+    "x": 84,
+    "y": 84
+   },
+   "waiting": {
+    "piece": "s_waiting",
+    "y": 98,
+    "cx": 120,
+    "number_gap": 4,
+    "rule": "w = waiting.w + 4 + small_width(n) + 2; waiting at cx - w//2; number (small font, small_red when n <= 10) right after it, 4px gap"
+   },
+   "hint_back": {
+    "piece": "hint_back",
+    "x": 96,
+    "y": 114
+   }
+  },
+  "status": {
+   "creating": {
+    "piece": "st_creating",
+    "x": 226,
+    "y": 210
+   },
+   "connecting": {
+    "piece": "st_connecting",
+    "x": 299,
+    "y": 210
+   },
+   "note": "one caption box, 8px from the right and bottom edges; nothing is drawn while waiting/connected"
+  },
+  "search": {
+   "title": {
+    "font": "title_white",
+    "text": "SEARCHING FOR ROOM",
+    "y": 30,
+    "cx": 120,
+    "rule": "x = cx - title_width(\"SEARCHING FOR ROOM\")//2 (without dots), then draw the text with 0-3 trailing dots from that x, so the title never moves"
+   },
+   "y_slots": 52,
+   "hint_back": {
+    "piece": "hint_back",
+    "x": 96,
+    "y": 88
+   }
+  },
+  "enter": {
+   "y_slots": 56,
+   "help": [
+    {
+     "piece": "s_help0",
+     "x": 62,
+     "y": 96
+    },
+    {
+     "piece": "s_help1",
+     "x": 61,
+     "y": 107
+    }
+   ],
+   "hint_okback": {
+    "piece": "hint_okback",
+    "x": 76,
+    "y": 122
+   }
+  },
+  "error": {
+   "panel": {
+    "x": 81,
+    "y": 70,
+    "w": 264,
+    "h": 100,
+    "rule": "fill (255,205,0); rows 4..h-5 with ((j-4)//2) % 2 == 0 get a (255,230,41) line from x+4 to x+w-5 (op2 popup stripes)"
+   },
+   "title": {
+    "font": "title_orange",
+    "cx": 213,
+    "y": 80,
+    "max_chars": 22
+   },
+   "body": {
+    "font": "small",
+    "cx": 213,
+    "y": [
+     108,
+     119
+    ],
+    "max_chars": 26
+   },
+   "ok_button": {
+    "piece": "ok_button",
+    "x": 177,
+    "y": 142
+   }
+  },
+  "congrats": {
+   "names": {
+    "x0": 36,
+    "gap": 8,
+    "bottom": 54,
+    "rule": "player 1 then player 2: name piece at (x, 54 - h); x += w + 8"
+   },
+   "arts": {
+    "panel_x": 278,
+    "gap": 2,
+    "rule": "total = w1 + 2 + w2; x = 278 + (148 - total)//2; feet line base = 60 + (180 + max(h1, h2))//2; each art at (x, base - h); x += w + 2"
+   },
+   "press_start": {
+    "box": {
+     "piece": "ps_box",
+     "x": 74,
+     "y": 206
+    },
+    "text": {
+     "piece": "press_start",
+     "x": 82,
+     "y": 212
+    }
+   }
+  }
+ },
+ "fonts": {
+  "menu_on_white": {
+   "pitch": 9.5,
+   "ink": [
+    16,
+    16,
+    16
+   ],
+   "ground": [
+    255,
+    255,
+    255
+   ],
+   "glyphs": {
+    "A": {
+     "piece": "mw_41",
+     "off": -0.75
+    },
+    "B": {
+     "piece": "mw_42",
+     "off": 0.5
+    },
+    "C": {
+     "piece": "mw_43",
+     "off": -0.25
+    },
+    "D": {
+     "piece": "mw_44",
+     "off": -0.25
+    },
+    "E": {
+     "piece": "mw_45",
+     "off": 0.25
+    },
+    "F": {
+     "piece": "mw_46",
+     "off": 0.25
+    },
+    "G": {
+     "piece": "mw_47",
+     "off": 0.25
+    },
+    "H": {
+     "piece": "mw_48",
+     "off": -0.25
+    },
+    "I": {
+     "piece": "mw_49",
+     "off": 2.75
+    },
+    "J": {
+     "piece": "mw_4a",
+     "off": 0.25
+    },
+    "K": {
+     "piece": "mw_4b",
+     "off": 0.0
+    },
+    "L": {
+     "piece": "mw_4c",
+     "off": 0.25
+    },
+    "M": {
+     "piece": "mw_4d",
+     "off": -1.25
+    },
+    "N": {
+     "piece": "mw_4e",
+     "off": -0.75
+    },
+    "O": {
+     "piece": "mw_4f",
+     "off": -0.75
+    },
+    "P": {
+     "piece": "mw_50",
+     "off": 0.25
+    },
+    "Q": {
+     "piece": "mw_51",
+     "off": 0.25
+    },
+    "R": {
+     "piece": "mw_52",
+     "off": 0.25
+    },
+    "S": {
+     "piece": "mw_53",
+     "off": -0.25
+    },
+    "T": {
+     "piece": "mw_54",
+     "off": -0.25
+    },
+    "U": {
+     "piece": "mw_55",
+     "off": -0.25
+    },
+    "V": {
+     "piece": "mw_56",
+     "off": -0.75
+    },
+    "W": {
+     "piece": "mw_57",
+     "off": -1.25
+    },
+    "X": {
+     "piece": "mw_58",
+     "off": -0.25
+    },
+    "Y": {
+     "piece": "mw_59",
+     "off": -0.25
+    },
+    "Z": {
+     "piece": "mw_5a",
+     "off": 0.25
+    },
+    "0": {
+     "piece": "mw_30",
+     "off": 0.25
+    },
+    "1": {
+     "piece": "mw_31",
+     "off": 0.25
+    },
+    "2": {
+     "piece": "mw_32",
+     "off": 0.25
+    },
+    "3": {
+     "piece": "mw_33",
+     "off": 0.0
+    },
+    "4": {
+     "piece": "mw_34",
+     "off": 0.25
+    },
+    "5": {
+     "piece": "mw_35",
+     "off": 0.25
+    },
+    "6": {
+     "piece": "mw_36",
+     "off": 0.25
+    },
+    "7": {
+     "piece": "mw_37",
+     "off": 0.25
+    },
+    "8": {
+     "piece": "mw_38",
+     "off": 0.25
+    },
+    "9": {
+     "piece": "mw_39",
+     "off": -0.25
+    },
+    "%": {
+     "piece": "mw_25",
+     "off": -0.25
+    },
+    "'": {
+     "piece": "mw_27",
+     "off": 2.75
+    },
+    "(": {
+     "piece": "mw_28",
+     "off": 2.25
+    },
+    ")": {
+     "piece": "mw_29",
+     "off": 2.25
+    },
+    "+": {
+     "piece": "mw_2b",
+     "off": 0.25
+    },
+    ",": {
+     "piece": "mw_2c",
+     "off": 2.75
+    },
+    "-": {
+     "piece": "mw_2d",
+     "off": 0.25
+    },
+    ".": {
+     "piece": "mw_2e",
+     "off": 2.75
+    },
+    "/": {
+     "piece": "mw_2f",
+     "off": 1.75
+    },
+    ":": {
+     "piece": "mw_3a",
+     "off": 2.75
+    },
+    "=": {
+     "piece": "mw_3d",
+     "off": 0.25
+    },
+    "_": {
+     "piece": "mw_5f",
+     "off": 0.25
+    },
+    "?": {
+     "piece": "mw_3f",
+     "off": 0.25
+    },
+    "!": {
+     "piece": "mw_21",
+     "off": 2.75
+    }
+   },
+   "ramp": [
+    [
+     [
+      172,
+      172,
+      172
+     ],
+     0.3333333333333333
+    ],
+    [
+     [
+      98,
+      98,
+      98
+     ],
+     0.6666666666666666
+    ],
+    [
+     [
+      16,
+      16,
+      16
+     ],
+     1.0
+    ]
+   ]
+  },
+  "small_red": {
+   "glyphs": {
+    "0": "sr_30",
+    "1": "sr_31",
+    "2": "sr_32",
+    "3": "sr_33",
+    "4": "sr_34",
+    "5": "sr_35",
+    "6": "sr_36",
+    "7": "sr_37",
+    "8": "sr_38",
+    "9": "sr_39"
+   },
+   "rule": "same as small"
+  },
+  "title_white": {
+   "glyphs": {
+    "A": {
+     "piece": "tw_41",
+     "w": 9
+    },
+    "B": {
+     "piece": "tw_42",
+     "w": 9
+    },
+    "C": {
+     "piece": "tw_43",
+     "w": 9
+    },
+    "D": {
+     "piece": "tw_44",
+     "w": 9
+    },
+    "E": {
+     "piece": "tw_45",
+     "w": 9
+    },
+    "F": {
+     "piece": "tw_46",
+     "w": 9
+    },
+    "G": {
+     "piece": "tw_47",
+     "w": 9
+    },
+    "H": {
+     "piece": "tw_48",
+     "w": 9
+    },
+    "I": {
+     "piece": "tw_49",
+     "w": 3
+    },
+    "J": {
+     "piece": "tw_4a",
+     "w": 9
+    },
+    "K": {
+     "piece": "tw_4b",
+     "w": 9
+    },
+    "L": {
+     "piece": "tw_4c",
+     "w": 9
+    },
+    "M": {
+     "piece": "tw_4d",
+     "w": 13
+    },
+    "N": {
+     "piece": "tw_4e",
+     "w": 10
+    },
+    "O": {
+     "piece": "tw_4f",
+     "w": 9
+    },
+    "P": {
+     "piece": "tw_50",
+     "w": 9
+    },
+    "Q": {
+     "piece": "tw_51",
+     "w": 9
+    },
+    "R": {
+     "piece": "tw_52",
+     "w": 9
+    },
+    "S": {
+     "piece": "tw_53",
+     "w": 9
+    },
+    "T": {
+     "piece": "tw_54",
+     "w": 9
+    },
+    "U": {
+     "piece": "tw_55",
+     "w": 9
+    },
+    "V": {
+     "piece": "tw_56",
+     "w": 11
+    },
+    "W": {
+     "piece": "tw_57",
+     "w": 13
+    },
+    "X": {
+     "piece": "tw_58",
+     "w": 9
+    },
+    "Y": {
+     "piece": "tw_59",
+     "w": 9
+    },
+    "Z": {
+     "piece": "tw_5a",
+     "w": 9
+    },
+    ".": {
+     "piece": "tw_2e",
+     "w": 3
+    }
+   },
+   "gap": 2,
+   "space": 10,
+   "ring": [
+    57,
+    57,
+    57
+   ],
+   "fill": [
+    255,
+    255,
+    255
+   ],
+   "rule": "as title_orange"
+  },
+  "title_orange": {
+   "glyphs": {
+    "G": {
+     "piece": "to_47",
+     "w": 9
+    },
+    "A": {
+     "piece": "to_41",
+     "w": 9
+    },
+    "M": {
+     "piece": "to_4d",
+     "w": 13
+    },
+    "E": {
+     "piece": "to_45",
+     "w": 9
+    },
+    "O": {
+     "piece": "to_4f",
+     "w": 9
+    },
+    "V": {
+     "piece": "to_56",
+     "w": 11
+    },
+    "R": {
+     "piece": "to_52",
+     "w": 9
+    },
+    "T": {
+     "piece": "to_54",
+     "w": 9
+    },
+    "I": {
+     "piece": "to_49",
+     "w": 3
+    },
+    "U": {
+     "piece": "to_55",
+     "w": 9
+    },
+    "N": {
+     "piece": "to_4e",
+     "w": 10
+    },
+    "C": {
+     "piece": "to_43",
+     "w": 9
+    },
+    "P": {
+     "piece": "to_50",
+     "w": 9
+    },
+    "L": {
+     "piece": "to_4c",
+     "w": 9
+    },
+    "S": {
+     "piece": "to_53",
+     "w": 9
+    },
+    "D": {
+     "piece": "to_44",
+     "w": 9
+    },
+    "B": {
+     "piece": "to_42",
+     "w": 9
+    },
+    "W": {
+     "piece": "to_57",
+     "w": 13
+    },
+    "K": {
+     "piece": "to_4b",
+     "w": 9
+    },
+    "!": {
+     "piece": "to_21",
+     "w": 3
+    },
+    "Y": {
+     "piece": "to_59",
+     "w": 9
+    },
+    "F": {
+     "piece": "to_46",
+     "w": 9
+    },
+    "H": {
+     "piece": "to_48",
+     "w": 9
+    },
+    "J": {
+     "piece": "to_4a",
+     "w": 9
+    },
+    "Q": {
+     "piece": "to_51",
+     "w": 9
+    },
+    "X": {
+     "piece": "to_58",
+     "w": 9
+    },
+    "Z": {
+     "piece": "to_5a",
+     "w": 9
+    },
+    "0": {
+     "piece": "to_30",
+     "w": 9
+    },
+    "1": {
+     "piece": "to_31",
+     "w": 9
+    },
+    "2": {
+     "piece": "to_32",
+     "w": 9
+    },
+    "3": {
+     "piece": "to_33",
+     "w": 9
+    },
+    "4": {
+     "piece": "to_34",
+     "w": 9
+    },
+    "5": {
+     "piece": "to_35",
+     "w": 9
+    },
+    "6": {
+     "piece": "to_36",
+     "w": 9
+    },
+    "7": {
+     "piece": "to_37",
+     "w": 9
+    },
+    "8": {
+     "piece": "to_38",
+     "w": 9
+    },
+    "9": {
+     "piece": "to_39",
+     "w": 9
+    },
+    "-": {
+     "piece": "to_2d",
+     "w": 6
+    },
+    ".": {
+     "piece": "to_2e",
+     "w": 3
+    },
+    ":": {
+     "piece": "to_3a",
+     "w": 3
+    },
+    "?": {
+     "piece": "to_3f",
+     "w": 9
+    },
+    "'": {
+     "piece": "to_27",
+     "w": 3
+    }
+   },
+   "gap": 2,
+   "space": 10,
+   "ring": [
+    0,
+    0,
+    0
+   ],
+   "fill": [
+    255,
+    98,
+    0
+   ],
+   "rule": "glyph cell widths w + 2 gap (space 10), string width = sum - 2 + 4; piece of glyph at cell x - 0 (pieces include their 2px ring); draw all ring pixels of the string first, then all fill pixels (a fill never loses to a neighbour ring)"
+  },
+  "small": {
+   "glyphs": {
+    "S": "sf_53",
+    "O": "sf_4f",
+    "N": "sf_4e",
+    "I": "sf_49",
+    "C": "sf_43",
+    "T": "sf_54",
+    "H": "sf_48",
+    "E": "sf_45",
+    "D": "sf_44",
+    "G": "sf_47",
+    "A": "sf_41",
+    "R": "sf_52",
+    "M": "sf_4d",
+    "B": "sf_42",
+    "W": "sf_57",
+    "Y": "sf_59",
+    "K": "sf_4b",
+    "U": "sf_55",
+    "P": "sf_50",
+    "\"": "sf_22",
+    "L": "sf_4c",
+    "F": "sf_46",
+    "V": "sf_56",
+    "J": "sf_4a",
+    "Q": "sf_51",
+    "X": "sf_58",
+    "Z": "sf_5a",
+    "0": "sf_30",
+    "1": "sf_31",
+    "2": "sf_32",
+    "3": "sf_33",
+    "4": "sf_34",
+    "5": "sf_35",
+    "6": "sf_36",
+    "7": "sf_37",
+    "8": "sf_38",
+    "9": "sf_39",
+    ".": "sf_2e",
+    ",": "sf_2c",
+    ":": "sf_3a",
+    "/": "sf_2f",
+    "!": "sf_21",
+    "?": "sf_3f",
+    "-": "sf_2d",
+    "'": "sf_27",
+    "(": "sf_28",
+    ")": "sf_29",
+    "%": "sf_25",
+    "+": "sf_2b",
+    "&": "sf_26"
+   },
+   "space": 5,
+   "rule": "left to right: glyph at x, then x += glyph.w - 1 (rims share a column); a glyph writes its white rim only where the string has nothing yet and its ink always; space adds 5; string width = sum + 1; centred strings start at cx - (width + 2)//2"
+  },
+  "blend_rule": "menu/caption glyphs: char i at round_half_even(x + i*pitch + off); each glyph pixel blends: q = ramp[colour], dst = nearest5bit(dst*(1-q) + ink*q)"
+ }
+}

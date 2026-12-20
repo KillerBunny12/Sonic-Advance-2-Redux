@@ -153,7 +153,12 @@ void sub_806E7C0(struct SpecialStageWorld *world)
         *unk94++ = I(-(temp4 << 2)) * worldScale;
     }
 
+#if PORTABLE
+    // the HBlank copy also reads the line after the last one
+    world->bgTransforms = EwramMalloc((DISPLAY_HEIGHT + 1) * sizeof(BgAffineReg));
+#else
     world->bgTransforms = EwramMalloc(DISPLAY_HEIGHT * sizeof(BgAffineReg));
+#endif
     gBgOffsetsHBlankPrimary = world->bgTransforms;
     gBgOffsetsPrimary = world->bgTransforms;
     gBgOffsetsSecondary = world->bgTransforms;
@@ -295,6 +300,16 @@ void sub_806EBF4(Task *t)
     }
 
     if (world->bgTransforms != NULL) {
+#ifdef BUG_FIX
+        // the stage that follows would otherwise write its scroll lines into the freed buffer and keep
+        // copying them from it
+        gBgOffsetsPrimary = &gBgOffsetsBuffer[0];
+        gBgOffsetsSecondary = &gBgOffsetsBuffer[1];
+        gBgOffsetsHBlankPrimary = &gBgOffsetsBuffer[0];
+        gBgOffsetsHBlankSecondary = &gBgOffsetsBuffer[1];
+        gFlags &= ~FLAGS_EXECUTE_HBLANK_COPY;
+        DmaStop(0);
+#endif
         EwramFree(world->bgTransforms);
     }
 }

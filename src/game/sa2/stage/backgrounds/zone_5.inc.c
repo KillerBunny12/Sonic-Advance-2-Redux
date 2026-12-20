@@ -51,6 +51,50 @@ void HBlankCB_FixCloudRendering(int_vcount vcount)
 }
 #endif
 
+#if WIDESCREEN_HACK
+// The mountain picture is only 256 pixels wide, so past x 256 the wide screen showed its left edge again.
+// BG3 is made 512 wide (wide stage maps are stored as 64-tile rows): the right half repeats
+// columns 14..31 in the mountain rows, which joins cleanly after column 31, and the sky and
+// cloud rows just repeat the left half. The map is rewritten from the snapshot every frame, so any other
+// change to BG3's map in this zone would be undone. The mountain rows must keep a horizontal scroll of 0:
+// past the second repeat they jump back to column 0.
+#define SKY_CANYON_MTN_ROW_FIRST 4
+#define SKY_CANYON_MTN_ROW_LAST  11
+#define SKY_CANYON_MTN_COL_FROM  14
+
+static u16 sSkyCanyonBg3Map[32 * 32];
+
+static void SkyCanyonWidenBg3(void)
+{
+    u16 *vram = (u16 *)BG_SCREEN_ADDR(CAM_SCREENBASE_BACK_B);
+    s32 x, y;
+
+    if (!sSkyCanyonBg3Ready) {
+        // wait until the 256-wide map has been copied in
+        if (vram[SKY_CANYON_MTN_ROW_FIRST * 32] == 0) {
+            return;
+        }
+        for (x = 0; x < 32 * 32; x++) {
+            sSkyCanyonBg3Map[x] = vram[x];
+        }
+        sSkyCanyonBg3Ready = TRUE;
+    }
+
+    for (y = 0; y < 32; y++) {
+        for (x = 0; x < 64; x++) {
+            s32 src = x % 32;
+            if (x >= 32 && y >= SKY_CANYON_MTN_ROW_FIRST && y <= SKY_CANYON_MTN_ROW_LAST) {
+                src = SKY_CANYON_MTN_COL_FROM + (x - 32) % (32 - SKY_CANYON_MTN_COL_FROM);
+            }
+            vram[y * 64 + x] = sSkyCanyonBg3Map[y * 32 + src];
+        }
+    }
+
+    gBgCntRegs[3] = (gBgCntRegs[3] & ~BGCNT_TXT512x512) | BGCNT_TXT512x256;
+    gPortFullWideMap |= (1 << 3);
+}
+#endif
+
 #define BG_CLOUD_START_Y 96
 
 void StageBgUpdate_Zone5Acts12(s32 UNUSED cameraX, s32 UNUSED cameraY)
@@ -60,6 +104,9 @@ void StageBgUpdate_Zone5Acts12(s32 UNUSED cameraX, s32 UNUSED cameraY)
     gBgScrollRegs[0][0]++;
     gBgScrollRegs[3][0] = 0;
     num = gStageTime * 2;
+#if WIDESCREEN_HACK
+    SkyCanyonWidenBg3();
+#endif
 
     if (IS_SINGLE_PLAYER) {
         gFlags = gFlags | FLAGS_EXECUTE_HBLANK_COPY;

@@ -210,6 +210,10 @@ void CreateEggSaucer(void)
 
     gDispCnt |= 0x100;
     gBgCntRegs[0] = 0x560D;
+#if PORTABLE
+    // the saucer is drawn into a 512-wide layer that the wide screen can see past 256 pixels of
+    gPortFullWideMap |= 1;
+#endif
     gBgScrollRegs[0][0] = 0;
     gBgScrollRegs[0][1] = 0;
 
@@ -1814,4 +1818,7 @@ void TaskDestructor_EggSaucerMain(Task *t)
     EggSaucer *boss = TASK_DATA(t);
     VramFree(boss->vram);
     gActiveBossTask = NULL;
+#if PORTABLE
+    gPortFullWideMap &= ~1;
+#endif
 }

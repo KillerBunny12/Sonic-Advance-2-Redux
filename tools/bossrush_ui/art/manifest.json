@@ -1,0 +1,2124 @@
+{
+ "pieces": {
+  "name_sonic": {
+   "file": "name_sonic.png",
+   "w": 59,
+   "h": 22
+  },
+  "art_sonic": {
+   "file": "art_sonic.png",
+   "w": 71,
+   "h": 104
+  },
+  "full_sonic": {
+   "file": "full_sonic.png",
+   "w": 140,
+   "h": 9
+  },
+  "name_tails": {
+   "file": "name_tails.png",
+   "w": 57,
+   "h": 22
+  },
+  "art_tails": {
+   "file": "art_tails.png",
+   "w": 75,
+   "h": 95
+  },
+  "full_tails": {
+   "file": "full_tails.png",
+   "w": 141,
+   "h": 10
+  },
+  "name_knuckles": {
+   "file": "name_knuckles.png",
+   "w": 71,
+   "h": 22
+  },
+  "art_knuckles": {
+   "file": "art_knuckles.png",
+   "w": 72,
+   "h": 102
+  },
+  "full_knuckles": {
+   "file": "full_knuckles.png",
+   "w": 143,
+   "h": 9
+  },
+  "name_amy": {
+   "file": "name_amy.png",
+   "w": 44,
+   "h": 22
+  },
+  "art_amy": {
+   "file": "art_amy.png",
+   "w": 75,
+   "h": 98
+  },
+  "full_amy": {
+   "file": "full_amy.png",
+   "w": 70,
+   "h": 9
+  },
+  "name_shadow": {
+   "file": "name_shadow.png",
+   "w": 82,
+   "h": 22
+  },
+  "art_shadow": {
+   "file": "art_shadow.png",
+   "w": 64,
+   "h": 101
+  },
+  "full_shadow": {
+   "file": "full_shadow.png",
+   "w": 152,
+   "h": 9
+  },
+  "art_rec_sonic": {
+   "file": "art_rec_sonic.png",
+   "w": 71,
+   "h": 104
+  },
+  "rd_white_0": {
+   "file": "rd_white_0.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_1": {
+   "file": "rd_white_1.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_2": {
+   "file": "rd_white_2.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_3": {
+   "file": "rd_white_3.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_4": {
+   "file": "rd_white_4.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_white_5": {
+   "file": "rd_white_5.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_white_6": {
+   "file": "rd_white_6.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_7": {
+   "file": "rd_white_7.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_8": {
+   "file": "rd_white_8.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_9": {
+   "file": "rd_white_9.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_colon": {
+   "file": "rd_white_colon.png",
+   "w": 8,
+   "h": 15
+  },
+  "rd_white_dash": {
+   "file": "rd_white_dash.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_white_slash": {
+   "file": "rd_white_slash.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_0": {
+   "file": "rd_orange_0.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_1": {
+   "file": "rd_orange_1.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_2": {
+   "file": "rd_orange_2.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_3": {
+   "file": "rd_orange_3.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_4": {
+   "file": "rd_orange_4.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_orange_5": {
+   "file": "rd_orange_5.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_orange_6": {
+   "file": "rd_orange_6.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_7": {
+   "file": "rd_orange_7.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_8": {
+   "file": "rd_orange_8.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_9": {
+   "file": "rd_orange_9.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_colon": {
+   "file": "rd_orange_colon.png",
+   "w": 8,
+   "h": 15
+  },
+  "rd_orange_dash": {
+   "file": "rd_orange_dash.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_orange_slash": {
+   "file": "rd_orange_slash.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_0": {
+   "file": "rd_tally_0.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_1": {
+   "file": "rd_tally_1.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_2": {
+   "file": "rd_tally_2.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_3": {
+   "file": "rd_tally_3.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_4": {
+   "file": "rd_tally_4.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_tally_5": {
+   "file": "rd_tally_5.png",
+   "w": 17,
+   "h": 15
+  },
+  "rd_tally_6": {
+   "file": "rd_tally_6.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_7": {
+   "file": "rd_tally_7.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_8": {
+   "file": "rd_tally_8.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_9": {
+   "file": "rd_tally_9.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_colon": {
+   "file": "rd_tally_colon.png",
+   "w": 8,
+   "h": 15
+  },
+  "rd_tally_dash": {
+   "file": "rd_tally_dash.png",
+   "w": 16,
+   "h": 15
+  },
+  "rd_tally_slash": {
+   "file": "rd_tally_slash.png",
+   "w": 16,
+   "h": 15
+  },
+  "cap_0": {
+   "file": "cap_0.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_1": {
+   "file": "cap_1.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_2": {
+   "file": "cap_2.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_3": {
+   "file": "cap_3.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_4": {
+   "file": "cap_4.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_5": {
+   "file": "cap_5.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_6": {
+   "file": "cap_6.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_7": {
+   "file": "cap_7.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_8": {
+   "file": "cap_8.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_9": {
+   "file": "cap_9.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_colon": {
+   "file": "cap_colon.png",
+   "w": 2,
+   "h": 7
+  },
+  "cap_slash": {
+   "file": "cap_slash.png",
+   "w": 8,
+   "h": 11
+  },
+  "cap_B": {
+   "file": "cap_B.png",
+   "w": 10,
+   "h": 11
+  },
+  "cap_E": {
+   "file": "cap_E.png",
+   "w": 9,
+   "h": 11
+  },
+  "cap_S": {
+   "file": "cap_S.png",
+   "w": 10,
+   "h": 11
+  },
+  "cap_T": {
+   "file": "cap_T.png",
+   "w": 10,
+   "h": 11
+  },
+  "bg_main": {
+   "file": "bg_main.png",
+   "w": 426,
+   "h": 240
+  },
+  "main_start_run_sel": {
+   "file": "main_start_run_sel.png",
+   "w": 86,
+   "h": 10
+  },
+  "main_start_run_unsel": {
+   "file": "main_start_run_unsel.png",
+   "w": 86,
+   "h": 10
+  },
+  "main_record_sel": {
+   "file": "main_record_sel.png",
+   "w": 57,
+   "h": 10
+  },
+  "main_record_unsel": {
+   "file": "main_record_unsel.png",
+   "w": 57,
+   "h": 10
+  },
+  "main_sonic_exe_sel": {
+   "file": "main_sonic_exe_sel.png",
+   "w": 85,
+   "h": 10
+  },
+  "main_sonic_exe_unsel": {
+   "file": "main_sonic_exe_unsel.png",
+   "w": 85,
+   "h": 10
+  },
+  "best_label": {
+   "file": "best_label.png",
+   "w": 108,
+   "h": 11
+  },
+  "medal_gold": {
+   "file": "medal_gold.png",
+   "w": 24,
+   "h": 24
+  },
+  "medal_silver": {
+   "file": "medal_silver.png",
+   "w": 24,
+   "h": 24
+  },
+  "medal_bronze": {
+   "file": "medal_bronze.png",
+   "w": 24,
+   "h": 24
+  },
+  "bg_setup": {
+   "file": "bg_setup.png",
+   "w": 426,
+   "h": 240
+  },
+  "bar_value_sel": {
+   "file": "bar_value_sel.png",
+   "w": 239,
+   "h": 13
+  },
+  "bar_value_unsel": {
+   "file": "bar_value_unsel.png",
+   "w": 239,
+   "h": 13
+  },
+  "bar_plain_sel": {
+   "file": "bar_plain_sel.png",
+   "w": 239,
+   "h": 13
+  },
+  "bar_plain_unsel": {
+   "file": "bar_plain_unsel.png",
+   "w": 239,
+   "h": 13
+  },
+  "arrow_l_sel": {
+   "file": "arrow_l_sel.png",
+   "w": 9,
+   "h": 9
+  },
+  "arrow_r_sel": {
+   "file": "arrow_r_sel.png",
+   "w": 9,
+   "h": 9
+  },
+  "arrow_l_unsel": {
+   "file": "arrow_l_unsel.png",
+   "w": 9,
+   "h": 9
+  },
+  "arrow_r_unsel": {
+   "file": "arrow_r_unsel.png",
+   "w": 9,
+   "h": 9
+  },
+  "label_character_sel": {
+   "file": "label_character_sel.png",
+   "w": 85,
+   "h": 10
+  },
+  "label_character_unsel": {
+   "file": "label_character_unsel.png",
+   "w": 85,
+   "h": 10
+  },
+  "val_sonic_sel": {
+   "file": "val_sonic_sel.png",
+   "w": 48,
+   "h": 10
+  },
+  "val_sonic_unsel": {
+   "file": "val_sonic_unsel.png",
+   "w": 48,
+   "h": 10
+  },
+  "val_tails_sel": {
+   "file": "val_tails_sel.png",
+   "w": 48,
+   "h": 10
+  },
+  "val_tails_unsel": {
+   "file": "val_tails_unsel.png",
+   "w": 48,
+   "h": 10
+  },
+  "val_knuckles_sel": {
+   "file": "val_knuckles_sel.png",
+   "w": 76,
+   "h": 11
+  },
+  "val_knuckles_unsel": {
+   "file": "val_knuckles_unsel.png",
+   "w": 76,
+   "h": 11
+  },
+  "val_amy_sel": {
+   "file": "val_amy_sel.png",
+   "w": 30,
+   "h": 10
+  },
+  "val_amy_unsel": {
+   "file": "val_amy_unsel.png",
+   "w": 30,
+   "h": 10
+  },
+  "val_shadow_sel": {
+   "file": "val_shadow_sel.png",
+   "w": 58,
+   "h": 11
+  },
+  "val_shadow_unsel": {
+   "file": "val_shadow_unsel.png",
+   "w": 58,
+   "h": 11
+  },
+  "label_mode_sel": {
+   "file": "label_mode_sel.png",
+   "w": 39,
+   "h": 10
+  },
+  "label_mode_unsel": {
+   "file": "label_mode_unsel.png",
+   "w": 39,
+   "h": 10
+  },
+  "val_easy_sel": {
+   "file": "val_easy_sel.png",
+   "w": 38,
+   "h": 10
+  },
+  "val_easy_unsel": {
+   "file": "val_easy_unsel.png",
+   "w": 38,
+   "h": 10
+  },
+  "val_normal_sel": {
+   "file": "val_normal_sel.png",
+   "w": 58,
+   "h": 10
+  },
+  "val_normal_unsel": {
+   "file": "val_normal_unsel.png",
+   "w": 58,
+   "h": 10
+  },
+  "val_hard_sel": {
+   "file": "val_hard_sel.png",
+   "w": 38,
+   "h": 10
+  },
+  "val_hard_unsel": {
+   "file": "val_hard_unsel.png",
+   "w": 38,
+   "h": 10
+  },
+  "val_deadly_sel": {
+   "file": "val_deadly_sel.png",
+   "w": 57,
+   "h": 10
+  },
+  "val_deadly_unsel": {
+   "file": "val_deadly_unsel.png",
+   "w": 57,
+   "h": 10
+  },
+  "val_custom_sel": {
+   "file": "val_custom_sel.png",
+   "w": 58,
+   "h": 10
+  },
+  "val_custom_unsel": {
+   "file": "val_custom_unsel.png",
+   "w": 58,
+   "h": 10
+  },
+  "label_chances_sel": {
+   "file": "label_chances_sel.png",
+   "w": 67,
+   "h": 10
+  },
+  "label_chances_unsel": {
+   "file": "label_chances_unsel.png",
+   "w": 67,
+   "h": 10
+  },
+  "val_1_sel": {
+   "file": "val_1_sel.png",
+   "w": 8,
+   "h": 10
+  },
+  "val_1_unsel": {
+   "file": "val_1_unsel.png",
+   "w": 8,
+   "h": 10
+  },
+  "val_3_sel": {
+   "file": "val_3_sel.png",
+   "w": 8,
+   "h": 10
+  },
+  "val_3_unsel": {
+   "file": "val_3_unsel.png",
+   "w": 8,
+   "h": 10
+  },
+  "val_5_sel": {
+   "file": "val_5_sel.png",
+   "w": 9,
+   "h": 10
+  },
+  "val_5_unsel": {
+   "file": "val_5_unsel.png",
+   "w": 9,
+   "h": 10
+  },
+  "val_infinite_sel": {
+   "file": "val_infinite_sel.png",
+   "w": 73,
+   "h": 10
+  },
+  "val_infinite_unsel": {
+   "file": "val_infinite_unsel.png",
+   "w": 73,
+   "h": 10
+  },
+  "label_rings_sel": {
+   "file": "label_rings_sel.png",
+   "w": 48,
+   "h": 10
+  },
+  "label_rings_unsel": {
+   "file": "label_rings_unsel.png",
+   "w": 48,
+   "h": 10
+  },
+  "val_vanilla_sel": {
+   "file": "val_vanilla_sel.png",
+   "w": 68,
+   "h": 10
+  },
+  "val_vanilla_unsel": {
+   "file": "val_vanilla_unsel.png",
+   "w": 68,
+   "h": 10
+  },
+  "val_none_sel": {
+   "file": "val_none_sel.png",
+   "w": 39,
+   "h": 10
+  },
+  "val_none_unsel": {
+   "file": "val_none_unsel.png",
+   "w": 39,
+   "h": 10
+  },
+  "val_20_sel": {
+   "file": "val_20_sel.png",
+   "w": 19,
+   "h": 10
+  },
+  "val_20_unsel": {
+   "file": "val_20_unsel.png",
+   "w": 19,
+   "h": 10
+  },
+  "val_50_sel": {
+   "file": "val_50_sel.png",
+   "w": 19,
+   "h": 10
+  },
+  "val_50_unsel": {
+   "file": "val_50_unsel.png",
+   "w": 19,
+   "h": 10
+  },
+  "label_back_sel": {
+   "file": "label_back_sel.png",
+   "w": 38,
+   "h": 11
+  },
+  "label_back_unsel": {
+   "file": "label_back_unsel.png",
+   "w": 38,
+   "h": 11
+  },
+  "label_start_sel": {
+   "file": "label_start_sel.png",
+   "w": 48,
+   "h": 10
+  },
+  "label_start_unsel": {
+   "file": "label_start_unsel.png",
+   "w": 48,
+   "h": 10
+  },
+  "cap_character_0": {
+   "file": "cap_character_0.png",
+   "w": 188,
+   "h": 11
+  },
+  "cap_character_1": {
+   "file": "cap_character_1.png",
+   "w": 188,
+   "h": 11
+  },
+  "cap_mode_easy_0": {
+   "file": "cap_mode_easy_0.png",
+   "w": 135,
+   "h": 11
+  },
+  "cap_mode_easy_1": {
+   "file": "cap_mode_easy_1.png",
+   "w": 198,
+   "h": 11
+  },
+  "cap_mode_normal_0": {
+   "file": "cap_mode_normal_0.png",
+   "w": 176,
+   "h": 11
+  },
+  "cap_mode_normal_1": {
+   "file": "cap_mode_normal_1.png",
+   "w": 219,
+   "h": 11
+  },
+  "cap_mode_hard_0": {
+   "file": "cap_mode_hard_0.png",
+   "w": 156,
+   "h": 11
+  },
+  "cap_mode_hard_1": {
+   "file": "cap_mode_hard_1.png",
+   "w": 219,
+   "h": 11
+  },
+  "cap_mode_deadly_0": {
+   "file": "cap_mode_deadly_0.png",
+   "w": 156,
+   "h": 11
+  },
+  "cap_mode_deadly_1": {
+   "file": "cap_mode_deadly_1.png",
+   "w": 199,
+   "h": 11
+  },
+  "cap_mode_custom_0": {
+   "file": "cap_mode_custom_0.png",
+   "w": 157,
+   "h": 11
+  },
+  "cap_mode_custom_1": {
+   "file": "cap_mode_custom_1.png",
+   "w": 178,
+   "h": 11
+  },
+  "cap_chances_0": {
+   "file": "cap_chances_0.png",
+   "w": 135,
+   "h": 11
+  },
+  "cap_chances_1": {
+   "file": "cap_chances_1.png",
+   "w": 94,
+   "h": 11
+  },
+  "cap_rings_0": {
+   "file": "cap_rings_0.png",
+   "w": 199,
+   "h": 11
+  },
+  "cap_rings_1": {
+   "file": "cap_rings_1.png",
+   "w": 177,
+   "h": 11
+  },
+  "cap_back_0": {
+   "file": "cap_back_0.png",
+   "w": 114,
+   "h": 11
+  },
+  "cap_back_1": {
+   "file": "cap_back_1.png",
+   "w": 146,
+   "h": 11
+  },
+  "cap_start_0": {
+   "file": "cap_start_0.png",
+   "w": 157,
+   "h": 11
+  },
+  "cap_start_1": {
+   "file": "cap_start_1.png",
+   "w": 178,
+   "h": 11
+  },
+  "bg_records": {
+   "file": "bg_records.png",
+   "w": 426,
+   "h": 240
+  },
+  "bg_win": {
+   "file": "bg_win.png",
+   "w": 426,
+   "h": 240
+  },
+  "new_record": {
+   "file": "new_record.png",
+   "w": 116,
+   "h": 14
+  },
+  "best_box": {
+   "file": "best_box.png",
+   "w": 176,
+   "h": 26
+  },
+  "ps_box": {
+   "file": "ps_box.png",
+   "w": 130,
+   "h": 22
+  },
+  "press_start": {
+   "file": "press_start.png",
+   "w": 115,
+   "h": 11
+  },
+  "bg_lose": {
+   "file": "bg_lose.png",
+   "w": 426,
+   "h": 240
+  },
+  "press_start_lose": {
+   "file": "press_start_lose.png",
+   "w": 115,
+   "h": 11
+  }
+ },
+ "layout": {
+  "main": {
+   "items": {
+    "start_run_sel": {
+     "piece": "main_start_run_sel",
+     "x": 74,
+     "y": 69
+    },
+    "start_run_unsel": {
+     "piece": "main_start_run_unsel",
+     "x": 74,
+     "y": 69
+    },
+    "record_sel": {
+     "piece": "main_record_sel",
+     "x": 83,
+     "y": 85
+    },
+    "record_unsel": {
+     "piece": "main_record_unsel",
+     "x": 83,
+     "y": 85
+    },
+    "sonic_exe_sel": {
+     "piece": "main_sonic_exe_sel",
+     "x": 92,
+     "y": 101
+    },
+    "sonic_exe_unsel": {
+     "piece": "main_sonic_exe_unsel",
+     "x": 92,
+     "y": 101
+    }
+   },
+   "best": {
+    "label": {
+     "piece": "best_label",
+     "x": 84,
+     "y": 112
+    },
+    "medal": {
+     "piece": "medal_gold",
+     "x": 80,
+     "y": 126
+    },
+    "time": {
+     "x": 110,
+     "y": 131,
+     "font": "record_digits",
+     "variant": "white",
+     "gap": 4,
+     "merge": false
+    },
+    "empty_time": {
+     "x": 80,
+     "y": 131,
+     "text": "--:--:--",
+     "note": "no medal when there is no record"
+    },
+    "debug_shift_y": 16
+   }
+  },
+  "setup": {
+   "rows": [
+    {
+     "label": "CHARACTER",
+     "y": 40,
+     "has_value": true,
+     "bar_sel": {
+      "piece": "bar_value_sel",
+      "x": 16,
+      "y": 40
+     },
+     "label_sel": {
+      "piece": "label_character_sel",
+      "x": 25,
+      "y": 42
+     },
+     "arrow_l_sel": {
+      "piece": "arrow_l_sel",
+      "x": 123,
+      "y": 42
+     },
+     "arrow_r_sel": {
+      "piece": "arrow_r_sel",
+      "x": 233,
+      "y": 42
+     },
+     "tag_x_sel": 134,
+     "bar_unsel": {
+      "piece": "bar_value_unsel",
+      "x": 24,
+      "y": 40
+     },
+     "label_unsel": {
+      "piece": "label_character_unsel",
+      "x": 33,
+      "y": 42
+     },
+     "arrow_l_unsel": {
+      "piece": "arrow_l_unsel",
+      "x": 131,
+      "y": 42
+     },
+     "arrow_r_unsel": {
+      "piece": "arrow_r_unsel",
+      "x": 241,
+      "y": 42
+     },
+     "tag_x_unsel": 142
+    },
+    {
+     "label": "MODE",
+     "y": 58,
+     "has_value": true,
+     "bar_sel": {
+      "piece": "bar_value_sel",
+      "x": 16,
+      "y": 58
+     },
+     "label_sel": {
+      "piece": "label_mode_sel",
+      "x": 24,
+      "y": 60
+     },
+     "arrow_l_sel": {
+      "piece": "arrow_l_sel",
+      "x": 123,
+      "y": 60
+     },
+     "arrow_r_sel": {
+      "piece": "arrow_r_sel",
+      "x": 233,
+      "y": 60
+     },
+     "tag_x_sel": 134,
+     "bar_unsel": {
+      "piece": "bar_value_unsel",
+      "x": 24,
+      "y": 58
+     },
+     "label_unsel": {
+      "piece": "label_mode_unsel",
+      "x": 32,
+      "y": 60
+     },
+     "arrow_l_unsel": {
+      "piece": "arrow_l_unsel",
+      "x": 131,
+      "y": 60
+     },
+     "arrow_r_unsel": {
+      "piece": "arrow_r_unsel",
+      "x": 241,
+      "y": 60
+     },
+     "tag_x_unsel": 142
+    },
+    {
+     "label": "CHANCES",
+     "y": 76,
+     "has_value": true,
+     "bar_sel": {
+      "piece": "bar_value_sel",
+      "x": 16,
+      "y": 76
+     },
+     "label_sel": {
+      "piece": "label_chances_sel",
+      "x": 25,
+      "y": 78
+     },
+     "arrow_l_sel": {
+      "piece": "arrow_l_sel",
+      "x": 123,
+      "y": 78
+     },
+     "arrow_r_sel": {
+      "piece": "arrow_r_sel",
+      "x": 233,
+      "y": 78
+     },
+     "tag_x_sel": 134,
+     "bar_unsel": {
+      "piece": "bar_value_unsel",
+      "x": 24,
+      "y": 76
+     },
+     "label_unsel": {
+      "piece": "label_chances_unsel",
+      "x": 33,
+      "y": 78
+     },
+     "arrow_l_unsel": {
+      "piece": "arrow_l_unsel",
+      "x": 131,
+      "y": 78
+     },
+     "arrow_r_unsel": {
+      "piece": "arrow_r_unsel",
+      "x": 241,
+      "y": 78
+     },
+     "tag_x_unsel": 142
+    },
+    {
+     "label": "RINGS",
+     "y": 94,
+     "has_value": true,
+     "bar_sel": {
+      "piece": "bar_value_sel",
+      "x": 16,
+      "y": 94
+     },
+     "label_sel": {
+      "piece": "label_rings_sel",
+      "x": 25,
+      "y": 96
+     },
+     "arrow_l_sel": {
+      "piece": "arrow_l_sel",
+      "x": 123,
+      "y": 96
+     },
+     "arrow_r_sel": {
+      "piece": "arrow_r_sel",
+      "x": 233,
+      "y": 96
+     },
+     "tag_x_sel": 134,
+     "bar_unsel": {
+      "piece": "bar_value_unsel",
+      "x": 24,
+      "y": 94
+     },
+     "label_unsel": {
+      "piece": "label_rings_unsel",
+      "x": 33,
+      "y": 96
+     },
+     "arrow_l_unsel": {
+      "piece": "arrow_l_unsel",
+      "x": 131,
+      "y": 96
+     },
+     "arrow_r_unsel": {
+      "piece": "arrow_r_unsel",
+      "x": 241,
+      "y": 96
+     },
+     "tag_x_unsel": 142
+    },
+    {
+     "label": "BACK",
+     "y": 120,
+     "has_value": false,
+     "bar_sel": {
+      "piece": "bar_plain_sel",
+      "x": 16,
+      "y": 120
+     },
+     "label_sel": {
+      "piece": "label_back_sel",
+      "x": 26,
+      "y": 122
+     },
+     "bar_unsel": {
+      "piece": "bar_plain_unsel",
+      "x": 24,
+      "y": 120
+     },
+     "label_unsel": {
+      "piece": "label_back_unsel",
+      "x": 34,
+      "y": 122
+     }
+    },
+    {
+     "label": "START",
+     "y": 142,
+     "has_value": false,
+     "bar_sel": {
+      "piece": "bar_plain_sel",
+      "x": 16,
+      "y": 142
+     },
+     "label_sel": {
+      "piece": "label_start_sel",
+      "x": 25,
+      "y": 144
+     },
+     "bar_unsel": {
+      "piece": "bar_plain_unsel",
+      "x": 24,
+      "y": 142
+     },
+     "label_unsel": {
+      "piece": "label_start_unsel",
+      "x": 33,
+      "y": 144
+     }
+    }
+   ],
+   "values": {
+    "CHARACTER": {
+     "SONIC": {
+      "sel": {
+       "piece": "val_sonic_sel",
+       "x": 160,
+       "y": 42
+      },
+      "unsel": {
+       "piece": "val_sonic_unsel",
+       "x": 168,
+       "y": 42
+      }
+     },
+     "TAILS": {
+      "sel": {
+       "piece": "val_tails_sel",
+       "x": 160,
+       "y": 42
+      },
+      "unsel": {
+       "piece": "val_tails_unsel",
+       "x": 168,
+       "y": 42
+      }
+     },
+     "KNUCKLES": {
+      "sel": {
+       "piece": "val_knuckles_sel",
+       "x": 146,
+       "y": 42
+      },
+      "unsel": {
+       "piece": "val_knuckles_unsel",
+       "x": 154,
+       "y": 42
+      }
+     },
+     "AMY": {
+      "sel": {
+       "piece": "val_amy_sel",
+       "x": 169,
+       "y": 42
+      },
+      "unsel": {
+       "piece": "val_amy_unsel",
+       "x": 177,
+       "y": 42
+      }
+     },
+     "SHADOW": {
+      "sel": {
+       "piece": "val_shadow_sel",
+       "x": 155,
+       "y": 41
+      },
+      "unsel": {
+       "piece": "val_shadow_unsel",
+       "x": 163,
+       "y": 41
+      }
+     }
+    },
+    "MODE": {
+     "EASY": {
+      "sel": {
+       "piece": "val_easy_sel",
+       "x": 165,
+       "y": 60
+      },
+      "unsel": {
+       "piece": "val_easy_unsel",
+       "x": 173,
+       "y": 60
+      }
+     },
+     "NORMAL": {
+      "sel": {
+       "piece": "val_normal_sel",
+       "x": 154,
+       "y": 60
+      },
+      "unsel": {
+       "piece": "val_normal_unsel",
+       "x": 162,
+       "y": 60
+      }
+     },
+     "HARD": {
+      "sel": {
+       "piece": "val_hard_sel",
+       "x": 165,
+       "y": 60
+      },
+      "unsel": {
+       "piece": "val_hard_unsel",
+       "x": 173,
+       "y": 60
+      }
+     },
+     "DEADLY": {
+      "sel": {
+       "piece": "val_deadly_sel",
+       "x": 155,
+       "y": 60
+      },
+      "unsel": {
+       "piece": "val_deadly_unsel",
+       "x": 163,
+       "y": 60
+      }
+     },
+     "CUSTOM": {
+      "sel": {
+       "piece": "val_custom_sel",
+       "x": 155,
+       "y": 60
+      },
+      "unsel": {
+       "piece": "val_custom_unsel",
+       "x": 163,
+       "y": 60
+      }
+     }
+    },
+    "CHANCES": {
+     "1": {
+      "sel": {
+       "piece": "val_1_sel",
+       "x": 180,
+       "y": 78
+      },
+      "unsel": {
+       "piece": "val_1_unsel",
+       "x": 188,
+       "y": 78
+      }
+     },
+     "3": {
+      "sel": {
+       "piece": "val_3_sel",
+       "x": 180,
+       "y": 78
+      },
+      "unsel": {
+       "piece": "val_3_unsel",
+       "x": 188,
+       "y": 78
+      }
+     },
+     "5": {
+      "sel": {
+       "piece": "val_5_sel",
+       "x": 179,
+       "y": 78
+      },
+      "unsel": {
+       "piece": "val_5_unsel",
+       "x": 187,
+       "y": 78
+      }
+     },
+     "INFINITE": {
+      "sel": {
+       "piece": "val_infinite_sel",
+       "x": 149,
+       "y": 78
+      },
+      "unsel": {
+       "piece": "val_infinite_unsel",
+       "x": 157,
+       "y": 78
+      }
+     }
+    },
+    "RINGS": {
+     "VANILLA": {
+      "sel": {
+       "piece": "val_vanilla_sel",
+       "x": 150,
+       "y": 96
+      },
+      "unsel": {
+       "piece": "val_vanilla_unsel",
+       "x": 158,
+       "y": 96
+      }
+     },
+     "NONE": {
+      "sel": {
+       "piece": "val_none_sel",
+       "x": 164,
+       "y": 96
+      },
+      "unsel": {
+       "piece": "val_none_unsel",
+       "x": 172,
+       "y": 96
+      }
+     },
+     "20": {
+      "sel": {
+       "piece": "val_20_sel",
+       "x": 174,
+       "y": 96
+      },
+      "unsel": {
+       "piece": "val_20_unsel",
+       "x": 182,
+       "y": 96
+      }
+     },
+     "50": {
+      "sel": {
+       "piece": "val_50_sel",
+       "x": 174,
+       "y": 96
+      },
+      "unsel": {
+       "piece": "val_50_unsel",
+       "x": 182,
+       "y": 96
+      }
+     }
+    }
+   },
+   "captions": {
+    "CHARACTER": {
+     "text": [
+      "CHOOSE A CHARACTER",
+      "TO FACE THE BOSSES"
+     ],
+     "lines": [
+      {
+       "piece": "cap_character_0",
+       "x": 45,
+       "y": 190
+      },
+      {
+       "piece": "cap_character_1",
+       "x": 45,
+       "y": 205
+      }
+     ]
+    },
+    "MODE_EASY": {
+     "text": [
+      "5 CHANCES AND",
+      "50 RINGS EACH FIGHT"
+     ],
+     "lines": [
+      {
+       "piece": "cap_mode_easy_0",
+       "x": 72,
+       "y": 190
+      },
+      {
+       "piece": "cap_mode_easy_1",
+       "x": 40,
+       "y": 205
+      }
+     ]
+    },
+    "MODE_NORMAL": {
+     "text": [
+      "3 CHANCES AND THE",
+      "RINGS FROM THE STAGES"
+     ],
+     "lines": [
+      {
+       "piece": "cap_mode_normal_0",
+       "x": 51,
+       "y": 190
+      },
+      {
+       "piece": "cap_mode_normal_1",
+       "x": 29,
+       "y": 205
+      }
+     ]
+    },
+    "MODE_HARD": {
+     "text": [
+      "ONLY ONE CHANCE",
+      "RINGS FROM THE STAGES"
+     ],
+     "lines": [
+      {
+       "piece": "cap_mode_hard_0",
+       "x": 60,
+       "y": 190
+      },
+      {
+       "piece": "cap_mode_hard_1",
+       "x": 29,
+       "y": 205
+      }
+     ]
+    },
+    "MODE_DEADLY": {
+     "text": [
+      "ONLY ONE CHANCE",
+      "AND NO RINGS AT ALL"
+     ],
+     "lines": [
+      {
+       "piece": "cap_mode_deadly_0",
+       "x": 60,
+       "y": 190
+      },
+      {
+       "piece": "cap_mode_deadly_1",
+       "x": 39,
+       "y": 205
+      }
+     ]
+    },
+    "MODE_CUSTOM": {
+     "text": [
+      "YOUR OWN MIX OF",
+      "CHANCES AND RINGS"
+     ],
+     "lines": [
+      {
+       "piece": "cap_mode_custom_0",
+       "x": 60,
+       "y": 190
+      },
+      {
+       "piece": "cap_mode_custom_1",
+       "x": 50,
+       "y": 205
+      }
+     ]
+    },
+    "CHANCES": {
+     "text": [
+      "LIVES FOR THE",
+      "WHOLE RUN"
+     ],
+     "lines": [
+      {
+       "piece": "cap_chances_0",
+       "x": 71,
+       "y": 190
+      },
+      {
+       "piece": "cap_chances_1",
+       "x": 92,
+       "y": 205
+      }
+     ]
+    },
+    "RINGS": {
+     "text": [
+      "RINGS YOU HAVE WHEN",
+      "EACH FIGHT STARTS"
+     ],
+     "lines": [
+      {
+       "piece": "cap_rings_0",
+       "x": 39,
+       "y": 190
+      },
+      {
+       "piece": "cap_rings_1",
+       "x": 51,
+       "y": 205
+      }
+     ]
+    },
+    "BACK": {
+     "text": [
+      "BACK TO THE",
+      "BOSS RUSH MENU"
+     ],
+     "lines": [
+      {
+       "piece": "cap_back_0",
+       "x": 81,
+       "y": 190
+      },
+      {
+       "piece": "cap_back_1",
+       "x": 66,
+       "y": 205
+      }
+     ]
+    },
+    "START": {
+     "text": [
+      "FACE EVERY BOSS",
+      "ONE AFTER ANOTHER"
+     ],
+     "lines": [
+      {
+       "piece": "cap_start_0",
+       "x": 60,
+       "y": 190
+      },
+      {
+       "piece": "cap_start_1",
+       "x": 50,
+       "y": 205
+      }
+     ]
+    }
+   },
+   "chars": {
+    "SONIC": {
+     "name": {
+      "piece": "name_sonic",
+      "x": 323,
+      "y": 46
+     },
+     "art": {
+      "piece": "art_sonic",
+      "x": 317,
+      "y": 74
+     },
+     "full": {
+      "piece": "full_sonic",
+      "x": 282,
+      "y": 184
+     }
+    },
+    "TAILS": {
+     "name": {
+      "piece": "name_tails",
+      "x": 324,
+      "y": 50
+     },
+     "art": {
+      "piece": "art_tails",
+      "x": 315,
+      "y": 78
+     },
+     "full": {
+      "piece": "full_tails",
+      "x": 282,
+      "y": 179
+     }
+    },
+    "KNUCKLES": {
+     "name": {
+      "piece": "name_knuckles",
+      "x": 317,
+      "y": 47
+     },
+     "art": {
+      "piece": "art_knuckles",
+      "x": 316,
+      "y": 75
+     },
+     "full": {
+      "piece": "full_knuckles",
+      "x": 281,
+      "y": 183
+     }
+    },
+    "AMY": {
+     "name": {
+      "piece": "name_amy",
+      "x": 330,
+      "y": 49
+     },
+     "art": {
+      "piece": "art_amy",
+      "x": 315,
+      "y": 77
+     },
+     "full": {
+      "piece": "full_amy",
+      "x": 317,
+      "y": 181
+     }
+    },
+    "SHADOW": {
+     "name": {
+      "piece": "name_shadow",
+      "x": 311,
+      "y": 48
+     },
+     "art": {
+      "piece": "art_shadow",
+      "x": 320,
+      "y": 76
+     },
+     "full": {
+      "piece": "full_shadow",
+      "x": 272,
+      "y": 183
+     }
+    }
+   },
+   "caption_final_wording": {
+    "CHARACTER": "CHOOSE A CHARACTER / TO FACE THE BOSSES",
+    "MODE_EASY": "5 CHANCES AND / 50 RINGS EACH FIGHT",
+    "MODE_NORMAL": "3 CHANCES AND THE / RINGS FROM THE STAGES",
+    "MODE_HARD": "ONLY ONE CHANCE / RINGS FROM THE STAGES",
+    "MODE_DEADLY": "ONLY ONE CHANCE / AND NO RINGS AT ALL",
+    "MODE_CUSTOM": "YOUR OWN MIX OF / CHANCES AND RINGS",
+    "CHANCES": "LIVES FOR THE / WHOLE RUN",
+    "RINGS": "RINGS YOU HAVE WHEN / EACH FIGHT STARTS",
+    "BACK": "BACK TO THE / BOSS RUSH MENU",
+    "START": "FACE EVERY BOSS / ONE AFTER ANOTHER"
+   }
+  },
+  "records": {
+   "rows": [
+    {
+     "rank": 1,
+     "time": {
+      "x": 31,
+      "y": 89
+     }
+    },
+    {
+     "rank": 2,
+     "time": {
+      "x": 31,
+      "y": 113
+     }
+    },
+    {
+     "rank": 3,
+     "time": {
+      "x": 31,
+      "y": 137
+     }
+    },
+    {
+     "rank": 4,
+     "time": {
+      "x": 31,
+      "y": 161
+     }
+    },
+    {
+     "rank": 5,
+     "time": {
+      "x": 31,
+      "y": 185
+     }
+    },
+    {
+     "rank": 6,
+     "time": {
+      "x": 219,
+      "y": 89
+     }
+    },
+    {
+     "rank": 7,
+     "time": {
+      "x": 219,
+      "y": 113
+     }
+    },
+    {
+     "rank": 8,
+     "time": {
+      "x": 219,
+      "y": 137
+     }
+    },
+    {
+     "rank": 9,
+     "time": {
+      "x": 219,
+      "y": 161
+     }
+    },
+    {
+     "rank": 10,
+     "time": {
+      "x": 219,
+      "y": 185
+     }
+    }
+   ],
+   "time": {
+    "font": "record_digits",
+    "variant": "white",
+    "gap": 2,
+    "merge": false
+   },
+   "empty": "--:--:--",
+   "art_no1": {
+    "SONIC": {
+     "piece": "art_rec_sonic",
+     "x": 349,
+     "y": 68
+    },
+    "TAILS": {
+     "piece": "art_tails",
+     "x": 347,
+     "y": 72
+    },
+    "KNUCKLES": {
+     "piece": "art_knuckles",
+     "x": 349,
+     "y": 69
+    },
+    "AMY": {
+     "piece": "art_amy",
+     "x": 347,
+     "y": 71
+    },
+    "SHADOW": {
+     "piece": "art_shadow",
+     "x": 353,
+     "y": 69
+    }
+   },
+   "no_records": "draw no art"
+  },
+  "win": {
+   "names": {
+    "SONIC": {
+     "piece": "name_sonic",
+     "x": 36,
+     "y": 32
+    },
+    "TAILS": {
+     "piece": "name_tails",
+     "x": 36,
+     "y": 32
+    },
+    "KNUCKLES": {
+     "piece": "name_knuckles",
+     "x": 36,
+     "y": 32
+    },
+    "AMY": {
+     "piece": "name_amy",
+     "x": 36,
+     "y": 32
+    },
+    "SHADOW": {
+     "piece": "name_shadow",
+     "x": 36,
+     "y": 32
+    }
+   },
+   "arts": {
+    "SONIC": {
+     "piece": "art_sonic",
+     "x": 316,
+     "y": 98
+    },
+    "TAILS": {
+     "piece": "art_tails",
+     "x": 314,
+     "y": 102
+    },
+    "KNUCKLES": {
+     "piece": "art_knuckles",
+     "x": 316,
+     "y": 99
+    },
+    "AMY": {
+     "piece": "art_amy",
+     "x": 314,
+     "y": 101
+    },
+    "SHADOW": {
+     "piece": "art_shadow",
+     "x": 320,
+     "y": 99
+    }
+   },
+   "time": {
+    "font": "record_digits",
+    "variant": "white",
+    "gap": 4,
+    "merge": true,
+    "y": 97,
+    "x_with_medal": 90,
+    "x_no_medal": 75
+   },
+   "medal": {
+    "x": 60,
+    "y": 92,
+    "by_rank": {
+     "1": "medal_gold",
+     "2": "medal_silver",
+     "3": "medal_bronze"
+    },
+    "rank_4_up": "no medal; the time is centred alone on the same axis"
+   },
+   "new_record": {
+    "piece": "new_record",
+    "x": 81,
+    "y": 128
+   },
+   "best": {
+    "box": {
+     "piece": "best_box",
+     "x": 51,
+     "y": 124
+    },
+    "text": {
+     "font": "caption",
+     "x": 71,
+     "y": 128,
+     "format": "BEST MM:SS:CC"
+    }
+   },
+   "press_start": {
+    "box": {
+     "piece": "ps_box",
+     "x": 74,
+     "y": 206
+    },
+    "text": {
+     "piece": "press_start",
+     "x": 82,
+     "y": 212
+    }
+   }
+  },
+  "lose": {
+   "full": {
+    "SONIC": {
+     "piece": "full_sonic",
+     "x": 8,
+     "y": 172
+    },
+    "TAILS": {
+     "piece": "full_tails",
+     "x": 8,
+     "y": 172
+    },
+    "KNUCKLES": {
+     "piece": "full_knuckles",
+     "x": 8,
+     "y": 172
+    },
+    "AMY": {
+     "piece": "full_amy",
+     "x": 8,
+     "y": 172
+    },
+    "SHADOW": {
+     "piece": "full_shadow",
+     "x": 8,
+     "y": 172
+    }
+   },
+   "tally": {
+    "font": "record_digits",
+    "variant": "tally",
+    "merge": true,
+    "x": 290,
+    "y": 150,
+    "format": "N/9 (N = 0..9, one digit)"
+   },
+   "press_start": {
+    "box": {
+     "piece": "ps_box",
+     "x": 148,
+     "y": 206
+    },
+    "text": {
+     "piece": "press_start_lose",
+     "x": 156,
+     "y": 212
+    },
+    "note": "blink: draw box + text when on, nothing when off"
+   }
+  }
+ },
+ "fonts": {
+  "record_digits": {
+   "height": 15,
+   "advance": {
+    "digit": 16,
+    "-": 16,
+    "/": 16
+   },
+   "colon": "x += gap; draw \":\" at x; x += 8 + gap   (gap = 4, or 2 on the records page)",
+   "string_width": "final x + 1",
+   "steps": [
+    "1. glyphs left to right on a transparent layer W x 15; a glyph writes only its opaque pixels (later glyph wins)",
+    "2. flood: every transparent pixel of the layer that is not 4-connected to the layer border becomes variant.fill",
+    "3. merge (win/lose only): in every row, a run of 1-3 transparent pixels between two opaque pixels becomes variant.outline, unless the run lies within gap+8+gap columns of a colon cell",
+    "4. copy the opaque layer pixels onto the screen"
+   ],
+   "variants": {
+    "white": {
+     "glyphs": {
+      "0": "rd_white_0",
+      "1": "rd_white_1",
+      "2": "rd_white_2",
+      "3": "rd_white_3",
+      "4": "rd_white_4",
+      "5": "rd_white_5",
+      "6": "rd_white_6",
+      "7": "rd_white_7",
+      "8": "rd_white_8",
+      "9": "rd_white_9",
+      ":": "rd_white_colon",
+      "-": "rd_white_dash",
+      "/": "rd_white_slash"
+     },
+     "fill": [
+      255,
+      255,
+      255
+     ],
+     "outline": [
+      0,
+      0,
+      0
+     ]
+    },
+    "orange": {
+     "glyphs": {
+      "0": "rd_orange_0",
+      "1": "rd_orange_1",
+      "2": "rd_orange_2",
+      "3": "rd_orange_3",
+      "4": "rd_orange_4",
+      "5": "rd_orange_5",
+      "6": "rd_orange_6",
+      "7": "rd_orange_7",
+      "8": "rd_orange_8",
+      "9": "rd_orange_9",
+      ":": "rd_orange_colon",
+      "-": "rd_orange_dash",
+      "/": "rd_orange_slash"
+     },
+     "fill": [
+      255,
+      131,
+      0
+     ],
+     "outline": [
+      0,
+      0,
+      0
+     ]
+    },
+    "tally": {
+     "glyphs": {
+      "0": "rd_tally_0",
+      "1": "rd_tally_1",
+      "2": "rd_tally_2",
+      "3": "rd_tally_3",
+      "4": "rd_tally_4",
+      "5": "rd_tally_5",
+      "6": "rd_tally_6",
+      "7": "rd_tally_7",
+      "8": "rd_tally_8",
+      "9": "rd_tally_9",
+      ":": "rd_tally_colon",
+      "-": "rd_tally_dash",
+      "/": "rd_tally_slash"
+     },
+     "fill": [
+      255,
+      0,
+      0
+     ],
+     "outline": [
+      189,
+      189,
+      189
+     ]
+    }
+   }
+  },
+  "caption": {
+   "pitch": 10.46,
+   "glyphs": {
+    "0": {
+     "piece": "cap_0",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "1": {
+     "piece": "cap_1",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "2": {
+     "piece": "cap_2",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "3": {
+     "piece": "cap_3",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "4": {
+     "piece": "cap_4",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "5": {
+     "piece": "cap_5",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "6": {
+     "piece": "cap_6",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "7": {
+     "piece": "cap_7",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "8": {
+     "piece": "cap_8",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "9": {
+     "piece": "cap_9",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    ":": {
+     "piece": "cap_colon",
+     "off": 4.23,
+     "lead": 0,
+     "dy": 5
+    },
+    "/": {
+     "piece": "cap_slash",
+     "off": 1.2300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "B": {
+     "piece": "cap_B",
+     "off": 0.23000000000000043,
+     "lead": 0,
+     "dy": 2
+    },
+    "E": {
+     "piece": "cap_E",
+     "off": 0.7300000000000004,
+     "lead": 0,
+     "dy": 2
+    },
+    "S": {
+     "piece": "cap_S",
+     "off": 0.23000000000000043,
+     "lead": 0,
+     "dy": 2
+    },
+    "T": {
+     "piece": "cap_T",
+     "off": 0.23000000000000043,
+     "lead": 0,
+     "dy": 2
+    }
+   },
+   "rule": "char i (spaces advance too) at x_i = round(x + i*pitch + off) + lead, y + dy; round = round-half-to-even (Python round)"
+  }
+ },
+ "screen": {
+  "w": 426,
+  "h": 240,
+  "colours": "5-bit levels floor(v*255/31)"
+ },
+ "time_format": "MM:SS:CC, capped at 99:59:99"
+}
