@@ -10242,3 +10242,4 @@ T templates/sound/sa2/voicegroups/voicegroup021.inc.tmpl sound/sa2/voicegroups/v
 T templates/sound/sa2/voicegroups/voicegroup022.inc.tmpl sound/sa2/voicegroups/voicegroup022.inc 729
 T templates/sound/sa2/voicegroups/voicegroup023.inc.tmpl sound/sa2/voicegroups/voicegroup023.inc 516
 T templates/sound/sa2/voicegroups/voicegroup024.inc.tmpl sound/sa2/voicegroups/voicegroup024.inc 902
+R chao_garden/data/rom_data.bin 716144 0 191340
