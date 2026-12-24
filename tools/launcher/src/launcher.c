@@ -1229,6 +1229,7 @@ int WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d)
 
 int main(int argc, char **argv)
 {
+    if (argc == 5 && !strcmp(argv[1], "--finish-uninstall")) return plat_finish_uninstall(argv[2], argv[3], argv[4]);
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "--dev")) sDevMode = 1;
     plat_exe_path(g.exe, sizeof(g.exe));

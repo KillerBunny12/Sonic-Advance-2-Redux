@@ -1,5 +1,6 @@
 #include "global.h"
 #include "core.h"
+#include "platform/port_options.h"
 #include "trig.h"
 #include "game/globals.h"
 
@@ -436,6 +437,10 @@ static void sub_802BE1C(struct SuperSonic *sonic)
         spr->frameFlags = SPRITE_FLAG(PRIORITY, prio) | SPRITE_FLAG_MASK_X_FLIP;
     }
     UpdateSpriteAnimation(spr);
+#if PORT_HAS_OPTIONS
+    if (gPortStageIntroActive)
+        return;
+#endif
 
     if (sonic->flags & SUPER_FLAG__4) {
         transform->rotation = (COS((sonic->unkC * 20) & ONE_CYCLE) >> 4) & ONE_CYCLE;
@@ -798,7 +803,11 @@ static void sub_802C8A0(struct SuperSonic *sonic)
     sonic->flags &= ~SUPER_FLAG__4;
 
     x = Q(gCamera.x + (DISPLAY_WIDTH + 76));
+#if PORTABLE
+    y = Q(gCamera.y + 80); // True Area 53 keeps the GBA's 160-line layout: the capsule flies at this height
+#else
     y = Q(gCamera.y + DISPLAY_CENTER_Y);
+#endif
 
     sonic->worldX += Div((x - sonic->worldX), 100);
     sonic->worldY += Div((y - sonic->worldY), 100);

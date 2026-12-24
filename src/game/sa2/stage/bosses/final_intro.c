@@ -365,6 +365,9 @@ void CreateOrbitingEmeraldsSequence(void)
     Sprite *emerald;
 
     Task *t = TaskCreate(Task_OrbitingEmeraldsMoveOutwards, sizeof(OrbitingEmeraldsSequence), 0x7000, 0, NULL);
+#if PORT_HAS_OPTIONS
+    Port_CutSceneBegin(t);
+#endif
     OrbitingEmeraldsSequence *sequence = TASK_DATA(t);
     sequence->animFrame = 32;
 
@@ -504,6 +507,10 @@ void Task_OrbitingEmeraldsContractAndFadeScreenWhite(void)
         gBgSprites_Unknown2[2][2] = 0xff;
         gBgSprites_Unknown2[2][3] = 0x14;
 
+#if PORTABLE
+        // the art only fills part of its 512x256 map: the rest still held the previous screen's tiles
+        memset(sequence->background.layoutVram, 0, 0x1000);
+#endif
         DrawBackground(&sequence->background);
         gCurTask->main = Task_DisplaySonicSonicArtworkAndDestroyTask;
         return;
@@ -608,6 +615,11 @@ void CreateActor(u8 character)
     Sprite *s;
     const TileInfoPtr *tileInfo;
     Task *t = TaskCreate(gUnknown_080D7970[character], sizeof(IntroActor), 0x7000, 0, NULL);
+#if PORT_HAS_OPTIONS
+    // the scene goes on in these tasks after the intro task ends
+    if (character == CHARACTER_SONIC)
+        Port_CutSceneBegin(t);
+#endif
     IntroActor *actor = TASK_DATA(t);
     actor->character = character;
     actor->sequence = 0;

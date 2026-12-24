@@ -1041,7 +1041,12 @@ void Task_804DB34(void)
 
     s = &boss->spr7B4;
 
+#if PORTABLE
+    // as far past the right edge as on the GBA, so Super Sonic catches it at the same time
+    x = Q(gCamera.x + 536 + (DISPLAY_WIDTH - 240));
+#else
     x = Q(gCamera.x + 536);
+#endif
     y = Q(gCamera.y + 60);
     boss->qPos.x += Div((x - boss->qPos.x) * 2, 100);
     boss->qPos.y += Div((y - boss->qPos.y) * 2, 100);
@@ -1346,7 +1351,11 @@ void sub_804E15C(struct TA53_unk48 *unk48)
             sb += ((COS(r6) * gUnknown_080D89A5[5]) >> 6);
             r8 += ((SIN(r6) * gUnknown_080D89A5[5]) >> 6);
 
+#if PORT_HAS_OPTIONS
+            ScreenMask_CreateShape(r6, (26 - (s8)r4), 16, (I(sb) - gCamera.x) + gPortTA53ShiftX, (I(r8) - gCamera.y) + gPortTA53ShiftY, r5);
+#else
             ScreenMask_CreateShape(r6, (26 - (s8)r4), 16, (I(sb) - gCamera.x), (I(r8) - gCamera.y), r5);
+#endif
         } else {
             u32 p0;
             // _0804E43C
@@ -2669,6 +2678,10 @@ void sub_80501D4(TA53Boss *boss)
     screenX = I(qX) - gCamera.x;
     screenY = I(qY) - gCamera.y;
 
+#if PORT_HAS_OPTIONS
+    screenX += gPortTA53ShiftX;
+    screenY += gPortTA53ShiftY;
+#endif
     sub_8003EE4(r7, 0x0100, 0x0100, 0x0030, 0x0033, screenX, screenY, &gBgAffineRegs[0]);
 
     boss->spr7B4.frameFlags = 0;
@@ -2792,6 +2805,10 @@ void sub_80505B8(TA53Boss *boss)
     screenX = I(qX) - gCamera.x;
     screenY = I(qY) - gCamera.y;
 
+#if PORT_HAS_OPTIONS
+    screenX += gPortTA53ShiftX;
+    screenY += gPortTA53ShiftY;
+#endif
     sub_8003EE4(r7, 0x0100, 0x0100, 0x0030, 0x0033, screenX, screenY, &gBgAffineRegs[0]);
 
     boss->spr7B4.frameFlags = 0;

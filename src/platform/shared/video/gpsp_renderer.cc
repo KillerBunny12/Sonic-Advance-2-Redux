@@ -96,6 +96,8 @@ static void port_title_bg_decode(void)
     sPortTitleBgReady = true;
 }
 extern "C" int gPortTA53Clip;
+extern "C" u8 gPortStageIntroActive;
+extern "C" short gPortTA53ShiftX, gPortTA53ShiftY;
 extern "C" int gPortDbgHide;
 extern "C" int gPortLensClip;
 extern "C" int gPortDlgBand; // dialogue strip of the unlock cutscenes: make its text bolder
@@ -767,15 +769,21 @@ static void render_scanline_text(u32 layer, u32 start, u32 end, void *scanline, 
         return;
     }
 
-    if (gPortTA53Clip && layer == 0 && end > 256) {
-        // True Area 53: the sky picture must not repeat on the right (the extra stars go there)
-        u32 cut = (start < 256) ? 256 : start;
+    if (gPortTA53Clip && (layer == 0 || (layer == 1 && gPortTA53ShiftX))) {
+        // True Area 53: the sky picture (and the boss's shadow) must not repeat at the sides (the extra stars go there)
+        u32 lo = (u32)gPortTA53ShiftX, hi = lo + 256;
+        if (layer == 1)
+            hi = lo + 240;
         if (isbase) {
             stype *d = (stype *)scanline;
-            for (u32 i = cut; i < end; i++)
-                d[i] = (rdtype == FULLCOLOR) ? (stype)PLTT[0] : (stype)(0 | color_flags(5));
+            for (u32 i = start; i < end; i++)
+                if (i < lo || i >= hi)
+                    d[i] = (rdtype == FULLCOLOR) ? (stype)PLTT[0] : (stype)(0 | color_flags(5));
         }
-        end = cut;
+        if (start < lo)
+            start = lo;
+        if (end > hi)
+            end = hi;
         if (end <= start)
             return;
     }
@@ -2046,12 +2054,13 @@ template <rendtype rdmode, typename dsttype> void fill_line_background(u32 start
 
 // Renders the backdrop color (ie. whenever no layer is active) applying
 // any effects that might still apply (usually darken/brighten).
-static void render_backdrop(u32 start, u32 end, u16 *scanline)
+static void render_backdrop(u32 start, u32 end, u16 *scanline, u32 enable_flags)
 {
     u16 bldcnt = read_ioreg(REG_ADDR_BLDCNT);
     u16 pixcol = PLTT[0];
     u32 effect = (bldcnt >> 6) & 0x03;
-    u32 bd_1st_target = ((bldcnt >> 0x5) & 0x01);
+    // a window without the colour effect bit leaves the backdrop alone too
+    u32 bd_1st_target = ((bldcnt >> 0x5) & 0x01) && (enable_flags & 0x20);
 
     if (bd_1st_target && effect == COL_EFFECT_BRIGHT) {
         u32 brightness = MIN(16, read_ioreg(REG_ADDR_BLDY) & 0x1F);
@@ -2345,7 +2354,7 @@ static void render_scanline_conditional(u32 start, u32 end, u16 *scanline, u32 e
             bitmap_mode_renderers.fullcolor(start, end, scanline, enable_flags);
     } else
         // Render the backdrop color, since no layers are enabled/visible.
-        render_backdrop(start, end, scanline);
+        render_backdrop(start, end, scanline, enable_flags);
 }
 
 // Renders the are outside of all active windows
@@ -2567,13 +2576,27 @@ void update_scanline(void)
     u16 port_saved_bd = 0;
     bool port_bd_black = false;
     bool port_low = false;
+    u16 port_saved_ofs[3] = { 0, 0, 0 };
+    const bool port_shift = gPortTA53Clip && (gPortTA53ShiftX | gPortTA53ShiftY);
+    if (port_shift) {
+        port_saved_ofs[0] = read_ioreg(REG_ADDR_BG0HOFS);
+        port_saved_ofs[1] = read_ioreg(REG_ADDR_BG1HOFS);
+        port_saved_ofs[2] = read_ioreg(REG_ADDR_BG1VOFS);
+        *(u16 *)(REG_ADDR_BG0HOFS) = (u16)(port_saved_ofs[0] - gPortTA53ShiftX);
+        *(u16 *)(REG_ADDR_BG1HOFS) = (u16)(port_saved_ofs[1] - gPortTA53ShiftX);
+        *(u16 *)(REG_ADDR_BG1VOFS) = (u16)(port_saved_ofs[2] - gPortTA53ShiftY);
+        if (vcount < (u32)gPortTA53ShiftY)
+            port_layers &= ~0x02u;
+    }
     if (gPortTA53Clip) {
         // the stage was made for 160 lines: below that the map layers only hold leftover
         // tiles, and so does the sky map past its 20th row
         port_saved_bd = PLTT[0];
-        PLTT[0] = 0;
+        // the loading card keeps its colour, like in the other stages
+        if (!gPortStageIntroActive)
+            PLTT[0] = 0;
         port_bd_black = true;
-if (vcount >= 160) {
+        if (vcount >= 160u + gPortTA53ShiftY) {
             port_layers &= ~0x06u;
             port_low = true;
         }
@@ -2597,18 +2620,40 @@ if (vcount >= 160) {
 
     if (port_bd_black)
         PLTT[0] = port_saved_bd;
+    if (port_shift) {
+        *(u16 *)(REG_ADDR_BG0HOFS) = port_saved_ofs[0];
+        *(u16 *)(REG_ADDR_BG1HOFS) = port_saved_ofs[1];
+        *(u16 *)(REG_ADDR_BG1VOFS) = port_saved_ofs[2];
+    }
     if (gPortTA53Clip && gPortBlank <= 0 && !(dispcnt & 0x80)) {
-        // more stars where the sky picture was cut away
-        for (u32 x = port_low ? 0 : 256; x < DISPLAY_WIDTH; x++) {
+        // more stars where the sky picture was cut away. They follow the sky: hidden when the sky
+        // layer is off or windowed out (the stage intro), and darkened by the same fade.
+        u32 starLevel = 16;
+        u16 bld = read_ioreg(REG_ADDR_BLDCNT);
+        if (!(dispcnt & 0x100) || ((dispcnt & 0x6000) && !(read_ioreg(REG_ADDR_WINOUT) & 0x01)))
+            starLevel = 0;
+        else if (((bld >> 6) & 3) == 3 && (bld & 0x01))
+            starLevel = 16 - MIN(16, read_ioreg(REG_ADDR_BLDY) & 0x1F);
+        const u32 skyLo = (u32)gPortTA53ShiftX, skyHi = skyLo + 256;
+        for (u32 x = 0; starLevel != 0 && x < DISPLAY_WIDTH; x++) {
+            if (!port_low && x >= skyLo && x < skyHi)
+                continue;
             if (screen_offset[x] == 0) {
                 u32 h = (x * 73856093u) ^ (vcount * 19349663u);
+                u16 c;
                 h ^= h >> 13;
                 h *= 0x5bd1e995u;
                 h ^= h >> 15;
                 if ((h % 280u) == 0)
-                    screen_offset[x] = 0x7FFF;
+                    c = 0x7FFF;
                 else if ((h % 280u) == 1)
-                    screen_offset[x] = 0x7E8A;
+                    c = 0x7E8A;
+                else
+                    continue;
+                if (starLevel < 16)
+                    c = (u16)((((c & 0x1F) * starLevel) >> 4) | (((((c >> 5) & 0x1F) * starLevel) >> 4) << 5)
+                              | (((((c >> 10) & 0x1F) * starLevel) >> 4) << 10));
+                screen_offset[x] = c;
             }
         }
     }

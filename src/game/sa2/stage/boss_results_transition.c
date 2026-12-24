@@ -49,7 +49,7 @@ void Task_802ED98(void)
             return;
         }
 
-        if ((gSelectedCharacter == CHARACTER_SONIC) && (LOADED_SAVE->unlockedLevels[CHARACTER_SONIC] <= gCurrentLevel && !OnlineStory_Active())) {
+        if ((gSelectedCharacter == CHARACTER_SONIC) && (STORY_UNLOCKED_LEVELS(CHARACTER_SONIC) <= gCurrentLevel && !OnlineStory_Active())) {
             switch (LEVEL_TO_ZONE(gCurrentLevel)) {
                 case ZONE_1: {
                     // This case is never executed.

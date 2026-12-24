@@ -390,7 +390,7 @@ void CreateEggTotem(void)
 
     // Tails captured animation
     if (!IS_FINAL_STAGE(gCurrentLevel) && gSelectedCharacter == CHARACTER_SONIC
-        && (LOADED_SAVE->unlockedLevels[CHARACTER_SONIC] <= gCurrentLevel && !OnlineStory_Active())) {
+        && (STORY_UNLOCKED_LEVELS(CHARACTER_SONIC) <= gCurrentLevel && !OnlineStory_Active())) {
         // __tails_kidnap
         s = &totem->sprTails;
         s->x = 0;

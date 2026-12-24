@@ -305,7 +305,11 @@ void CreateCourseSelectionScreen(u8 currentLevel, u8 maxLevel, u8 cutScenes)
         if (maxLevel < LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53)) {
             maxLevel++;
         } else {
+#if PORT_HAS_OPTIONS
+            if (LOADED_SAVE->extraZoneStatus != 0 && gSelectedCharacter == CHARACTER_SONIC && !Port_PlayingShadow()) {
+#else
             if (LOADED_SAVE->extraZoneStatus != 0 && gSelectedCharacter == CHARACTER_SONIC) {
+#endif
                 maxLevel = LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53);
             } else {
                 maxLevel = LEVEL_INDEX(ZONE_FINAL, ACT_XX_FINAL_ZONE);
@@ -1160,7 +1164,7 @@ static void RenderUI(struct CourseSelectionScreen *coursesScreen)
     if (IS_SINGLE_PLAYER) {
         u8 i;
         for (i = 0; i < NUM_COURSE_ZONES; i++) {
-            if (LOADED_SAVE->chaosEmeralds[gSelectedCharacter] & CHAOS_EMERALD(i)) {
+            if (STORY_CHAOS_EMERALDS(gSelectedCharacter) & CHAOS_EMERALD(i)) {
                 s = &coursesScreen->chaosEmeralds[i + 1];
             } else {
                 s = &coursesScreen->chaosEmeralds[0];

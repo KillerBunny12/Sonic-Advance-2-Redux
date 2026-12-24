@@ -377,26 +377,43 @@ void plat_close(void *h) { CloseHandle((HANDLE)h); }
 
 void plat_self_delete(const char *exe, const char *dir_if_empty)
 {
-    // A running exe can't delete itself: a hidden cmd waits for us to exit, then deletes the file
-    // and removes the folder only if it ended up empty.
-    char cmd[3072];
-    snprintf(cmd, sizeof(cmd),
-             "cmd.exe /C ping 127.0.0.1 -n 3 > nul & del /F /Q \"%s\" & rmdir \"%s\\launcher\" 2> nul & rmdir \"%s\" 2> nul",
-             exe, dir_if_empty, dir_if_empty);
-    wchar_t wc[3072];
-    w(cmd, wc, 3072);
+    // A running exe can't delete itself: a copy in the temp folder waits for this process to end,
+    // then deletes the exe and the install folder if it ended up empty.
+    wchar_t tmp[MAX_PATH], copy[MAX_PATH + 64], e[1024], d[1024], cmd[3072];
+    w(exe, e, 1024);
+    w(dir_if_empty, d, 1024);
+    if (!GetTempPathW(MAX_PATH, tmp)) return;
+    _snwprintf(copy, MAX_PATH + 64, L"%lsRedux Launcher uninstall.exe", tmp);
+    if (!CopyFileW(e, copy, FALSE)) return;
+    _snwprintf(cmd, 3072, L"\"%ls\" --finish-uninstall %lu \"%ls\" \"%ls\"", copy, GetCurrentProcessId(), e, d);
     STARTUPINFOW si;
     memset(&si, 0, sizeof(si));
     si.cb = sizeof(si);
-    si.dwFlags = STARTF_USESHOWWINDOW;
-    si.wShowWindow = SW_HIDE;
     PROCESS_INFORMATION pi;
-    wchar_t tmp[MAX_PATH];
-    GetTempPathW(MAX_PATH, tmp);
-    if (CreateProcessW(NULL, wc, NULL, NULL, FALSE, CREATE_NO_WINDOW | DETACHED_PROCESS, NULL, tmp, &si, &pi)) {
+    if (CreateProcessW(copy, cmd, NULL, NULL, FALSE, 0, NULL, tmp, &si, &pi)) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
     }
+}
+
+int plat_finish_uninstall(const char *pid, const char *exe, const char *dir)
+{
+    wchar_t e[1024], d[1024], sub[1100];
+    w(exe, e, 1024);
+    w(dir, d, 1024);
+    HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)strtoul(pid, NULL, 10));
+    if (h) {
+        WaitForSingleObject(h, 30000);
+        CloseHandle(h);
+    }
+    for (int i = 0; i < 50 && GetFileAttributesW(e) != INVALID_FILE_ATTRIBUTES; i++) {
+        if (DeleteFileW(e)) break;
+        Sleep(100);
+    }
+    _snwprintf(sub, 1100, L"%ls\\launcher", d);
+    RemoveDirectoryW(sub);
+    RemoveDirectoryW(d);
+    return 0;
 }
 
 int plat_rename_self(const char *exe)

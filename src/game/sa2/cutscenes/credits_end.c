@@ -442,8 +442,12 @@ static void Task_HandleGameCompletion(void)
             WriteSaveGame();
         }
 
+#if PORT_HAS_OPTIONS
+        if (gSelectedCharacter != CHARACTER_AMY && !Port_PlayingShadow()) {
+#else
         if (gSelectedCharacter != CHARACTER_AMY) {
-            if ((LOADED_SAVE->chaosEmeralds[gSelectedCharacter] & CHAOS_EMERALDS_COMPLETED)) {
+#endif
+            if ((STORY_CHAOS_EMERALDS(gSelectedCharacter) & CHAOS_EMERALDS_COMPLETED)) {
                 LOADED_SAVE->completedCharacters[gSelectedCharacter] = TRUE;
 
                 for (i = 0; i < 4; i++) {

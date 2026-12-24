@@ -92,4 +92,15 @@ s16 LoadSaveGame(void);
 void LoadCompletedSaveGame(void);
 bool32 WriteSaveGame(void);
 
+// The last stage unlocked and the Chaos Emeralds of a character in story mode. On PC SHADOW has his own.
+#if (PLATFORM_SDL) && !defined(__PSP__)
+u8 *Port_UnlockedLevels(u8 character);
+u8 *Port_ChaosEmeralds(u8 character);
+#define STORY_UNLOCKED_LEVELS(character) (*Port_UnlockedLevels(character))
+#define STORY_CHAOS_EMERALDS(character)  (*Port_ChaosEmeralds(character))
+#else
+#define STORY_UNLOCKED_LEVELS(character) (LOADED_SAVE->unlockedLevels[character])
+#define STORY_CHAOS_EMERALDS(character)  (LOADED_SAVE->chaosEmeralds[character])
+#endif
+
 #endif

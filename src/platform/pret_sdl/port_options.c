@@ -327,6 +327,7 @@ static const struct ConfigEntry sConfigEntries[] = {
     { "sp_rings", &gPortOptions.spRings, 1, 7 },
     { "keep_on_death", &gPortOptions.keepOnDeath, 0, 1 },
     { "rumble", &gPortOptions.rumble, 0, 3 },
+    { "menu_button", &gPortOptions.menuButton, 0, 2 },
     { "hud_gauge", &gPortOptions.hudGauge, 0, 1 },
     { "speedometer", &gPortOptions.speedo, 0, 3 },
     { "speedo_units", &gPortOptions.speedoUnits, 0, 2 },
@@ -506,6 +507,8 @@ static s16 sTrShadowXY[2];
 static u8 sForceNow = 0;
 s16 gPortSprShiftX = 0, gPortSprShiftY = 0;
 s16 gPortSprNowX = 0, gPortSprNowY = 0;
+s16 gPortTA53ShiftX = 0, gPortTA53ShiftY = 0;
+u8 gPortOverFade = 0; // the stage is still on screen while it fades out to GAME OVER / TIME OVER
 u8 gPortFullWideMap = 0;
 s16 gPortCharInfo = 0; // 1 + character id while the character select is waiting for a choice
 u8 gPortCharLocked = 0;
@@ -1247,7 +1250,9 @@ void Port_FrameTick(void)
         gPortDlgBand = 0;
     if (!sWideNow)
         gPortLensClip = 0;
-    gPortTA53Clip = (gGameStageTask != NULL && gCurrentLevel == LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53)) ? 1 : 0;
+    gPortTA53Clip = ((gGameStageTask != NULL || gPortOverFade) && gCurrentLevel == LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53)) ? 1 : 0;
+    gPortTA53ShiftX = (gPortTA53Clip && !CutLive()) ? (DISPLAY_WIDTH - 240) / 2 : 0;
+    gPortTA53ShiftY = (gPortTA53Clip && !CutLive()) ? (DISPLAY_HEIGHT - 160) / 2 : 0;
     {
         const Uint8 *ks = SDL_GetKeyboardState(NULL);
         gPortDbgHide = 0;
@@ -2013,6 +2018,10 @@ static int BindKind(const struct MenuPage *p)
     return p->kind == 3 ? (sCtlDev ? 2 : 1) : p->kind;
 }
 
+// CONTROLS rows: DEVICE, the bindings, MENU BUTTON, RESET TO DEFAULTS
+#define CTL_MENU_ROW (B_COUNT + 1)
+static const char *const sMenuButtonNames[] = { "GUIDE", "SELECT", "SELECT + START" };
+
 static const struct MenuPage sPages[] = {
     { "DISPLAY", sDisplayItems, (int)(sizeof(sDisplayItems) / sizeof(sDisplayItems[0])), NULL, 0 },
     { "SOUND", sSoundItems, (int)(sizeof(sSoundItems) / sizeof(sSoundItems[0])), NULL, 0 },
@@ -2020,7 +2029,7 @@ static const struct MenuPage sPages[] = {
     { "GAMEPLAY", sGameplayItems, (int)(sizeof(sGameplayItems) / sizeof(sGameplayItems[0])), sGameplayNotes, 0 },
     { "HUD", sHudItems, (int)(sizeof(sHudItems) / sizeof(sHudItems[0])), NULL, 0 },
 #endif
-    { "CONTROLS", NULL, B_COUNT + 2, NULL, 3 },
+    { "CONTROLS", NULL, B_COUNT + 3, NULL, 3 },
     { "DEBUG", sDebugItems, (int)(sizeof(sDebugItems) / sizeof(sDebugItems[0])), sDebugNotes, 0 },
 #if (GAME == GAME_SA2)
     { "SCENE VIEWER", sSceneItems, (int)(sizeof(sSceneItems) / sizeof(sSceneItems[0])), NULL, 0 },
@@ -2268,6 +2277,9 @@ static void MenuNavigate(int nav)
             } else if (page->kind == 3 && sCursor == 0) {
                 Sfx(SE_MENU_CURSOR_MOVE);
                 sCtlDev ^= 1;
+            } else if (page->kind == 3 && sCursor == CTL_MENU_ROW) {
+                Sfx(SE_MENU_CURSOR_MOVE);
+                gPortOptions.menuButton = (gPortOptions.menuButton + 2) % 3;
             }
             break;
         case NAV_RIGHT:
@@ -2279,6 +2291,9 @@ static void MenuNavigate(int nav)
             } else if (page->kind == 3 && sCursor == 0) {
                 Sfx(SE_MENU_CURSOR_MOVE);
                 sCtlDev ^= 1;
+            } else if (page->kind == 3 && sCursor == CTL_MENU_ROW) {
+                Sfx(SE_MENU_CURSOR_MOVE);
+                gPortOptions.menuButton = (gPortOptions.menuButton + 1) % 3;
             }
             break;
         case NAV_OK:
@@ -2290,6 +2305,9 @@ static void MenuNavigate(int nav)
             } else if (page->kind == 3 && sCursor == 0) {
                 Sfx(SE_SELECT);
                 sCtlDev ^= 1;
+            } else if (page->kind == 3 && sCursor == CTL_MENU_ROW) {
+                Sfx(SE_SELECT);
+                gPortOptions.menuButton = (gPortOptions.menuButton + 1) % 3;
             } else if (sCursor - (page->kind == 3) < B_COUNT) {
                 Sfx(SE_SELECT);
                 sCapture = sCursor - (page->kind == 3);
@@ -2746,6 +2764,9 @@ static void DrawMenuInner(SDL_Renderer *r, float dt)
                 snprintf(buf, sizeof(buf), "%s", PadButtonName(sPadBind[bi]));
             }
             value = buf;
+        } else if (page->kind == 3 && i == CTL_MENU_ROW) {
+            label = "MENU BUTTON";
+            value = sMenuButtonNames[gPortOptions.menuButton % 3];
         } else {
             label = "RESET TO DEFAULTS";
             isReset = true;
@@ -2766,7 +2787,7 @@ static void DrawMenuInner(SDL_Renderer *r, float dt)
                 vx = rx + ROW_W - 8 - w;
             DrawText(r, vx, y + ty - 1, value, vr, vg, vb);
             sFlatFont = false;
-            if (selected && (!binding || (page->kind == 3 && i == 0))) {
+            if (selected && (!binding || (page->kind == 3 && (i == 0 || i == CTL_MENU_ROW)))) {
                 int k = (int)(sRowKick * 3.0f);
                 int kl = sRowKickDir < 0 ? k : 0, kr = sRowKickDir > 0 ? k : 0;
                 DrawArrow(r, vx - 14 - kl, y + 5, -1, 9, yellow);
@@ -2798,6 +2819,8 @@ static void DrawMenuInner(SDL_Renderer *r, float dt)
             }
         } else if (page->kind == 3 && sCursor == 0)
             snprintf(text, sizeof(text), "%s", "LEFT AND RIGHT SWITCH BETWEEN SETTING THE KEYBOARD AND THE GAMEPAD.");
+        else if (page->kind == 3 && sCursor == CTL_MENU_ROW)
+            snprintf(text, sizeof(text), "%s", "THE GAMEPAD BUTTON THAT OPENS THIS MENU. THE KEYBOARD ALWAYS USES ESC.");
         else if (binding)
             snprintf(text, sizeof(text), "%s", sCursor - (page->kind == 3) >= B_COUNT ? "SET EVERY BINDING BACK TO THE DEFAULT." : (BindKind(page) == 1 ? "PRESS ENTER, THEN THE KEY YOU WANT." : "PRESS ENTER, THEN A GAMEPAD BUTTON OR TRIGGER."));
         else
@@ -3089,6 +3112,9 @@ static void DrawTabsContent(SDL_Renderer *r, int W, int H, float dt, bool stripO
             else
                 snprintf(buf, sizeof(buf), "%s", PadButtonName(sPadBind[bi]));
             value = buf;
+        } else if (page->kind == 3 && i == CTL_MENU_ROW) {
+            label = "MENU BUTTON";
+            value = sMenuButtonNames[gPortOptions.menuButton % 3];
         } else
             label = "RESET TO DEFAULTS";
 
@@ -3114,7 +3140,7 @@ static void DrawTabsContent(SDL_Renderer *r, int W, int H, float dt, bool stripO
                 DrawGf(r, tx, y + 2, value, 0xFFC02828u);
             else
                 DrawGf(r, tx, y + 2, value, sel ? COL_VALUE_ON : COL_VALUE_OFF);
-            if (sel && (!binding || (page->kind == 3 && i == 0))) {
+            if (sel && (!binding || (page->kind == 3 && (i == 0 || i == CTL_MENU_ROW)))) {
                 static const Uint8 arrow[3] = { 255, 205, 0 };
                 static const Uint8 arrowDark[3] = { 23, 60, 120 };
                 int k = (int)(sRowKick * 2.0f);
@@ -3138,6 +3164,8 @@ static void DrawTabsContent(SDL_Renderer *r, int W, int H, float dt, bool stripO
             snprintf(text, sizeof(text), "L AND R (OR LEFT AND RIGHT) SWITCH TABS. B GOES BACK.");
         else if (page->kind == 3 && sCursor == 0)
             snprintf(text, sizeof(text), "%s", "LEFT AND RIGHT SWITCH BETWEEN SETTING THE KEYBOARD AND THE GAMEPAD.");
+        else if (page->kind == 3 && sCursor == CTL_MENU_ROW)
+            snprintf(text, sizeof(text), "%s", "THE GAMEPAD BUTTON THAT OPENS THIS MENU. THE KEYBOARD ALWAYS USES ESC.");
         else if (binding)
             snprintf(text, sizeof(text), "%s", sCursor - (page->kind == 3) >= B_COUNT ? "SET EVERY BINDING BACK TO THE DEFAULT." : (BindKind(page) == 1 ? "PRESS ENTER, THEN THE KEY YOU WANT." : "PRESS A, THEN A GAMEPAD BUTTON OR TRIGGER."));
         else
@@ -3271,6 +3299,10 @@ static void OpTabsPage(void)
             else
                 snprintf(buf, sizeof(buf), "%s", PadButtonName(sPadBind[bi]));
             value = buf;
+        } else if (page->kind == 3 && i == CTL_MENU_ROW) {
+            label = "MENU BUTTON";
+            value = sMenuButtonNames[gPortOptions.menuButton % 3];
+            arrows = 1;
         } else
             label = "RESET TO DEFAULTS";
         Port_OpUiRow(label, value, arrows, capture, (SDL_GetTicks() / 200) & 1);
@@ -3281,6 +3313,8 @@ static void OpTabsPage(void)
         snprintf(text, sizeof(text), "L AND R (OR LEFT AND RIGHT) SWITCH TABS. B GOES BACK.");
     else if (page->kind == 3 && sCursor == 0)
         snprintf(text, sizeof(text), "%s", "LEFT AND RIGHT SWITCH BETWEEN SETTING THE KEYBOARD AND THE GAMEPAD.");
+    else if (page->kind == 3 && sCursor == CTL_MENU_ROW)
+        snprintf(text, sizeof(text), "%s", "THE GAMEPAD BUTTON THAT OPENS THIS MENU. THE KEYBOARD ALWAYS USES ESC.");
     else if (binding)
         snprintf(text, sizeof(text), "%s", sCursor - (page->kind == 3) >= B_COUNT ? "SET EVERY BINDING BACK TO THE DEFAULT." : (BindKind(page) == 1 ? "PRESS ENTER, THEN THE KEY YOU WANT." : "PRESS A, THEN A GAMEPAD BUTTON OR TRIGGER."));
     else
@@ -4666,6 +4700,94 @@ void Port_ResetShadowTimes(void)
         flat[i] = MAX_COURSE_TIME;
     sShadowTimesLoaded = TRUE;
     Port_SaveShadowTimes();
+}
+
+// SHADOW's story progress (the last stage unlocked and his Chaos Emeralds), kept apart from Sonic's in the same way as his records.
+// A save from before this starts him where Sonic was, so nobody loses what they played as him.
+#define SP_BLOCK_OFF (SH_BLOCK_OFF + 0x100u)
+#define SP_MAGIC 0x53485047u
+
+static u8 sShadowProgress[2]; // unlocked level, chaos emeralds
+static bool8 sShadowProgressLoaded = FALSE;
+
+static void LoadShadowProgress(void)
+{
+    unsigned int w[3];
+    unsigned char *base = FLASH_BASE + SP_BLOCK_OFF;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        unsigned int v = (unsigned int)base[i * 4] | ((unsigned int)base[i * 4 + 1] << 8) | ((unsigned int)base[i * 4 + 2] << 16)
+            | ((unsigned int)base[i * 4 + 3] << 24);
+        w[i] = v ^ BrKey((unsigned int)(i + 128));
+    }
+    if (w[0] == SP_MAGIC && w[2] == BrSum(w, 2)) {
+        sShadowProgress[0] = (u8)w[1];
+        sShadowProgress[1] = (u8)(w[1] >> 8);
+    } else {
+        sShadowProgress[0] = LOADED_SAVE->unlockedLevels[CHARACTER_SONIC];
+        sShadowProgress[1] = LOADED_SAVE->chaosEmeralds[CHARACTER_SONIC];
+    }
+    sShadowProgressLoaded = TRUE;
+}
+
+void Port_SaveShadowProgress(void)
+{
+    unsigned int w[3];
+    unsigned char *base = FLASH_BASE + SP_BLOCK_OFF;
+    int i;
+
+    if (!sShadowProgressLoaded)
+        return;
+    w[0] = SP_MAGIC;
+    w[1] = (unsigned int)sShadowProgress[0] | ((unsigned int)sShadowProgress[1] << 8);
+    w[2] = BrSum(w, 2);
+    for (i = 0; i < 3; i++) {
+        unsigned int v = w[i] ^ BrKey((unsigned int)(i + 128));
+        base[i * 4] = (unsigned char)v;
+        base[i * 4 + 1] = (unsigned char)(v >> 8);
+        base[i * 4 + 2] = (unsigned char)(v >> 16);
+        base[i * 4 + 3] = (unsigned char)(v >> 24);
+    }
+    Platform_StoreSaveFile();
+}
+
+// deleting the game data starts SHADOW over too; the game's "everything done" save gives him everything
+void Port_ResetShadowProgress(bool8 completed)
+{
+    sShadowProgress[0] = completed ? LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53) + 1 : 0;
+    sShadowProgress[1] = completed ? (ALL_ZONE_CHAOS_EMERALDS | CHAOS_EMERALDS_COMPLETED) : 0;
+    sShadowProgressLoaded = TRUE;
+    Port_SaveShadowProgress();
+}
+
+bool8 Port_PlayingShadow(void);
+static bool8 PlayingShadow(u8 character)
+{
+    extern u8 gPortCloneSonic;
+    return character == CHARACTER_SONIC && gPortCloneSonic && gGameMode == GAME_MODE_SINGLE_PLAYER;
+}
+
+bool8 Port_PlayingShadow(void) { return PlayingShadow(gSelectedCharacter); }
+
+u8 *Port_UnlockedLevels(u8 character)
+{
+    if (PlayingShadow(character)) {
+        if (!sShadowProgressLoaded)
+            LoadShadowProgress();
+        return &sShadowProgress[0];
+    }
+    return &LOADED_SAVE->unlockedLevels[character];
+}
+
+u8 *Port_ChaosEmeralds(u8 character)
+{
+    if (PlayingShadow(character)) {
+        if (!sShadowProgressLoaded)
+            LoadShadowProgress();
+        return &sShadowProgress[1];
+    }
+    return &LOADED_SAVE->chaosEmeralds[character];
 }
 
 u16 *Port_TimeRecordSlot(u8 character, u8 zone, u8 act)

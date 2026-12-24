@@ -26,6 +26,7 @@ void *plat_spawn(const char *e, const char *c) { (void)e; (void)c; return 0; }
 int plat_wait(void *h, int ms) { (void)h; (void)ms; return 1; }
 void plat_close(void *h) { (void)h; }
 void plat_self_delete(const char *e, const char *d) { (void)e; (void)d; }
+int plat_finish_uninstall(const char *p, const char *e, const char *d) { (void)p; (void)e; (void)d; return 0; }
 void plat_message(const char *t, const char *x) { fprintf(stderr, "%s: %s\n", t, x); }
 int net_download(const char *u, const char *d, net_progress_fn cb, void *ud, char *e, int n) { (void)u;(void)d;(void)cb;(void)ud; snprintf(e, n, "offline"); return -1; }
 int video_start(const void *d, size_t l, int w, int h) { (void)d;(void)l;(void)w;(void)h; return 0; }

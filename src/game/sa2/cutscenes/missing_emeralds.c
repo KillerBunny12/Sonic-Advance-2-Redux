@@ -112,7 +112,7 @@ void CreateMissingChaosEmaraldsCutScene(void)
     scene->unkBE = 0;
     scene->unkBF = LOADED_SAVE->language;
 
-    if (LOADED_SAVE->chaosEmeralds[gSelectedCharacter] & CHAOS_EMERALDS_COMPLETED) {
+    if (STORY_CHAOS_EMERALDS(gSelectedCharacter) & CHAOS_EMERALDS_COMPLETED) {
         scene->unkBC = 1;
         for (i = 0; i < 4; i++) {
             if (LOADED_SAVE->completedCharacters[i]) {

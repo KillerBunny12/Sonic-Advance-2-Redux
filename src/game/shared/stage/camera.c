@@ -837,8 +837,8 @@ void UpdateCamera(void)
         newX += camera->shakeOffsetX;
         newY += camera->shakeOffsetY;
 #if PORTABLE && (DISPLAY_HEIGHT > 160)
-        // the taller screen can reach past the bottom of the arena's map
-        if (newY > camera->maxY - DISPLAY_HEIGHT)
+        // the taller screen can reach past the bottom of the arena's map (True Area 53 has no map to show)
+        if (gCurrentLevel != LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53) && newY > camera->maxY - DISPLAY_HEIGHT)
             newY = camera->maxY - DISPLAY_HEIGHT;
 #endif
 

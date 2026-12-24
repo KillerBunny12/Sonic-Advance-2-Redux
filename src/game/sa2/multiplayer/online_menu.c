@@ -348,10 +348,36 @@ static void Task_OnlineMain(void)
 #include "game/shared/stage/mp_player.h"
 #include "constants/zones.h"
 
+// The start and finish messages carry the stage they are for, and are sent again every second while a player waits.
+// A message can be lost when the two games set up a stage at different moments (each one resets its link state),
+// and a message meant for another stage must not count for this one.
+#define STORY_RESEND_FRAMES 60
 static u8 sStoryLocalReady, sStoryRemoteMask;
 u8 gOnlineStoryForce; // test harness only
 static u8 sStartSent, sStartRemoteMask;
 static u16 sStartWait;
+static u16 sReadyWait;
+// the stage each other player has said it is ready to start (+1, 0 = none). Kept until this player reaches that stage:
+// the other one may get there first and stop repeating it.
+static u8 sStartRemoteLevel[4];
+static u8 sReadyRemoteLevel[4]; // the same for "finished the stage"
+
+static u8 ReadyRemoteMask(void)
+{
+    u8 m = 0, j;
+    for (j = 0; j < 4; j++) {
+        if (sReadyRemoteLevel[j] == (u8)(gCurrentLevel + 1))
+            m |= 1 << j;
+    }
+    return m;
+}
+
+static void SendStoryEvent(u8 type)
+{
+    RoomEvent *ev = CreateRoomEvent();
+    ev->type = type;
+    ev->opaque[0] = (u8)gCurrentLevel;
+}
 
 bool8 OnlineStory_Active(void)
 {
@@ -381,7 +407,7 @@ bool8 OnlineStory_SpectatePos(s32 *x, s32 *y)
     if (!sStoryLocalReady || !OnlineStory_Active())
         return FALSE;
     need = OthersMask();
-    if ((sStoryRemoteMask & need) == need)
+    if ((ReadyRemoteMask() & need) == need)
         return FALSE;
     for (j = 0; j < 4; j++) {
         if ((need & (1 << j)) && gMultiplayerPlayerTasks[j] != NULL) {
@@ -399,8 +425,11 @@ static void Task_StoryWaitOthers(void)
     u8 need = OthersMask();
     if ((gFrameCount & 63) < 40)
         Port_MpSpectating();
-    if ((sStoryRemoteMask & need) == need) {
+    if (++sReadyWait % STORY_RESEND_FRAMES == 0)
+        SendStoryEvent(ROOMEVENT_TYPE_STORY_READY);
+    if ((ReadyRemoteMask() & need) == need) {
         sStoryRemoteMask = 0;
+        memset(sReadyRemoteLevel, 0, sizeof(sReadyRemoteLevel));
         sStoryLocalReady = 0;
         CreateStageResults(gCourseTime, gRingCount, gSpecialRingCount);
         TaskDestroy(gCurTask);
@@ -409,13 +438,12 @@ static void Task_StoryWaitOthers(void)
 
 void OnlineStory_LocalReady(void)
 {
-    RoomEvent *ev;
     if (sStoryLocalReady)
         return;
     Port_NetLog("story: stage finished here, waiting for the other player");
     sStoryLocalReady = 1;
-    ev = CreateRoomEvent();
-    ev->type = ROOMEVENT_TYPE_STORY_READY;
+    sReadyWait = 0;
+    SendStoryEvent(ROOMEVENT_TYPE_STORY_READY);
     TaskCreate(Task_StoryWaitOthers, 0, 0x2000, 0, NULL);
 }
 
@@ -440,12 +468,15 @@ void OnlineStory_Reset(void)
     sBossApplyingRemote = 0;
     sStoryLocalReady = sStoryRemoteMask = 0;
     sStartSent = sStartRemoteMask = 0;
-    sStartWait = 0;
+    sStartWait = sReadyWait = 0;
+    memset(sStartRemoteLevel, 0, sizeof(sStartRemoteLevel));
+    memset(sReadyRemoteLevel, 0, sizeof(sReadyRemoteLevel));
 }
 
-void OnlineStory_StartRemote(u8 id)
+void OnlineStory_StartRemote(u8 id, u8 level)
 {
-    sStartRemoteMask |= 1 << id;
+    if (id < 4)
+        sStartRemoteLevel[id] = level + 1;
 }
 
 // ---- Story bosses: the boss health is shared, every hit by either player counts ----
@@ -492,17 +523,26 @@ bool8 OnlineStory_StartBarrier(void)
 {
     u8 need = OthersMask();
     if (!sStartSent) {
-        RoomEvent *ev = CreateRoomEvent();
         Port_NetLog("story: ready to start the stage, waiting for the other player");
-        ev->type = ROOMEVENT_TYPE_STORY_START;
+        SendStoryEvent(ROOMEVENT_TYPE_STORY_START);
         sStartSent = 1;
         sStartWait = 0;
+    } else if ((sStartWait + 1) % STORY_RESEND_FRAMES == 0) {
+        SendStoryEvent(ROOMEVENT_TYPE_STORY_START);
+    }
+    {
+        u8 j;
+        for (j = 0; j < 4; j++) {
+            if (sStartRemoteLevel[j] == (u8)(gCurrentLevel + 1))
+                sStartRemoteMask |= 1 << j;
+        }
     }
     if ((sStartRemoteMask & need) == need || ++sStartWait > 900) { // 15 s safety timeout
         Port_NetLog(sStartWait > 900 ? "story: start wait timed out (15 s), going on" : "story: both players ready, stage starts");
         sStartRemoteMask = 0;
         sStartSent = 0;
         sStartWait = 0;
+        memset(sStartRemoteLevel, 0, sizeof(sStartRemoteLevel));
         return TRUE;
     }
     return FALSE;
@@ -524,8 +564,13 @@ static void Task_StoryBossCatchUp(void)
     }
 }
 
-void OnlineStory_RemoteReady(u8 id)
+void OnlineStory_RemoteReady(u8 id, u8 level)
 {
+    if (id >= 4 || sReadyRemoteLevel[id] == (u8)(level + 1))
+        return; // already counted: the message is sent again while that player waits
+    sReadyRemoteLevel[id] = level + 1;
+    if (level != (u8)gCurrentLevel)
+        return; // a late repeat for the stage before
     sStoryRemoteMask |= 1 << id;
     // a boss is beaten by both players together: when it went down for the other player, it goes down here too
     if (IS_BOSS_STAGE(gCurrentLevel) && !sStoryLocalReady && OnlineStory_Active()) {

@@ -1,6 +1,7 @@
 #include <string.h> // memset
 
 #include "core.h"
+#include "platform/port_options.h"
 #include "malloc_vram.h"
 #include "flags.h"
 #include "task.h"
@@ -93,6 +94,9 @@ void CreateGameOverScreen(LostLifeCause lostLifeCause)
     m4aMPlayFadeOut(&gMPlayInfo_SE1, 8);
     m4aMPlayFadeOut(&gMPlayInfo_SE2, 8);
     m4aMPlayFadeOut(&gMPlayInfo_SE3, 8);
+#if PORT_HAS_OPTIONS
+    gPortOverFade = TRUE;
+#endif
 }
 
 void Task_FadeoutToOverScreen(void)
@@ -107,6 +111,9 @@ void Task_FadeoutToOverScreen(void)
 
     if (UpdateScreenFade(&gameover_fade->unk0) != SCREEN_FADE_RUNNING) {
         gBldRegs.bldY = 16;
+#if PORT_HAS_OPTIONS
+        gPortOverFade = FALSE;
+#endif
         TasksDestroyAll();
         PAUSE_BACKGROUNDS_QUEUE();
         gBgSpritesCount = 0;

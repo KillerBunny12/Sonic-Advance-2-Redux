@@ -485,7 +485,7 @@ static void sub_805C3D0(void)
 #else
                 CreateCourseSelectionScreen(0, gMultiplayerUnlockedLevels, COURSE_SELECT_CUT_SCENE_NONE);
 #endif
-            } else if (gGameMode == GAME_MODE_SINGLE_PLAYER && LOADED_SAVE->unlockedLevels[gSelectedCharacter] == 0) {
+            } else if (gGameMode == GAME_MODE_SINGLE_PLAYER && STORY_UNLOCKED_LEVELS(gSelectedCharacter) == 0) {
                 gCurrentLevel = 0;
                 GameStageStart();
                 return;
@@ -493,7 +493,7 @@ static void sub_805C3D0(void)
 #ifdef TEAMPLAY_AVAILABLE
                 CreateMultiplayerResultsScreen();
 #else
-                CreateCourseSelectionScreen(0, LOADED_SAVE->unlockedLevels[gSelectedCharacter], COURSE_SELECT_CUT_SCENE_NONE);
+                CreateCourseSelectionScreen(0, STORY_UNLOCKED_LEVELS(gSelectedCharacter), COURSE_SELECT_CUT_SCENE_NONE);
 #endif
             }
         }

@@ -10,6 +10,8 @@
 #include "lib/m4a/m4a.h"
 #include "trig.h"
 #include "game/sa2/save.h"
+#include "game/sa2/cutscenes/credits.h"
+#include "platform/port_options.h"
 
 #include "constants/sa2/songs.h"
 
@@ -71,6 +73,12 @@ void sub_808E9AC(void)
     } else {
         if (gCurrentLevel == (LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53) + 1)) {
             CreateExtraEndingFallCutScene();
+#if PORT_HAS_OPTIONS
+        } else if (Port_PlayingShadow()) {
+            // the ending scenes star Sonic: Shadow goes straight to the credits
+            m4aSongNumStart(MUS_STAFF_CREDITS);
+            CreateCreditsCutScene(CREDITS_VARIANT_FINAL_ENDING, 0, 0);
+#endif
         } else {
             CreateFinalEndingFallCutScene();
         }
@@ -86,7 +94,7 @@ void sub_808E9F8(UNUSED Task *t)
 UNUSED void sub_808E9FC(void)
 {
     struct EndingCutSceneTransition *fade = TASK_DATA(gCurTask);
-    if (LOADED_SAVE->unlockedLevels[gSelectedCharacter] > (LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53))) {
+    if (STORY_UNLOCKED_LEVELS(gSelectedCharacter) > (LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53))) {
         fade->unk6D = 2;
     } else {
         fade->unk6D = 1;

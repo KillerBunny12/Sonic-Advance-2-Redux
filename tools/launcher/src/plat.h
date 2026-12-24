@@ -32,6 +32,8 @@ void *plat_spawn(const char *exe, const char *cwd);
 int plat_wait(void *h, int ms); // 1 when the process ended
 void plat_close(void *h);
 void plat_self_delete(const char *exe, const char *dir_if_empty);
+// Run by the temp copy plat_self_delete starts: waits for the launcher to close, then removes it
+int plat_finish_uninstall(const char *pid, const char *exe, const char *dir);
 int plat_rename_self(const char *exe); // moves the running exe aside to <exe>.old
 void plat_message(const char *title, const char *text);
 

@@ -149,7 +149,7 @@ void CreateFinalEndingLandingCutScene(void)
 #endif
     scene = TASK_DATA(t);
     // TODO: chaos emeralds are probabyl wrong
-    if (LOADED_SAVE->chaosEmeralds[gSelectedCharacter] & CHAOS_EMERALD(ZONE_FINAL)) {
+    if (STORY_CHAOS_EMERALDS(gSelectedCharacter) & CHAOS_EMERALD(ZONE_FINAL)) {
         value = 2;
         scene->unk33C = 0;
     } else {
@@ -509,7 +509,7 @@ void CreateFinalEndingLandingCutScene(void)
         DrawBackground(background);
     }
 
-    if (!(LOADED_SAVE->chaosEmeralds[gSelectedCharacter] & CHAOS_EMERALDS_COMPLETED)) {
+    if (!(STORY_CHAOS_EMERALDS(gSelectedCharacter) & CHAOS_EMERALDS_COMPLETED)) {
         memcpy(unk1AF4, gUnknown_080E1AF4, sizeof(unk1AF4));
         DmaCopy32(3, unk1AF4, &GET_PALETTE_COLOR_BG(2, 0), sizeof(unk1AF4));
     }

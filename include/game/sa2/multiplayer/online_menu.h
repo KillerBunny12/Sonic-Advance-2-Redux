@@ -36,11 +36,11 @@ void OnlineStory_BossEnd(void);
 bool8 OnlineStory_BossSupported(u32 zone);
 // Story: called every frame at the end of the stage intro; TRUE once every player is ready to start
 bool8 OnlineStory_StartBarrier(void);
-void OnlineStory_StartRemote(u8 id);
+void OnlineStory_StartRemote(u8 id, u8 level);
 void OnlineStory_Reset(void);
 void OnlineStory_Congrats(void);
 void OnlineStory_LocalReady(void);
-void OnlineStory_RemoteReady(u8 id);
+void OnlineStory_RemoteReady(u8 id, u8 level);
 // Story: while we wait for the other player at the end of the stage, the camera follows them
 bool8 OnlineStory_SpectatePos(s32 *x, s32 *y);
 // Character ids of the two players, host first (for the "X and Y got through" panel)

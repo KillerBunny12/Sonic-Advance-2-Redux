@@ -618,10 +618,10 @@ void sub_808E6B0(void)
     sub_8003EE4(0, 0x100, 0x100, 0, 0, 0, 0, gBgAffineRegs);
 
     if (UpdateScreenFade(&scene->unk100) == SCREEN_FADE_COMPLETE) {
-        if (gCurrentLevel >= LOADED_SAVE->unlockedLevels[gSelectedCharacter]) {
-            CreateCourseSelectionScreen(gCurrentLevel, LOADED_SAVE->unlockedLevels[gSelectedCharacter], 1);
+        if (gCurrentLevel >= STORY_UNLOCKED_LEVELS(gSelectedCharacter)) {
+            CreateCourseSelectionScreen(gCurrentLevel, STORY_UNLOCKED_LEVELS(gSelectedCharacter), 1);
         } else {
-            CreateCourseSelectionScreen(gCurrentLevel, LOADED_SAVE->unlockedLevels[gSelectedCharacter], 4);
+            CreateCourseSelectionScreen(gCurrentLevel, STORY_UNLOCKED_LEVELS(gSelectedCharacter), 4);
         }
         TaskDestroy(gCurTask);
     }

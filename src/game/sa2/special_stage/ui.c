@@ -352,7 +352,7 @@ static void SpecialStageResultsScreenCreateUI(struct SpecialStageResultsScreen *
     s16 d = DISPLAY_CENTER_X + 38, e = DISPLAY_CENTER_X + 38, f = DISPLAY_CENTER_X + 38;
     s16 i;
 
-    u8 chaosEmeralds = LOADED_SAVE->chaosEmeralds[stage->character];
+    u8 chaosEmeralds = STORY_CHAOS_EMERALDS(stage->character);
     u8 character = stage->character;
 
     gSpecialStageVramPointer = stage->screenVram;

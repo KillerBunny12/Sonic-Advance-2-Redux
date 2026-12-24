@@ -888,6 +888,11 @@ void DisplaySprite(Sprite *sprite)
 #if PORT_HAS_OPTIONS
         x += gPortSprNowX;
         y += gPortSprNowY;
+        // the HUD (0x2102) and the stage intro (0x22xx) stay where they are
+        if ((gPortTA53ShiftX | gPortTA53ShiftY) && !(gCurTask != NULL && gCurTask->priority >= 0x2100 && gCurTask->priority < 0x2300)) {
+            x += gPortTA53ShiftX;
+            y += gPortTA53ShiftY;
+        }
 #endif
         sprWidth = sprDims->width;
         sprHeight = sprDims->height;

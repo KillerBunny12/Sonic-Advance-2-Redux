@@ -37,6 +37,10 @@ void CreateStageBg_ZoneFinal_0(void)
     bgDst->targetTilesX = 10;
     bgDst->targetTilesY = 9;
     bgDst->flags |= BACKGROUND_FLAG_4;
+#if PORTABLE
+    // the cockpit fills 10x9 tiles of its 16x16 map: the rest still held other tiles and showed under the boss
+    memset(bgDst->layoutVram, 0, 16 * 16);
+#endif
     DrawBackground(bgDst);
 
     bgDst = &gStageBackgroundsRam.unk0;

@@ -1042,13 +1042,26 @@ void ProcessSDLEvents(void)
                 mask = Port_PadMask((int)btn);
                 switch (btn) {
                     case SDL_CONTROLLER_BUTTON_GUIDE:
+                        if (down && gPortOptions.menuButton == 0)
+                            Port_OpenOptionsMenu();
+                        break;
 #if SDL_VERSION_ATLEAST(2, 0, 14)
                     case SDL_CONTROLLER_BUTTON_TOUCHPAD:
-#endif
                         if (down)
                             Port_OpenOptionsMenu();
                         break;
+#endif
                     default: break;
+                }
+                // SELECT, or SELECT held with START, can open the menu instead (some handhelds keep GUIDE for themselves)
+                if (down && sController != NULL &&
+                    ((gPortOptions.menuButton == 1 && btn == SDL_CONTROLLER_BUTTON_BACK) ||
+                     (gPortOptions.menuButton == 2 &&
+                      ((btn == SDL_CONTROLLER_BUTTON_START && SDL_GameControllerGetButton(sController, SDL_CONTROLLER_BUTTON_BACK)) ||
+                       (btn == SDL_CONTROLLER_BUTTON_BACK && SDL_GameControllerGetButton(sController, SDL_CONTROLLER_BUTTON_START)))))) {
+                    padKeys &= ~(Port_PadMask(SDL_CONTROLLER_BUTTON_BACK) | Port_PadMask(SDL_CONTROLLER_BUTTON_START));
+                    Port_OpenOptionsMenu();
+                    break;
                 }
 
                 if (down)

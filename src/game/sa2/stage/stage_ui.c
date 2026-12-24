@@ -284,7 +284,13 @@ void Task_StageUIMain(void)
                     if (oam != (OamData *)iwram_end)
 #endif
                     {
+#if PORTABLE
+                        // the boost gauge's plate sits where these were: they go just under it
+                        UI_OAM_SET(oam, i * 8 + 4, (gPortBoostShow && gPortOptions.hudGauge) ? 44 : 31, SPRITE_SHAPE(8x8), SPRITE_SIZE(8x8),
+                                   ui->digitsTileData[UI_ASCII_SP_RING]);
+#else
                         UI_OAM_SET(oam, i * 8 + 4, 31, SPRITE_SHAPE(8x8), SPRITE_SIZE(8x8), ui->digitsTileData[UI_ASCII_SP_RING]);
+#endif
                     }
                 }
             }

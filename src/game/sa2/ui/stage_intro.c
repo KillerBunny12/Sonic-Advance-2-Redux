@@ -1110,6 +1110,10 @@ static void Task_IntroZoneNameAndIconAnimations(void)
         s->x = 254 - (((innerCount * 75) << 6) >> 8);
         s->y = (DISPLAY_CENTER_Y + 41) - (((innerCount * 123) << 3) >> 8);
     }
+#if PORTABLE
+    if (gCurrentLevel == LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53))
+        s->x += (DISPLAY_WIDTH - 240) / 2;
+#endif
 
     // _080300AE
     for (i = 0; i < ARRAY_COUNT(introUI->sprZoneName); i++) {
@@ -1131,6 +1135,12 @@ static void Task_IntroZoneNameAndIconAnimations(void)
         if (i == 3) {
             s->x -= 24;
         }
+
+#if PORTABLE
+        // True Area 53 has no banner behind the name: it is centred in the wide screen
+        if (gCurrentLevel == LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53))
+            s->x += (DISPLAY_WIDTH - 240) / 2;
+#endif
     }
     // _08030134+8
 

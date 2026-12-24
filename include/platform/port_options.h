@@ -67,6 +67,7 @@ struct PortOptions {
     u8 spRings; // special rings needed for the special stage, 1..7
     u8 keepOnDeath; // keep rings + boost gauge after losing a life
     u8 rumble;      // controller rumble: 0 off, 1 light, 2 normal, 3 strong
+    u8 menuButton;  // gamepad button that opens this menu: 0 guide, 1 select, 2 select + start
 
     // HUD
     u8 hudGauge;     // boost gauge visible
@@ -90,6 +91,10 @@ extern struct PortOptions gPortOptions;
 extern u8 gPortWideScreen;
 extern s16 gPortSprShiftX, gPortSprShiftY; // set per frame by a screen that is re-centred in the wide view
 extern s16 gPortSprNowX, gPortSprNowY;
+extern u8 gPortOverFade;
+extern u8 gPortStageIntroActive;
+bool8 Port_PlayingShadow(void); // Shadow is played as a Sonic clone, with his own progress
+extern s16 gPortTA53ShiftX, gPortTA53ShiftY; // True Area 53: the fight was laid out for 240x160, so it is drawn in the middle of the wide view
 extern u8 gPortFullWideMap; // bit per BG: its 512-wide map really holds 64 columns
 extern s16 gPortCharInfo;
 extern u8 gPortCharLocked;
@@ -209,6 +214,10 @@ void Port_MenuImageAt(int image, int x, int y, int scale100); // (x, y) is the t
 u16 *Port_TimeRecordSlot(u8 character, u8 zone, u8 act);
 void Port_SaveShadowTimes(void);
 void Port_ResetShadowTimes(void);
+void Port_SaveShadowProgress(void);
+void Port_ResetShadowProgress(bool8 completed);
+u8 *Port_UnlockedLevels(u8 character); // SHADOW (the Sonic clone) has his own
+u8 *Port_ChaosEmeralds(u8 character);
 #endif // PORT_HAS_OPTIONS
 
 #if PORT_HAS_OPTIONS

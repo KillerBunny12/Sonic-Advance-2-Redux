@@ -375,7 +375,7 @@ static void Task_UpdateStageResults(void)
     if (counter > outro->base.unk16C + 309) {
         if (IS_FINAL_STAGE(gCurrentLevel)) {
             if ((gMPlayInfo_BGM.status & 0xFFFF) == 0) {
-                LOADED_SAVE->unlockedLevels[gSelectedCharacter] = LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53);
+                STORY_UNLOCKED_LEVELS(gSelectedCharacter) = LEVEL_INDEX(ZONE_FINAL, ACT_TRUE_AREA_53);
                 WriteSaveGame();
 
                 TasksDestroyAll();
@@ -392,7 +392,7 @@ static void Task_UpdateStageResults(void)
         } else if (IS_EXTRA_STAGE(gCurrentLevel)) {
             if ((gMPlayInfo_BGM.status & 0xFFFF) == 0) {
                 gCurrentLevel++;
-                LOADED_SAVE->unlockedLevels[gSelectedCharacter] = gCurrentLevel;
+                STORY_UNLOCKED_LEVELS(gSelectedCharacter) = gCurrentLevel;
 
                 TasksDestroyAll();
 
@@ -450,8 +450,8 @@ static void Task_UpdateStageResults(void)
 
                     gCurrentLevel++;
 
-                    if (gCurrentLevel > LOADED_SAVE->unlockedLevels[gSelectedCharacter]) {
-                        LOADED_SAVE->unlockedLevels[gSelectedCharacter] = gCurrentLevel;
+                    if (gCurrentLevel > STORY_UNLOCKED_LEVELS(gSelectedCharacter)) {
+                        STORY_UNLOCKED_LEVELS(gSelectedCharacter) = gCurrentLevel;
 
                         if (gSelectedCharacter == CHARACTER_SONIC) {
                             switch (LEVEL_TO_ZONE(gCurrentLevel - 1)) {
@@ -471,21 +471,21 @@ static void Task_UpdateStageResults(void)
                                 } break;
 
                                 default: {
-                                    CreateCourseSelectionScreen(gCurrentLevel, LOADED_SAVE->unlockedLevels[gSelectedCharacter], 1);
+                                    CreateCourseSelectionScreen(gCurrentLevel, STORY_UNLOCKED_LEVELS(gSelectedCharacter), 1);
                                 }
                             }
                         } else {
-                            CreateCourseSelectionScreen(gCurrentLevel, LOADED_SAVE->unlockedLevels[gSelectedCharacter], 1);
+                            CreateCourseSelectionScreen(gCurrentLevel, STORY_UNLOCKED_LEVELS(gSelectedCharacter), 1);
                         }
                     } else {
-                        CreateCourseSelectionScreen(gCurrentLevel, LOADED_SAVE->unlockedLevels[gSelectedCharacter], 4);
+                        CreateCourseSelectionScreen(gCurrentLevel, STORY_UNLOCKED_LEVELS(gSelectedCharacter), 4);
                     }
                     WriteSaveGame();
                     return;
                 } else {
                     gCurrentLevel++;
-                    if (gCurrentLevel > LOADED_SAVE->unlockedLevels[gSelectedCharacter]) {
-                        LOADED_SAVE->unlockedLevels[gSelectedCharacter] = gCurrentLevel;
+                    if (gCurrentLevel > STORY_UNLOCKED_LEVELS(gSelectedCharacter)) {
+                        STORY_UNLOCKED_LEVELS(gSelectedCharacter) = gCurrentLevel;
                     }
 
                     if ((gPlayer.moveState & MOVESTATE_GOAL_REACHED) && (gSpecialRingCount >= SPECIAL_STAGE_REQUIRED_SP_RING_COUNT)) {

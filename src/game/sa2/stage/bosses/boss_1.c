@@ -308,7 +308,7 @@ void CreateEggHammerTankII(void)
     s->frameFlags
         = (gOamMatrixIndex++) | SPRITE_FLAG(PRIORITY, 2) | SPRITE_FLAG(ROT_SCALE_ENABLE, 1) | SPRITE_FLAG(ROT_SCALE_DOUBLE_SIZE, 1);
 
-    if (!IS_FINAL_STAGE(gCurrentLevel) && gSelectedCharacter == CHARACTER_SONIC && LOADED_SAVE->unlockedLevels[0] <= gCurrentLevel && !OnlineStory_Active()) {
+    if (!IS_FINAL_STAGE(gCurrentLevel) && gSelectedCharacter == CHARACTER_SONIC && STORY_UNLOCKED_LEVELS(CHARACTER_SONIC) <= gCurrentLevel && !OnlineStory_Active()) {
 
         s = &boss->cream;
         s->x = 0;
@@ -464,7 +464,7 @@ static void Task_DestructionSceneOutro(void)
         UpdateScreenFade(fade);
 
         if (!IS_FINAL_STAGE(gCurrentLevel) && gSelectedCharacter == CHARACTER_SONIC
-            && (LOADED_SAVE->unlockedLevels[CHARACTER_SONIC] <= gCurrentLevel && !OnlineStory_Active())) {
+            && (STORY_UNLOCKED_LEVELS(CHARACTER_SONIC) <= gCurrentLevel && !OnlineStory_Active())) {
             gPlayer.charState = CHARSTATE_SONIC_CATCHING_CREAM;
         }
 
@@ -501,7 +501,7 @@ static void Task_DestructionSceneOutro(void)
             if (!IS_FINAL_STAGE(gCurrentLevel)) {
                 if (gGameMode == GAME_MODE_BOSS_TIME_ATTACK) {
                     CreateTimeAttackResults(gCourseTime);
-                } else if (gSelectedCharacter == CHARACTER_SONIC && (LOADED_SAVE->unlockedLevels[CHARACTER_SONIC] <= gCurrentLevel && !OnlineStory_Active())) {
+                } else if (gSelectedCharacter == CHARACTER_SONIC && (STORY_UNLOCKED_LEVELS(CHARACTER_SONIC) <= gCurrentLevel && !OnlineStory_Active())) {
                     CreateStageResultsCutscene(0);
                 } else {
                     CreateStageResults(gCourseTime, gRingCount, gSpecialRingCount);

@@ -564,7 +564,7 @@ void sub_806C560(void)
 {
     struct SpecialStage *stage = TASK_DATA(gCurTask);
     u8 character = stage->character;
-    u8 chaosEmeralds = LOADED_SAVE->chaosEmeralds[character];
+    u8 chaosEmeralds = STORY_CHAOS_EMERALDS(character);
 
     if (stage->unk5C7 == 1) {
         if (--stage->unk5C8 == 0) {
@@ -575,14 +575,14 @@ void sub_806C560(void)
 
     if (!(chaosEmeralds & CHAOS_EMERALD(stage->zone))) {
         SpecialStageResultsScreenNewEmeraldSequence(stage);
-        LOADED_SAVE->chaosEmeralds[character] |= CHAOS_EMERALD(stage->zone);
+        STORY_CHAOS_EMERALDS(character) |= CHAOS_EMERALD(stage->zone);
         stage->animFrame = 120;
     } else {
         stage->animFrame = 12;
     }
 
-    if ((LOADED_SAVE->chaosEmeralds[character] & ALL_ZONE_CHAOS_EMERALDS) == ALL_ZONE_CHAOS_EMERALDS) {
-        LOADED_SAVE->chaosEmeralds[character] = ALL_ZONE_CHAOS_EMERALDS | CHAOS_EMERALDS_COMPLETED;
+    if ((STORY_CHAOS_EMERALDS(character) & ALL_ZONE_CHAOS_EMERALDS) == ALL_ZONE_CHAOS_EMERALDS) {
+        STORY_CHAOS_EMERALDS(character) = ALL_ZONE_CHAOS_EMERALDS | CHAOS_EMERALDS_COMPLETED;
     }
 
     gCurTask->main = sub_806C638;
